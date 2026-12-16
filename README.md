@@ -46,8 +46,9 @@ Todas las carpetas de `temas/` siguen la misma plantilla:
 | Ejercicios | `ejercicios.md` | Cálculo a mano, código y análisis de resultados |
 | Reto de depuración | `reto_depuracion.ipynb` | Un notebook con un error sembrado para diagnosticar |
 | Preguntas | `preguntas.md` | 10 a 15 preguntas de entrevista con respuesta modelo |
+| Referencias | `README.md` e `index.html` | Los papers originales del tema, con autores, año, título, revista o congreso y enlace verificado (DOI, arXiv o página oficial). Cada uno se cita también junto a la fórmula o sección que sale de él |
 
-Un tema pasa a **Listo** cuando sus pruebas pasan en la integración continua, el simulador se verificó contra el notebook, funciona a 400 px de ancho sin errores en consola y tiene sus dos casos aplicados.
+Un tema pasa a **Listo** cuando sus pruebas pasan en la integración continua, el simulador se verificó contra el notebook, funciona a 400 px de ancho sin errores en consola, tiene sus dos casos aplicados y su sección «Referencias» (`tests/test_referencias.py` lo comprueba).
 
 ## Estructura del repositorio
 
