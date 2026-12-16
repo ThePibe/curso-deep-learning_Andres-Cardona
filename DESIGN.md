@@ -251,6 +251,34 @@ SVG con nodos circulares: entradas en `plum-control` con borde `plum-line`, y la
 ### Chips y líneas de fuente
 `.kind`: píldora con borde de 1 px y texto lila a 12–13 px para «libro», «informe», «tesis» y «anuncio». `.src`: línea en `mist` a 14 px bajo el `h2`, con los enlaces a los papers.
 
+## Vistas 3D
+
+Three.js entra solo donde la tercera dimensión enseña algo que el plano no muestra: una superficie de salida, un cuenco de error, un punto levantado por una característica nueva, el volumen de una convolución. Si el 3D solo decora, no va. La lista por tema está en el README raíz, «Vistas 3D por tema».
+
+**Carga**
+- Three.js con versión fija (hoy 0.187.0), como módulo ES desde jsDelivr con un `importmap` en el `<head>` de la página. El mapa apunta `three` a `build/three.module.min.js`, `three/addons/` a `examples/jsm/` y redirige `build/three.core.js` a `three.core.min.js`, para no bajar la versión sin minificar. Subir de versión es un cambio explícito en el importmap de cada tema.
+- `assets/vista3d.js` no importa Three.js al cargar: lo pide cuando la vista o su sección queda a 400 px de la pantalla.
+
+**Alternativa 2D**
+- Cada vista 3D tiene su versión 2D en el mismo laboratorio, con un selector (`.v3d-sel`) para pasar de una a otra.
+- Cada vista 3D lleva un texto (`.v3d-desc`, enlazado con `aria-describedby`) que dice con números lo que muestra y se actualiza con el estado.
+- Sin WebGL, el selector no aparece y se ve la 2D. Si Three.js no carga, la página vuelve al 2D y lo dice en una línea.
+
+**Controles**
+- Ratón: arrastrar gira y la rueda acerca. Táctil: un dedo gira y el pellizco acerca. Teclado, con el foco en la vista: flechas giran (Mayús, paso fino), + y − (o AvPág y RePág) acercan, R o Inicio reinician. Debajo, un botón «Reiniciar vista» y una línea con estas instrucciones.
+- Sin desplazamiento lateral (pan) y con el ángulo vertical limitado, para que la figura no se pierda.
+- Nada gira solo: no hay rotación automática ni inercia, y el reinicio es instantáneo. Con `prefers-reduced-motion`, la cámara queda fija salvo que el estudiante la mueva, y las animaciones de datos (levantar, plegar) saltan al final.
+
+**Color y forma**
+- La paleta es la de los planos 2D: clase 1 en disco rosa, clase 0 en anillo lila (también en 3D, como sprites que siempre miran a la cámara); superficies con el mismo mapa de color que su versión 2D; fondo `plum-well`; piso con cuadrícula en `plum-line`; ejes en `dusk`; fronteras y planos separadores en blanco.
+- Sin luces ni sombras: materiales planos (`MeshBasicMaterial`) con una malla tenue encima, que da la profundidad. Es la regla sin sombras llevada al 3D.
+- Los rótulos son texto en sprites de al menos 13 px en pantalla; en lienzos angostos crecen hasta 1.45 veces.
+
+**Rendimiento**
+- Un solo `WebGLRenderer` por página. Solo está activa la vista más visible; las demás guardan una copia fija de su último cuadro.
+- Render bajo demanda: se dibuja cuando cambian la cámara o los datos. No hay bucle, así que fuera de pantalla no se gasta nada.
+- Densidad de píxeles limitada a 2 y lienzo cuadrado de hasta 420 px, que a 360 px de ancho ocupa el ancho de la columna.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -260,6 +288,7 @@ SVG con nodos circulares: entradas en `plum-control` con borde `plum-line`, y la
 - **Do** dar a todo lo arrastrable una alternativa con teclado (flechas) y un nombre accesible.
 - **Do** respetar `prefers-reduced-motion` con un modo paso a paso.
 - **Do** citar el paper original junto a la fórmula que sale de él (`.src`).
+- **Do** acompañar cada vista 3D con su versión 2D y un texto que diga lo que muestra.
 
 ### Don't:
 - **Don't** usar sombras, degradados decorativos, glassmorphism ni íconos de adorno.
@@ -268,3 +297,4 @@ SVG con nodos circulares: entradas en `plum-control` con borde `plum-line`, y la
 - **Don't** usar tooltips flotantes para la explicación principal; va en una caja fija y visible.
 - **Don't** animar en bucle ni reproducir solo al cargar la página.
 - **Don't** usar texto de menos de 13 px ni objetivos táctiles de menos de 44 px.
+- **Don't** usar 3D para decorar, ni hacer girar una escena sola.

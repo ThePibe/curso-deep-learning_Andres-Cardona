@@ -81,3 +81,7 @@ Su puntuación es una suma ponderada de lo que ve cada ventana local, así que s
 **20. ¿Qué quiere decir que una capa ReLU «pliega» el espacio?** [Laboratorio 9]
 
 Una ReLU es lineal a trozos: deja pasar lo que está de un lado de su recta y aplasta a cero lo del otro. Con h₁ = ReLU(x₁ + x₂) y h₂ = ReLU(x₁ + x₂ − 1), el plano se dobla por la recta x₁ + x₂ = 1 y (0, 1) y (1, 0) caen en el mismo punto del espacio oculto (hidden space). Ahí XOR = h₁ − 2h₂ es lineal. Apilar capas ReLU compone pliegues, y el número de regiones lineales puede crecer exponencialmente con la profundidad (depth).
+
+**21. ¿Por qué agregar x₁·x₂ como entrada resuelve XOR con una sola neurona?** [Laboratorio 9]
+
+Porque cambia el espacio, no la neurona. Con z = x₁·x₂ solo (1, 1) sube, y en 3D el plano x₁ + x₂ − 2z = 0.5 deja (0, 1) y (1, 0) de un lado y (0, 0) y (1, 1) del otro: la neurona sigue siendo lineal, pero en (x₁, x₂, z). Es la idea de las características (feature engineering) y de los métodos de núcleo (kernel methods). Una capa oculta hace lo mismo sin que nadie elija la característica: en los cuatro puntos, la h₂ = ReLU(x₁ + x₂ − 1) del pliegue vale exactamente x₁·x₂.
