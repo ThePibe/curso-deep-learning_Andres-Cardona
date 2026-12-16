@@ -36,4 +36,14 @@ a{color:var(--rose)}
 .badge{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute)}
 .badge.ok{border-color:var(--ok);color:var(--ok)}
 footer{padding-block:32px 48px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+/* Vistas 3D (assets/vista3d.js; reglas en DESIGN.md) */
+.v3d-sel{margin:0 0 10px}
+.v3d-lienzo{position:relative;aspect-ratio:1;width:100%;max-width:420px;border-radius:10px;overflow:hidden;background:#1f1226;cursor:grab;touch-action:none}
+.v3d-lienzo:active{cursor:grabbing}
+.v3d-lienzo canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.v3d-lienzo:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.v3d-estado{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);font-size:14px;pointer-events:none}
+.v3d-estado:empty{display:none}
+.v3d-pie{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.v3d-desc{margin-top:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -11,6 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="../../assets/tema.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js"}}</script>
+<link rel="modulepreload" href="../../assets/vista3d.js">
 <style>
 html{scroll-padding-top:72px}
 main#contenido{max-width:none;padding-inline:0}footer.band{max-width:none}
@@ -520,8 +522,16 @@ body.present{padding-bottom:84px}html:has(body.present){scroll-padding-bottom:84
  <label class="f"><span>b = <span class="num" id="nBv"></span></span><input type="range" id="nB" min="-5" max="5" step="0.1" value="-3"></label>
 </div>
 <div class="ctl"><label class="f">Activación<select id="nAct"><option value="step">Escalón</option><option value="sig" selected>Sigmoide</option><option value="tanh">Tanh</option><option value="relu">ReLU</option></select></label></div>
+<div class="seg v3d-sel" id="nVista" role="group" aria-label="Vista de la salida" hidden><button type="button" data-v="2d" aria-pressed="true">Plano 2D</button><button type="button" data-v="3d" aria-pressed="false">Superficie 3D</button></div>
+<div id="n2d">
 <div class="plane" id="nPlaneBox" tabindex="0" aria-label="Plano de entrada. Haz clic o usa las flechas para mover la sonda" aria-describedby="nCalc"><canvas id="nHeat" width="72" height="72"></canvas><svg id="nPlane" viewBox="0 0 300 300" aria-hidden="true"></svg></div>
 <p class="small" style="margin-top:6px">Color: salida y = f(z), rosa alto, lila negativo. Haz clic en el plano o usa las flechas para mover la sonda blanca.</p>
+</div>
+<div class="v3d" id="n3d" hidden>
+<div class="v3d-lienzo" tabindex="0" role="group" aria-roledescription="vista 3D" aria-label="Superficie de salida de la neurona sobre el plano de entrada. Flechas: girar; + y −: acercar; R: reiniciar la vista" aria-describedby="n3dDesc"><p class="v3d-estado" role="status"></p></div>
+<div class="v3d-pie"><button type="button" class="v3d-reiniciar">Reiniciar vista</button><span>Arrastra para girar; rueda o pellizco para acercar. Con el teclado: flechas, + y −, R.</span></div>
+<p class="small v3d-desc" id="n3dDesc"></p>
+</div>
 <p class="calc" id="nCalc" aria-live="polite"></p>
 <div class="scroll"><table class="tt" id="nTable"></table></div>
 <details class="check"><summary><span>Pregunta para la clase</span><br>Si multiplicas w₁, w₂ y b por 10, ¿qué cambia en la frontera y qué en la salida sigmoide?</summary><p>La recta no se mueve: la ecuación 10·(w·x + b) = 0 es la misma. La sigmoide sí cambia: z es diez veces mayor y la transición se vuelve abrupta, cada vez más parecida al escalón.</p></details>
@@ -667,7 +677,15 @@ table.log tr:last-child td{background:#3a2444}
 </div>
 <div class="adg" style="margin-top:22px">
 <div class="lab"><h3 style="margin-top:0">La recta</h3><div class="plane"><svg id="adPlane" viewBox="0 0 300 300" role="img" aria-label="Recta de ADALINE sobre los datos"></svg></div></div>
-<div class="lab"><h3 style="margin-top:0">La superficie de error</h3><div class="plane"><canvas id="adHeat" width="80" height="80"></canvas><svg id="adSurf" viewBox="0 0 300 300" role="img" aria-label="Error cuadrático sobre el plano de pesos, con la trayectoria del entrenamiento"></svg></div><p class="small">E(w₁, w₂) con el mejor b para cada par. Más claro: más error. La cruz marca el mínimo; los puntos, el camino de ADALINE.</p></div>
+<div class="lab"><h3 style="margin-top:0">La superficie de error</h3>
+<div class="seg v3d-sel" id="adVista" role="group" aria-label="Vista de la superficie de error" hidden><button type="button" data-v="2d" aria-pressed="true">Mapa 2D</button><button type="button" data-v="3d" aria-pressed="false">Cuenco 3D</button></div>
+<div id="ad2d"><div class="plane"><canvas id="adHeat" width="80" height="80"></canvas><svg id="adSurf" viewBox="0 0 300 300" role="img" aria-label="Error cuadrático sobre el plano de pesos, con la trayectoria del entrenamiento"></svg></div><p class="small">E(w₁, w₂) con el mejor b para cada par. Más claro: más error. La cruz marca el mínimo; los puntos, el camino de ADALINE.</p></div>
+<div class="v3d" id="ad3d" hidden>
+<div class="v3d-lienzo" tabindex="0" role="group" aria-roledescription="vista 3D" aria-label="Cuenco del error cuadrático sobre el plano de pesos, con el camino de ADALINE. Flechas: girar; + y −: acercar; R: reiniciar la vista" aria-describedby="ad3dDesc"><p class="v3d-estado" role="status"></p></div>
+<div class="v3d-pie"><button type="button" class="v3d-reiniciar">Reiniciar vista</button><span>Arrastra para girar; rueda o pellizco para acercar. Con el teclado: flechas, + y −, R.</span></div>
+<p class="small v3d-desc" id="ad3dDesc"></p>
+</div>
+</div>
 </div>
 <div class="lab" style="margin-top:14px"><h3 style="margin-top:0">Por época</h3><div class="legend"><span><i style="background:var(--rose)"></i>error cuadrático medio</span><span><i style="background:var(--lav)"></i>errores de clasificación (eje derecho, 0 a 4)</span></div><svg id="adChart" class="chart" role="img" aria-label="Error cuadrático y errores de clasificación por época"></svg></div>
 </div></section>
@@ -867,6 +885,30 @@ table.log tr:last-child td{background:#3a2444}
 <figure><div class="fdbox"><svg id="fdSvg" viewBox="0 0 360 250" role="img" aria-label="La cuadrícula del plano de entrada se dobla hacia el espacio oculto de dos neuronas ReLU"></svg></div><figcaption>t = 0: plano de entrada con la recta del pliegue. t = 1: espacio oculto (h₁, h₂) con la recta de la salida.</figcaption></figure>
 </div>
 </div>
+<div class="lab lift" id="levantar" style="margin-top:22px">
+<h3 style="margin-top:0">XOR levantado a 3D</h3>
+<div class="foldg">
+<div>
+<p>La otra cara del pliegue: en vez de doblar el plano, se le agrega una tercera coordenada, el producto \(z=x_1x_2\). Solo (1, 1) sube. En 3D, el plano \(x_1+x_2-2z=0.5\) deja (0, 1) y (1, 0) debajo, en la clase 1, y (0, 0) y (1, 1) encima, en la clase 0.</p>
+<p class="small">No es una idea distinta: en los cuatro puntos, \(h_2=\mathrm{ReLU}(x_1+x_2-1)\) del pliegue vale exactamente \(x_1x_2\). Mirado de costado, el espacio levantado es el espacio oculto del pliegue con t = 1, y el plano se ve como la recta \(h_1-2h_2=0.5\). La capa oculta aprende la característica que le faltaba a la recta.</p>
+<div class="ctl">
+ <label class="f" style="flex:1;min-width:180px"><span>Levantamiento s = <span class="num" id="lfSv">0.00</span></span><input type="range" id="lfS" min="0" max="1" step="0.01" value="0"></label>
+ <button type="button" class="pri" id="lfGo">Levantar</button><button type="button" id="lfBack">Bajar</button>
+</div>
+<div class="calc" id="lfCalc" aria-live="polite"></div>
+</div>
+<figure>
+<div class="seg v3d-sel" id="lfVista" role="group" aria-label="Vista del levantamiento" hidden><button type="button" data-v="3d" aria-pressed="true">3D</button><button type="button" data-v="2d" aria-pressed="false">De costado (2D)</button></div>
+<div class="v3d" id="lf3d" hidden>
+<div class="v3d-lienzo" tabindex="0" role="group" aria-roledescription="vista 3D" aria-label="XOR levantado: los cuatro puntos a la altura s·x₁·x₂ y el plano separador. Flechas: girar; + y −: acercar; R: reiniciar la vista" aria-describedby="lf3dDesc"><p class="v3d-estado" role="status"></p></div>
+<div class="v3d-pie"><button type="button" class="v3d-reiniciar">Reiniciar vista</button><span>Arrastra para girar; rueda o pellizco para acercar. Con el teclado: flechas, + y −, R.</span></div>
+<p class="small v3d-desc" id="lf3dDesc"></p>
+</div>
+<div id="lf2d"><div class="fdbox"><svg id="lfSvg" viewBox="0 0 360 250" role="img" aria-labelledby="lfCap"></svg></div>
+<figcaption id="lfCap">De costado: en horizontal x₁ + x₂, en vertical z = s·x₁·x₂. El plano separador se ve como la recta blanca; debajo de ella, la clase 1.</figcaption></div>
+</figure>
+</div>
+</div>
 <details class="check"><summary><span>Pregunta para la clase</span><br>¿Por qué no se puede entrenar con descenso de gradiente la red de dos capas con escalón?</summary><p>La derivada del escalón es cero en casi todas partes y no existe en z = 0, así que el gradiente que llega a los pesos ocultos es cero. Con una activación derivable, como la sigmoide, la regla de la cadena sí da una dirección para cada peso.</p></details>
 </div>
 </div></section>
@@ -875,11 +917,11 @@ table.log tr:last-child td{background:#3a2444}
 .foldg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(14px,2vw,24px);align-items:start}
 @media(max-width:900px){.foldg{grid-template-columns:minmax(0,1fr)}}
 .fdbox{background:#1f1226;border-radius:10px;overflow:hidden}
-#fdSvg{width:100%;display:block}
+#fdSvg,#lfSvg{width:100%;display:block}
 #fdSvg .mesh{fill:none;stroke:var(--dusk);stroke-width:1.2;opacity:.75}
 #fdSvg .crease{stroke:var(--lav);stroke-width:2;stroke-dasharray:6 5}
-#fdSvg .sep{stroke:#fff;stroke-width:2.5}
-#fdSvg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
+#fdSvg .sep,#lfSvg .sep{stroke:#fff;stroke-width:2.5}
+#fdSvg text,#lfSvg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
 </style>
 <!-- ================= Después ================= -->
 <style>
@@ -1227,7 +1269,7 @@ function renderN(){const {w1,w2,b,act}=nn,f=ACT[act];$('#nW1v').textContent=fmt(
  const [qx,qy]=nn.probe;s+=`<circle cx="${M01.X(qx)}" cy="${M01.Y(qy)}" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${M01.X(qx)}" cy="${M01.Y(qy)}" r="2.5" fill="#fff"/>`;
  $('#nPlane').innerHTML=s;
  const z=w1*qx+w2*qy+b;$('#nCalc').innerHTML=`Sonda x = (${fmt(qx)}, ${fmt(qy)}): z = ${fmt(w1,1)}·${sgn(qx)} + ${fmt(w2,1)}·${sgn(qy)} + ${sgn(b)} = <b>${fmt(z)}</b>, y = ${ANAME[act]}(z) = <b class="acc">${fmt(f(z),3)}</b>. Distancia con signo a la recta: z/‖w‖ = ${nw>1e-6?fmt(z/nw):'—'}.`;
- $('#nTable').innerHTML=`<thead><tr><th>x₁</th><th>x₂</th><th>z</th><th>y = ${ANAME[act]}(z)</th><th>[z &gt; 0]</th></tr></thead><tbody>${PTS.map(p=>{const z=w1*p[0]+w2*p[1]+b;return `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${fmt(z,1)}</td><td>${fmt(f(z),3)}</td><td>${z>0?1:0}</td></tr>`}).join('')}</tbody>`}
+ $('#nTable').innerHTML=`<thead><tr><th>x₁</th><th>x₂</th><th>z</th><th>y = ${ANAME[act]}(z)</th><th>[z &gt; 0]</th></tr></thead><tbody>${PTS.map(p=>{const z=w1*p[0]+w2*p[1]+b;return `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${fmt(z,1)}</td><td>${fmt(f(z),3)}</td><td>${z>0?1:0}</td></tr>`}).join('')}</tbody>`;window.V3D?.n?.actualizar()}
 ['nW1','nW2','nB'].forEach((id,i)=>$('#'+id).addEventListener('input',e=>{nn[['w1','w2','b'][i]]=+e.target.value;renderN()}));
 $('#nAct').onchange=e=>{nn.act=e.target.value;renderN()};
 {const box=$('#nPlaneBox');let drag=false;const at=e=>{const r=box.getBoundingClientRect(),[x,y]=M01.inv((e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300);nn.probe=[clamp(x,-.5,1.5),clamp(y,-.5,1.5)];renderN()};
@@ -1745,7 +1787,7 @@ function renderAd(){const t=adT(),T=GATES[ad.data];
  $('#adMsg').innerHTML=!ad.ep?'Pesos en cero. Pulsa «Una época».':ad.data==='XOR'&&ad.ep>20?`Se asienta cerca de la solución de mínimos cuadrados (la cruz), w ≈ (${fmt(ls[0])}, ${fmt(ls[1])}), b ≈ ${fmt(ls[2])}: el menor error cuadrático posible, y aun así clasifica mal ${ad.err} puntos.`:
   firstOk>=0&&ad.err===0&&ad.ep>H[firstOk][0]&&trend===' ↓'?`<span class="ok">Clasifica bien los 4 puntos desde la época ${H[firstOk][0]}</span>, y el error cuadrático sigue bajando: ADALINE acerca z a t, no solo su signo. El perceptrón ya se habría detenido.`:
   ad.err===0&&trend!==' ↓'?'Llegó al fondo del cuenco: el error cuadrático ya casi no cambia.':`Época ${ad.ep}: la regla delta baja por la superficie de error.`;
- adChart()}
+ adChart();window.V3D?.ad?.actualizar()}
 function adChart(){const svg=$('#adChart'),W=svg.clientWidth||520,Hh=svg.clientHeight||180,l=46,r=W-40,tp=12,bt=Hh-26;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);const H=ad.hist;
  if(!H.length){svg.innerHTML=`<text x="12" y="28" fill="${MUTE}" font-size="14">Las curvas aparecen al entrenar.</text>`;return}
  const x1=Math.max(10,H[H.length-1][0]),ym=Math.max(...H.map(h=>h[1]),.01),X=v=>l+v/x1*(r-l),Y=v=>bt-v/ym*(bt-tp),Y2=v=>bt-v/4*(bt-tp);
@@ -1875,6 +1917,29 @@ function fdTo(goal){cancelAnimationFrame(fd.raf);if(reduced.matches){fd.t=goal;r
 $('#fdT').oninput=e=>{cancelAnimationFrame(fd.raf);fd.t=+e.target.value;renderFd()};
 $('#fdGo').onclick=()=>fdTo(1);$('#fdBack').onclick=()=>fdTo(0);
 
+/* ---------- XOR levantado: z = s·x₁·x₂ ---------- */
+const lf={s:0,raf:0};
+const lfLado=(x1,x2,z)=>x1+x2-2*z>.5?1:0;
+function renderLf(){const s=lf.s,Y3=GATES.XOR,M={X:u=>34+(u+.25)/2.5*306,Y:z=>214-(z+.3)/1.6*196};
+ let q=`<polygon points="${M.X(-.25)},${M.Y(-.3)} ${M.X(2.25)},${M.Y(-.3)} ${M.X(2.25)},${M.Y(.875)} ${M.X(-.25)},${M.Y(-.375)}" fill="rgba(255,143,163,.14)"/>`;
+ for(const u of [0,1,2])q+=`<line x1="${M.X(u)}" x2="${M.X(u)}" y1="${M.Y(-.3)}" y2="${M.Y(1.3)}" stroke="rgba(255,255,255,.07)"/><text x="${M.X(u)}" y="236" text-anchor="middle">${u}</text>`;
+ for(const z of [0,1])q+=`<line x1="${M.X(-.25)}" x2="${M.X(2.25)}" y1="${M.Y(z)}" y2="${M.Y(z)}" stroke="rgba(255,255,255,${z?.07:.25})"/><text x="24" y="${M.Y(z)+4}" text-anchor="end">${z}</text>`;
+ q+=`<text x="${M.X(1.5)}" y="236" text-anchor="middle">x₁ + x₂</text><text x="${M.X(-.25)+4}" y="${M.Y(1.3)+12}">z = s·x₁·x₂</text>`;
+ q+=`<line class="sep" x1="${M.X(-.25)}" y1="${M.Y(-.375)}" x2="${M.X(2.25)}" y2="${M.Y(.875)}"/><text x="${M.X(2.25)-4}" y="${M.Y(.875)-8}" text-anchor="end">x₁ + x₂ − 2z = 0.5</text>`;
+ if(s>.02)q+=`<circle cx="${M.X(2)}" cy="${M.Y(0)}" r="8" fill="none" stroke="${DUSK}" stroke-width="2" stroke-dasharray="4 3"/><line x1="${M.X(2)}" x2="${M.X(2)}" y1="${M.Y(0)-9}" y2="${M.Y(s)+10}" stroke="${DUSK}" stroke-dasharray="4 3"/>`;
+ let ok=0;PTS.forEach((p,k)=>{const z=s*p[0]*p[1],u=p[0]+p[1],bien=lfLado(p[0],p[1],z)===Y3[k];if(bien)ok++;if(k===2)return;
+  q+=dot(u,z,M,Y3[k]);if(!bien)q+=`<circle cx="${M.X(u)}" cy="${M.Y(z)}" r="16" fill="none" stroke="${ROSE}" stroke-width="2"/>`});
+ q+=`<text x="${M.X(1)}" y="${M.Y(0)+28}" text-anchor="middle">(0, 1) y (1, 0)</text><text x="${M.X(0)}" y="${M.Y(0)-18}" text-anchor="middle">(0, 0)</text><text x="${M.X(2)+14}" y="${M.Y(s)+4}">(1, 1)</text>`;
+ $('#lfSvg').innerHTML=q;$('#lfS').value=s;$('#lfSv').textContent=fmt(s);
+ const z=s,v=2-2*z,bien=v<=.5;
+ $('#lfCalc').innerHTML=`s = ${fmt(s)}: (1, 1) ${s>0?`sube a z = ${fmt(z)}`:'sigue en el piso, z = 0'}. x₁ + x₂ − 2z = 2 − ${fmt(2*z)} = ${fmt(v)} ${bien?'≤':'>'} 0.5: `+(bien?`el plano lo deja en la clase 0 <span class="ok">✓</span>. <b class="ok">Los 4 puntos del lado correcto.</b>`:`el plano lo deja en la clase 1 <span class="acc">✗</span>. Bien clasificados: <b>${ok} de 4</b>. Hace falta s &gt; 0.75.`);
+ window.V3D?.lf?.actualizar()}
+function lfTo(goal){cancelAnimationFrame(lf.raf);if(reduced.matches){lf.s=goal;renderLf();return}
+ const s0=lf.s,T=900*Math.abs(goal-s0)||1,st=performance.now(),ease=u=>1-Math.pow(1-u,3);
+ const f=now=>{const u=Math.min(1,(now-st)/T);lf.s=s0+(goal-s0)*ease(u);renderLf();if(u<1)lf.raf=requestAnimationFrame(f)};lf.raf=requestAnimationFrame(f)}
+$('#lfS').oninput=e=>{cancelAnimationFrame(lf.raf);lf.s=+e.target.value;renderLf()};
+$('#lfGo').onclick=()=>lfTo(1);$('#lfBack').onclick=()=>lfTo(0);
+
 /* ---------- autoevaluación ---------- */
 const QZ=[
  {lab:'Laboratorio 1',q:'Las dendritas llevan el soma de −70 mV a −56 mV. ¿Qué sale por el axón?',o:['Nada: no alcanza el umbral de −55 mV','Un pulso más pequeño, proporcional a la entrada','El mismo pulso de +40 mV de siempre'],a:0,e:'El disparo es todo o nada: por debajo de −55 mV no sale pulso, y por encima sale siempre el mismo.'},
@@ -1918,10 +1983,101 @@ const QZ=[
  pos()}
 
 /* ---------- arranque ---------- */
-renderBio();renderMP();hbData();hbReset();renderHb();anNBtns();anCtl();renderAn();renderIn();renderWv();renderBs();lrReset();renderLr();renderN();renderGt();prReset();renderPr();adReset();renderAd();parReset();renderPar();renderCn();renderWn();renderFd();xhSync();renderXh();xrReset(true);renderXr();
+renderBio();renderMP();hbData();hbReset();renderHb();anNBtns();anCtl();renderAn();renderIn();renderWv();renderBs();lrReset();renderLr();renderN();renderGt();prReset();renderPr();adReset();renderAd();parReset();renderPar();renderCn();renderWn();renderFd();renderLf();xhSync();renderXh();xrReset(true);renderXr();
 const ro=new ResizeObserver(()=>{renderHb();renderXr();bioTrace();renderLr();renderWf();renderAc();adChart();renderPar()});['#hbChart','#xrChart','#bioTrace','#lrChart','#wfSvg','#acSvg','#adChart','#parChart'].forEach(id=>ro.observe($(id)));
 const math=()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})};
 if(document.readyState==='complete')math();else addEventListener('load',math);
+/* Lo que leen las vistas 3D (script de módulo al final). */
+window.TEMA0={$,nn,ACT,ad,adT,adProfile,adLS,lf,lfLado,clipLine,mix,clamp,fmt,sgn,BGc,ROSEc,LAVc,PTS,GATES};
+}
+</script>
+<script type="module">
+/* Vistas 3D del tema 0. Three.js se pide solo cuando una vista se acerca a la
+   pantalla (assets/vista3d.js); sin WebGL, cada laboratorio se queda en 2D. */
+import {hayWebGL,crearVista,precargarAlAcercarse} from '../../assets/vista3d.js';
+const {$,nn,ACT,ad,adT,adProfile,adLS,lf,lfLado,clipLine,mix,clamp,fmt,sgn,BGc,ROSEc,LAVc,PTS,GATES}=window.TEMA0;
+window.V3D={};
+function alAcercarse(el,fn,margen='400px'){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn()}},{rootMargin:margen});io.observe(el)}
+/* Grupo de objetos que se rehace en cada actualización. */
+function dinamico(T,esc){const g=new T.Group();esc.add(g);return {g,vaciar(){for(const o of [...g.children]){g.remove(o);o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()}}}}
+/* Selector 2D/3D de un laboratorio. */
+function selector(host,d2,vista,clave,inicial){
+ const nota=document.createElement('p');nota.className='small';nota.hidden=true;nota.textContent='No se pudo cargar la vista 3D; se muestra la vista 2D.';host.after(nota);
+ const marcar=v=>host.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ const poner=async v=>{marcar(v);
+  if(v==='3d'){d2.hidden=true;const ok=await vista.mostrar();if(!ok){host.hidden=true;nota.hidden=false;d2.hidden=false;window.V3D[clave]=null}}
+  else{vista.ocultar();d2.hidden=false}};
+ host.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!=='true')poner(b.dataset.v)});
+ host.hidden=false;window.V3D[clave]=vista;if(inicial)poner(inicial);else marcar('2d');return poner}
+const zTxt=(w1,w2,b)=>{const t=(v,x)=>`${v<0?'−':'+'} ${fmt(Math.abs(v),1)}${x}`;return `${w1<0?'−':''}${fmt(Math.abs(w1),1)}·x₁ ${t(w2,'·x₂')} ${t(b,'')}`};
+function ejes(T,esc,u,{lado,altura,nombres,marcasX,marcasZ,y0=0}){
+ const h=lado/2;esc.add(u.piso(lado,8,y0));
+ const r=(t,x,y,z,o)=>{const s=u.rotulo(t,o);s.position.set(x,y,z);esc.add(s)};
+ r(nombres[0],0,y0,h+.3,{alto:.2});r(nombres[1],-h-.3,y0,0,{alto:.2});
+ marcasX.forEach(([v,X])=>r(v,X,y0,h+.17,{alto:.16}));marcasZ.forEach(([v,Z])=>r(v,-h-.17,y0,Z,{alto:.16}));
+ esc.add(u.linea([[-h,y0,h],[-h,y0+altura,h]],'#8f7aa8'));r(nombres[2],-h,y0+altura+.14,h,{alto:.2})}
+
+if(hayWebGL()){
+ /* ---- Anatomía: superficie de salida y = f(w·x + b) ---- */
+ const n3=crearVista($('#n3d'),{camara:{pos:[3.1,2.35,3.4],mira:[0,.2,0],min:2,max:9},construir(T,esc,u){
+  const sup=u.superficie({n:48,lado:2,lineas:8});esc.add(sup);
+  const piso=u.piso(2,8,0);esc.add(piso);const d=dinamico(T,esc);
+  const ejeY=u.linea([[-1,0,1],[-1,1,1]],'#8f7aa8');esc.add(ejeY);
+  const R=(t,x,y,z,o)=>{const s=u.rotulo(t,o);s.position.set(x,y,z);d.g.add(s)};
+  return ()=>{const {w1,w2,b,act}=nn,f=ACT[act];
+   let mx=1;if(act==='relu')for(const [x,y] of [[-.5,-.5],[1.5,-.5],[-.5,1.5],[1.5,1.5]])mx=Math.max(mx,f(w1*x+w2*y+b));
+   const y0=act==='tanh'?-1:0,H=v=>v/mx,col=v=>v>=0?mix(BGc,ROSEc,clamp(v/mx,0,1)*.85):mix(BGc,LAVc,clamp(-v,0,1)*.85);
+   sup.actualizar((uu,vv)=>{const v=f(w1*(-.5+2*uu)+w2*(-.5+2*vv)+b);return [H(v),col(v)]});
+   piso.position.y=y0-.002;ejeY.geometry.setFromPoints([new T.Vector3(-1,y0,1),new T.Vector3(-1,1,1)]);
+   d.vaciar();const S=(x1,x2,h)=>[x1-.5,h,.5-x2];
+   R('x₁',0,y0,1.3,{alto:.2});R('x₂',-1.3,y0,0,{alto:.2});R('y',-1,1.16,1,{alto:.2});
+   [['0',-.5],['1',.5]].forEach(([t,X])=>{R(t,X,y0,1.17,{alto:.16});R(t,-1.17,y0,-X,{alto:.16})});
+   R(act==='tanh'?'−1':'0',-1.14,y0,1,{alto:.15});R(fmt(mx,mx>1?1:0),-1.14,1,1,{alto:.15});
+   const L=clipLine(w1,w2,b,-.5,1.5),h0=act==='step'?.5:H(f(0));
+   if(L){const [p,q]=L;d.g.add(u.linea([S(...p,y0+.004),S(...q,y0+.004)],'#ffffff'));d.g.add(u.linea([S(...p,h0+.006),S(...q,h0+.006)],'#ffffff'));
+    d.g.add(u.linea([S(...p,y0),S(...p,h0)],'#ffffff',{discontinua:true,opacidad:.6}));d.g.add(u.linea([S(...q,y0),S(...q,h0)],'#ffffff',{discontinua:true,opacidad:.6}));
+    const m=[(p[0]+q[0])/2,(p[1]+q[1])/2];R('z = 0',...S(m[0],m[1],y0+.09),{alto:.17,color:'#ffffff'})}
+   PTS.forEach(p=>{const v=f(w1*p[0]+w2*p[1]+b),k=u.marca('neutro',.09);k.position.set(...S(p[0],p[1],H(v)));d.g.add(k);R(fmt(v),...S(p[0]+.2,p[1]+.06,H(v)+.1),{alto:.15,color:'#ffffff'})});
+   const nw=Math.hypot(w1,w2),nom={step:'el escalón',sig:'σ(z)',tanh:'tanh(z)',relu:'ReLU(z)'}[act];
+   const pend={step:'La superficie salta de 0 a 1 justo encima de la frontera: pendiente infinita.',sig:`Sobre la frontera vale 0.5, con pendiente ‖w‖·σ′(0) = ${fmt(nw/4)}: más ‖w‖, rampa más empinada.`,tanh:`Sobre la frontera vale 0, con pendiente ‖w‖·tanh′(0) = ${fmt(nw)}.`,relu:`Plana en 0 de un lado de la frontera; del otro, una rampa con pendiente ‖w‖ = ${fmt(nw)}${mx>1?`, dibujada a escala (la altura 1 vale ${fmt(mx,1)})`:''}.`}[act];
+   $('#n3dDesc').textContent=`Altura: la salida y = ${nom}, con z = ${zTxt(w1,w2,b)}. La línea blanca del piso es la frontera z = 0; la misma línea, subida, marca dónde la cruza la superficie. ${pend} Esquinas: ${PTS.map(p=>`(${p}) → ${fmt(f(w1*p[0]+w2*p[1]+b))}`).join(', ').replace(/\((\d),(\d)\)/g,'($1, $2)')}.`}}});
+ selector($('#nVista'),$('#n2d'),n3,'n',null);precargarAlAcercarse($('#neurona'));
+
+ /* ---- ADALINE: el cuenco del error ---- */
+ const ad3=crearVista($('#ad3d'),{camara:{pos:[3.0,2.5,3.4],mira:[0,.2,0],min:2,max:9},construir(T,esc,u){
+  const sup=u.superficie({n:40,lado:2,lineas:8});esc.add(sup);const d=dinamico(T,esc);
+  ejes(T,esc,u,{lado:2,altura:1.1,nombres:['w₁','w₂','E'],marcasX:[-1,0,1,2].map(v=>[String(v).replace('-','−'),(v-.5)/2]),marcasZ:[-1,0,1,2].map(v=>[String(v).replace('-','−'),-(v-.5)/2])});
+  return ()=>{const t=adT();let mx=0;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++)mx=Math.max(mx,adProfile(-1.5+4*i/8,-1.5+4*j/8,t));
+   const H=e=>e/mx*1.1,S=(w1,w2,e)=>[(w1-.5)/2,H(e)+.012,-(w2-.5)/2];
+   sup.actualizar((uu,vv)=>{const e=adProfile(-1.5+4*uu,-1.5+4*vv,t);return [H(e),mix(BGc,LAVc,Math.sqrt(clamp(e/mx,0,1))*.75)]});
+   d.vaciar();const ls=adLS(t),emin=adProfile(ls[0],ls[1],t);
+   const x=u.rotulo('✕',{color:'#ffffff',alto:.2,peso:600});x.position.set(...S(ls[0],ls[1],emin));d.g.add(x);
+   const tr=ad.traj.filter(p=>p[0]>=-1.5&&p[0]<=2.5&&p[1]>=-1.5&&p[1]<=2.5);
+   if(tr.length>1)d.g.add(u.linea(tr.map(p=>S(p[0],p[1],adProfile(p[0],p[1],t))),'#ff8fa3'));
+   const c=ad.traj[ad.traj.length-1],m=u.marca(1,.1);m.position.set(...S(c[0],c[1],adProfile(c[0],c[1],t)));d.g.add(m);
+   $('#ad3dDesc').textContent=`Altura: E(w₁, w₂) en ${ad.data}, con el mejor b para cada par de pesos. Es un cuenco con un solo fondo (✕), en w = (${fmt(ls[0])}, ${fmt(ls[1])}), E = ${fmt(emin,3)}: la solución de mínimos cuadrados. El disco rosa es ADALINE tras ${ad.ep} épocas, en w = (${fmt(c[0])}, ${fmt(c[1])}); su camino va dibujado sobre el cuenco con el mejor b, no con el b que lleva.`}}});
+ selector($('#adVista'),$('#ad2d'),ad3,'ad',null);precargarAlAcercarse($('#adaline'));
+
+ /* ---- XOR levantado ---- */
+ const lf3=crearVista($('#lf3d'),{camara:{pos:[2.6,1.95,3.1],mira:[0,.3,0],min:1.5,max:7},construir(T,esc,u){
+  ejes(T,esc,u,{lado:1.5,altura:1.15,nombres:['x₁','x₂','z'],marcasX:[['0',-.5],['1',.5]],marcasZ:[['0',.5],['1',-.5]]});
+  const S=(x1,x2,z)=>[x1-.5,z,.5-x2],c=[[-.25,-.25],[1.25,-.25],[1.25,1.25],[-.25,1.25]].map(([a,b])=>S(a,b,(a+b-.5)/2));
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([...c[0],...c[1],...c[2],...c[0],...c[2],...c[3]]),3));
+  esc.add(new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color('#ffffff'),transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false})));
+  esc.add(u.linea([...c,c[0]],'#ffffff',{opacidad:.85}));
+  const d=dinamico(T,esc);
+  return ()=>{const s=lf.s;d.vaciar();let ok=0;
+   PTS.forEach((p,k)=>{const z=s*p[0]*p[1],cl=GATES.XOR[k],bien=lfLado(p[0],p[1],z)===cl;if(bien)ok++;
+    const m=u.marca(cl,.11);m.position.set(...S(p[0],p[1],z));d.g.add(m);
+    if(!bien){const e=u.marca('error',.2);e.position.copy(m.position);d.g.add(e)}
+    if(z>.02){d.g.add(u.linea([S(p[0],p[1],0),S(p[0],p[1],z)],'#8f7aa8',{discontinua:true}));const f=u.marca('fantasma',.09);f.position.set(...S(p[0],p[1],0));d.g.add(f)}});
+   $('#lf3dDesc').textContent=`Los cuatro puntos a la altura z = s·x₁·x₂, con s = ${fmt(s)}: (0, 0), (0, 1) y (1, 0) quedan en el piso${s>0?` y (1, 1) sube a z = ${fmt(s)}`:', igual que (1, 1)'}. El plano translúcido es x₁ + x₂ − 2z = 0.5: debajo, la clase 1 (discos rosa); encima, la clase 0 (anillos lila). ${ok===4?'Los 4 puntos están del lado correcto.':`${ok} de 4 del lado correcto: (1, 1), con su aro rosa, todavía está debajo del plano.`}`}}});
+ const ponerLf=selector($('#lfVista'),$('#lf2d'),lf3,'lf',null);
+ /* Por defecto en 3D, pero Three.js se pide solo al acercarse al laboratorio. */
+ alAcercarse($('#levantar'),()=>{if($('#lfVista').querySelector('[data-v="3d"]').getAttribute('aria-pressed')!=='false')ponerLf('3d')});
+ $('#lfVista').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='3d'));
+}else{
+ $('#lfCap').textContent+=' Este navegador no tiene WebGL, así que se muestra solo esta vista.';
 }
 </script>
 </body>

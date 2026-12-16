@@ -17,6 +17,7 @@ Tres niveles: cálculo a mano, código y análisis. Convención del tema: la neu
 11. **La cota de Novikoff en OR.** En el espacio aumentado x̃ = (x₁, x₂, 1), calcula R. Comprueba que la recta x₁ + x₂ − 0.5 = 0 separa OR y calcula su margen en el espacio aumentado. El margen máximo es γ = 1/3: ¿qué cota (R/γ)² da? Compárala con las actualizaciones que hace el laboratorio 6.
 12. **Paridad de 3 bits.** Demuestra que la paridad de 3 bits no es linealmente separable: suma las desigualdades de los cuatro puntos con un número impar de unos y las de los cuatro con un número par, y llega a una contradicción.
 13. **El pliegue.** Con h₁ = ReLU(x₁ + x₂) y h₂ = ReLU(x₁ + x₂ − 1), calcula (h₁, h₂) y ŷ = h₁ − 2h₂ para los cuatro puntos booleanos. ¿Qué pasa con (0.5, 0.5) y con (0.2, 0.8)? Explica por qué toda la cuadrícula del laboratorio 9 cae sobre una línea quebrada.
+14. **XOR levantado.** Con z = s·x₁·x₂, calcula x₁ + x₂ − 2z para los cuatro puntos booleanos con s = 0, 0.5 y 1. ¿Desde qué valor de s el plano x₁ + x₂ − 2z = 0.5 clasifica bien los cuatro? Comprueba que h₂ del ejercicio 13 coincide con x₁·x₂ en las esquinas, y compruébalo también con `xor_levantado`, `lado_del_plano` y `xor_plegado` de `desde_cero.py`.
 
 ## Nivel 2. Código
 

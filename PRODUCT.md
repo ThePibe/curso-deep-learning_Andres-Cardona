@@ -30,7 +30,7 @@ Cada fórmula tiene al lado un laboratorio que la ejecuta con números reales. E
 
 ## Capabilities and Constraints
 
-- HTML, CSS y JS sin framework ni compilación. La única dependencia externa es KaTeX, servida desde cdnjs. Las fuentes vienen de Google Fonts.
+- HTML, CSS y JS sin framework ni compilación. Las dependencias externas son KaTeX, servida desde cdnjs, y Three.js con versión fija desde jsDelivr, solo en las vistas 3D que enseñan algo que el 2D no muestra (ver DESIGN.md, «Vistas 3D»). Las fuentes vienen de Google Fonts.
 - Idioma: español, con el término en inglés la primera vez que aparece.
 - Cada tema: `index.html` (simulador), `notebook.ipynb`, `desde_cero.py`, `pista/`, `ejercicios.md`, `reto_depuracion.ipynb`, `preguntas.md` y la sección «Referencias».
 - Compatibilidad: Baseline Widely Available, con `@supports` para lo más nuevo.

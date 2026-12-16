@@ -373,3 +373,20 @@ def test_eta_no_cambia_las_actualizaciones_desde_cero():
     for y in ([0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0]):
         n = {dc.perceptron_registro(X, np.array(y), eta=e)["actualizaciones"] for e in (0.5, 1, 2, 4)}
         assert len(n) == 1
+
+
+def test_xor_levantado_separa_con_un_plano():
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    P = dc.xor_levantado(X)
+    assert np.allclose(P[:, 2], [0, 0, 0, 1])
+    assert np.array_equal(dc.lado_del_plano(P), [0, 1, 1, 0])
+    # sin levantar, ningún plano vertical sirve: (1, 1) queda del lado 1
+    assert dc.lado_del_plano(dc.xor_levantado(X, 0.74))[3] == 1
+    assert dc.lado_del_plano(dc.xor_levantado(X, 0.76))[3] == 0
+
+
+def test_levantar_es_plegar_en_las_esquinas():
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    H, _ = dc.xor_plegado(X)
+    # h₂ del pliegue coincide con x₁·x₂ en los cuatro puntos booleanos
+    assert np.allclose(H[:, 1], dc.xor_levantado(X)[:, 2])

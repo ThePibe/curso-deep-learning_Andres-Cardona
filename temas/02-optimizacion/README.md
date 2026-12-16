@@ -8,6 +8,8 @@ MSE, entropía cruzada, SGD, momento, RMSProp, Adam y tasa de aprendizaje.
 
 Paisaje de pérdida 2D con la trayectoria de cada optimizador.
 
+**Vista 3D.** El mismo paisaje como superficie, con un punto de silla y un valle estrecho, junto a sus curvas de nivel: dónde se frena el descenso y por qué el momento cruza los valles. Con su alternativa 2D y las reglas de [DESIGN.md](../../DESIGN.md#vistas-3d).
+
 ## Desde cero
 
 Softmax con entropía cruzada estable; SGD, momento y Adam.
