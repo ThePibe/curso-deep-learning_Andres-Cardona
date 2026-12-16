@@ -21,6 +21,8 @@ Además, lo que calculan los laboratorios del simulador:
   ``figuras_minsky_papert``: las demostraciones de *Perceptrons* (1969).
 - ``xor_plegado`` y ``plegar``: XOR con dos ReLU que doblan el plano por
   la recta x₁ + x₂ = 1.
+- ``xor_levantado`` y ``lado_del_plano``: XOR levantado a 3D con la
+  característica z = x₁·x₂, donde un plano separa las dos clases.
 
 Convención de todo el tema: la neurona con escalón da 1 si z > 0 y 0 si
 z <= 0, con z = w·x + b. El simulador usa la misma.
@@ -514,6 +516,32 @@ def plegar(X, t):
     X = np.asarray(X, dtype=float)
     H, _ = xor_plegado(X)
     return (1.0 - t) * X + t * H
+
+
+def xor_levantado(X, s=1.0):
+    """Levanta cada punto (x₁, x₂) a (x₁, x₂, s·x₁·x₂).
+
+    Con s = 1, el producto x₁·x₂ es la característica que le falta a XOR:
+    en los cuatro puntos booleanos coincide con h₂ = ReLU(x₁ + x₂ − 1)
+    del pliegue. El simulador anima s de 0 a 1.
+
+    Returns:
+        Arreglo de forma (n, 3).
+    """
+    X = np.asarray(X, dtype=float)
+    z = s * X[:, 0] * X[:, 1]
+    return np.column_stack([X, z])
+
+
+def lado_del_plano(P):
+    """Clase que asigna el plano x₁ + x₂ − 2z = 0.5 a puntos 3D.
+
+    Da 1 si x₁ + x₂ − 2z > 0.5. Con z = x₁·x₂ reproduce XOR; con el
+    levantamiento a medias (s < 0.75), (1, 1) sigue del lado de la clase 1;
+    con s = 0.75 queda justo sobre el plano.
+    """
+    P = np.asarray(P, dtype=float)
+    return (P[:, 0] + P[:, 1] - 2 * P[:, 2] > 0.5).astype(int)
 
 
 if __name__ == "__main__":

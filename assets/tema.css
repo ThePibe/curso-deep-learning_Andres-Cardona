@@ -162,6 +162,17 @@
   html:has(nav.top) { scroll-padding-top: 72px }
   @media (max-width: 900px) { html:has(nav.top) { scroll-padding-top: 0 } }
 
+  /* Vistas 3D (assets/vista3d.js; reglas en DESIGN.md, «Vistas 3D») */
+  .v3d-sel { margin: 0 0 10px }
+  .v3d-lienzo { position: relative; aspect-ratio: 1; width: 100%; max-width: 420px; border-radius: var(--r-md); overflow: hidden; background: var(--well); cursor: grab; touch-action: none }
+  .v3d-lienzo:active { cursor: grabbing }
+  .v3d-lienzo canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block }
+  .v3d-lienzo:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px }
+  .v3d-estado { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--mute); font-size: 14px; pointer-events: none }
+  .v3d-estado:empty { display: none }
+  .v3d-pie { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--mute) }
+  .v3d-desc { margin-top: 8px }
+
   /* Estado de un tema: forma + texto, nunca solo color */
   .estado { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: .03em; color: var(--mute); white-space: nowrap }
   .estado::before { content: ""; inline-size: 10px; block-size: 10px; border-radius: 50%; border: 1.5px dashed var(--dusk); flex: none }

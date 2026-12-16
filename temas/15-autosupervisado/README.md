@@ -8,6 +8,8 @@ SimCLR, DINO y MAE.
 
 Pares positivos y negativos con InfoNCE y temperatura.
 
+**Vista 3D.** Embeddings normalizados sobre la esfera S²: los pares positivos se acercan (alineamiento) y el conjunto se reparte por la esfera (uniformidad), como en Wang e Isola (2020). Con su alternativa 2D y las reglas de [DESIGN.md](../../DESIGN.md#vistas-3d).
+
 ## Desde cero
 
 Pérdida InfoNCE.
