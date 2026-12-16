@@ -242,6 +242,17 @@ Diseño plano con capas de tono. No hay `box-shadow` decorativas. La profundidad
 - **Movimiento con causa:** cada animación muestra un cálculo (un pulso, un paso de entrenamiento, un pliegue del espacio). Nada se mueve en bucle sin que el estudiante lo pida, y todo lo que se reproduce tiene pausa.
 - **Reducido:** con `prefers-reduced-motion: reduce`, las transiciones se anulan y las animaciones narradas pasan a paso a paso, con un botón «Siguiente».
 
+### Movimiento con el scroll
+
+El scroll cinematográfico acompaña la lectura; nunca la conduce. La rueda, el teclado y el dedo mueven la página a su velocidad normal, sin pasos forzados ni secciones que retengan el scroll. Solo se anima lo que entra o sale de la pantalla.
+
+- **Dónde:** solo en las partes narrativas. En el tema 0: la línea de tiempo, el año y el título de cada época, «Promesa y realidad» (las dos columnas) y «Después del XOR». En el portal: el título, la cabecera de cada módulo y las filas de tema. **Nunca dentro de un laboratorio**: lo que se manipula se queda quieto, y tampoco se mueven la autoevaluación, la pista ni las referencias.
+- **Coreografía:** una época entra así: el título sube 24 px desde transparente y el año llega desde la izquierda, un poco después. En la línea de tiempo, los dos carriles se trazan de 1940 a hoy y los hitos aparecen en orden cronológico, y las tarjetas del carrusel llegan desde la derecha al desplazarlo. En «Promesa y realidad», «Lo que se anunció» llega primero y «Lo que podía hacer» después. En «Después del XOR», una línea rosa cruza cada hito y se apaga (así sigue habiendo una sola cosa rosa a la vez). El título de la portada se adelanta y se apaga al salir por arriba; el párrafo de entrada se queda.
+- **Ritmo:** cada entrada termina cuando el elemento acaba de entrar en pantalla (rango `entry`), con la curva de salida suave del curso. Lo que ya está a la vista al cargar la página se ve completo, sin animación de carga.
+- **Barra de progreso:** riel fijo de 3 px arriba de la página en el portal y en cada tema (`.progreso` y `assets/progreso.js`). El relleno rosa avanza con el scroll y el riel está partido en tramos, uno por parte (épocas en el tema 0, módulos en el portal, secciones en el tema 5), como los capítulos de un video.
+- **Técnica:** CSS nativo, `animation-timeline: scroll()` para la barra y `view()` para las entradas, sin bibliotecas. Todo va dentro de `@supports` (con `animation-range`), así que sin soporte la página se ve completa y estática y la barra no aparece. Solo se animan `transform` y `opacity`; nada mueve el layout (CLS) ni escucha el scroll desde JavaScript (INP).
+- **Apagado:** con `prefers-reduced-motion: reduce` todo queda estático y sin barra. En el modo presentación se apaga todo el scroll cinematográfico, y se avanza por secciones con las flechas, como siempre.
+
 ## Components
 
 ### Botones
@@ -338,3 +349,4 @@ Three.js entra solo donde la tercera dimensión enseña algo que el plano no mue
 - **Don't** animar en bucle ni reproducir solo al cargar la página.
 - **Don't** usar texto de menos de 13 px ni objetivos táctiles de menos de 44 px.
 - **Don't** usar 3D para decorar, ni hacer girar una escena sola.
+- **Don't** retener ni dosificar el scroll, ni animar con el scroll nada que esté dentro de un laboratorio.
