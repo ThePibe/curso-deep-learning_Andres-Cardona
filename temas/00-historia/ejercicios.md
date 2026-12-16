@@ -16,6 +16,7 @@ Tres niveles: cálculo a mano, código y análisis. Convención del tema: la neu
 10. **Un paso de gradiente.** Con el mismo paciente, etiqueta y = 0 y η = 0.5, calcula δ = ŷ − y, los tres ∂L/∂wᵢ = δ·xᵢ y los pesos nuevos. Comprueba que la entropía cruzada baja (de 2.84 a 0.79).
 11. **La cota de Novikoff en OR.** En el espacio aumentado x̃ = (x₁, x₂, 1), calcula R. Comprueba que la recta x₁ + x₂ − 0.5 = 0 separa OR y calcula su margen en el espacio aumentado. El margen máximo es γ = 1/3: ¿qué cota (R/γ)² da? Compárala con las actualizaciones que hace el laboratorio 6.
 12. **Paridad de 3 bits.** Demuestra que la paridad de 3 bits no es linealmente separable: suma las desigualdades de los cuatro puntos con un número impar de unos y las de los cuatro con un número par, y llega a una contradicción.
+13. **El pliegue.** Con h₁ = ReLU(x₁ + x₂) y h₂ = ReLU(x₁ + x₂ − 1), calcula (h₁, h₂) y ŷ = h₁ − 2h₂ para los cuatro puntos booleanos. ¿Qué pasa con (0.5, 0.5) y con (0.2, 0.8)? Explica por qué toda la cuadrícula del laboratorio 9 cae sobre una línea quebrada.
 
 ## Nivel 2. Código
 

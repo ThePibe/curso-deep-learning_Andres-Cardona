@@ -344,3 +344,32 @@ def test_ningun_perceptron_local_separa_las_cuatro_figuras():
         s = {k: dc.puntuacion_local(g, pesos, b=b) for k, g in f.items()}
         assert s["AA"] + s["BB"] == pytest.approx(s["AB"] + s["BA"])
         assert not (s["AB"] > 0 and s["BA"] > 0 and s["AA"] <= 0 and s["BB"] <= 0)
+
+
+def test_xor_plegado_calcula_xor_y_junta_los_puntos():
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    H, y = dc.xor_plegado(X)
+    assert np.allclose(y, [0, 1, 1, 0])
+    # (0, 1) y (1, 0) caen en el mismo punto del espacio oculto
+    assert np.allclose(H[1], H[2])
+    # en el espacio oculto una recta separa: h₁ − 2·h₂ = 0.5
+    assert np.all((H[:, 0] - 2 * H[:, 1] > 0.5) == (y > 0.5))
+
+
+def test_plegar_interpola_entre_entrada_y_oculto():
+    X = np.array([[0.3, 0.9], [1, 1]])
+    assert np.allclose(dc.plegar(X, 0), X)
+    assert np.allclose(dc.plegar(X, 1), dc.xor_plegado(X)[0])
+    assert np.allclose(dc.plegar(X, 0.5), (X + dc.xor_plegado(X)[0]) / 2)
+
+
+def test_eta_no_cambia_las_actualizaciones_desde_cero():
+    """Pregunta 6 de la autoevaluación: desde w = 0 y b = 0, η solo escala los pesos.
+
+    Con potencias de 2 el escalado es exacto en coma flotante; con η = 0.1 el
+    redondeo puede mover un caso que cae justo en z = 0 (NAND: 8 frente a 11).
+    """
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    for y in ([0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0]):
+        n = {dc.perceptron_registro(X, np.array(y), eta=e)["actualizaciones"] for e in (0.5, 1, 2, 4)}
+        assert len(n) == 1
