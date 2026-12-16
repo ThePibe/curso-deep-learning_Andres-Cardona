@@ -1,6 +1,6 @@
 # Tema 9: RNN, LSTM y GRU
 
-**Módulo:** Secuencias y atención · **Semana:** 9 · **Estado:** ⏳ Pendiente
+**Módulo:** Secuencias y atención · **Semana:** 9 · **Estado:** 🚧 En construcción
 
 Retropropagación en el tiempo y gradiente que se desvanece.
 

@@ -1,6 +1,6 @@
 # Tema 11: Atención y Transformer
 
-**Módulo:** Secuencias y atención · **Semana:** 11 · **Estado:** ⏳ Pendiente
+**Módulo:** Secuencias y atención · **Semana:** 11 · **Estado:** 🚧 En construcción
 
 Q, K y V, escalado, atención multi-cabeza, codificación posicional y máscara causal.
 

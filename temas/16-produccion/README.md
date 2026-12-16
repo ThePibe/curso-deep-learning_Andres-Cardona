@@ -1,6 +1,6 @@
 # Tema 16: Del notebook a producción
 
-**Módulo:** Producción · **Semana:** 16 · **Estado:** ⏳ Pendiente
+**Módulo:** Producción · **Semana:** 16 · **Estado:** 🚧 En construcción
 
 Pipelines de datos, precisión mixta, paralelismo de datos, ONNX, cuantización y monitoreo de deriva.
 

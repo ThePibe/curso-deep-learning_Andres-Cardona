@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Curso de Deep Learning con simuladores · Andrés Cardona</title>
-<meta name="description" content="Curso de deep learning en español con un simulador interactivo por tema, implementaciones desde cero y preguntas de entrevista.">
+<title>Curso de Deep Learning · Andrés Cardona</title>
+<meta name="description" content="Curso de deep learning de maestría, en español: 17 temas, cada uno con un simulador interactivo, código desde cero en NumPy, un caso de salud o de industria y preguntas tipo entrevista.">
 <meta name="theme-color" content="#1a0f1f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,8 +26,8 @@
 <div class="band"><div class="wrap portada">
   <div>
     <h1>Deep learning, <span class="acc">un simulador por tema</span></h1>
-    <p class="lead">17 temas, de la neurona de McCulloch y Pitts a los modelos en producción. Cada uno con un laboratorio interactivo, una implementación desde cero, un notebook con un caso de salud o de industria y preguntas de entrevista.</p>
-    <p class="acciones"><a class="btn" href="temas/00-historia/">Empezar por el tema 0</a><a class="enlace" href="temas/05-cnn/">Abrir el simulador de redes convolucionales</a></p>
+    <p class="lead">17 temas, de la neurona de McCulloch y Pitts a los modelos en producción. En cada uno mueves un control y ves el cálculo con números reales; después escribes la misma pieza desde cero en NumPy y la aplicas a un caso de salud o de industria. Cierras con preguntas tipo entrevista.</p>
+    <p class="acciones"><a class="btn" href="temas/00-historia/">Empezar por el tema 0</a><a class="enlace" href="temas/05-cnn/">Ir al simulador de redes convolucionales</a></p>
   </div>
   <section class="avance" aria-labelledby="h-avance">
     <h2 id="h-avance">Avance del curso</h2>
@@ -50,8 +50,8 @@
         <h3><a href="temas/00-historia/">Historia de la IA y del deep learning</a></h3>
         <span class="estado sim">Simulador listo</span>
         <div class="cuerpo">
-          <p>La neurona de McCulloch y Pitts, el perceptrón, los inviernos de la IA, la retropropagación, LeNet, ImageNet y AlexNet, los Transformers y los modelos fundacionales.</p>
-          <p class="sim"><b>Simulador.</b> Línea de tiempo interactiva desde 1943 hasta hoy. Nueve laboratorios: neurona biológica, neurona de McCulloch y Pitts, aprendizaje de Hebb, anatomía de la neurona artificial, compuertas AND, OR, NAND, NOT y XOR, perceptrón de Rosenblatt, ADALINE, el primer invierno de 1969 y XOR resuelto con dos capas, más una autoevaluación y un modo presentación para clase.</p>
+          <p>De la neurona de McCulloch y Pitts a los modelos fundacionales: el perceptrón, los inviernos de la IA, la retropropagación, ImageNet y los Transformers.</p>
+          <p class="sim"><b>En el simulador.</b> Recorres una línea de tiempo desde 1943 y nueve laboratorios, de la neurona biológica al XOR resuelto con dos capas. Cierras con una autoevaluación.</p>
           <ul class="materiales" aria-label="Materiales del tema 0"><li><a href="temas/00-historia/" data-principal>Simulador</a></li><li><a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona/blob/main/temas/00-historia/README.md">Guía del tema</a></li><li><a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona/blob/main/temas/00-historia/desde_cero.py">Desde cero</a></li><li><a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona/tree/main/temas/00-historia/pista">Pista</a></li><li><a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona/blob/main/temas/00-historia/ejercicios.md">Ejercicios</a></li><li><a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona/blob/main/temas/00-historia/preguntas.md">Preguntas</a></li></ul>
         </div>
       </li>
@@ -66,7 +66,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Capas ocultas, fronteras de decisión no lineales con varias clases y aproximación universal.</p>
-          <p class="sim"><b>Simulador.</b> Playground de MLP en 2D: capas, neuronas, activación y frontera de decisión en vivo.</p>
+          <p class="sim"><b>En el simulador.</b> Cambias capas, neuronas y activación, y ves la frontera de decisión redibujarse en vivo.</p>
         </div>
       </li>
       <li class="tema" id="t02">
@@ -75,7 +75,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>MSE, entropía cruzada, SGD, momento, RMSProp, Adam y tasa de aprendizaje.</p>
-          <p class="sim"><b>Simulador.</b> Paisaje de pérdida 2D con la trayectoria de cada optimizador.</p>
+          <p class="sim"><b>En el simulador.</b> Sueltas varios optimizadores en el mismo paisaje de pérdida y comparas sus trayectorias.</p>
         </div>
       </li>
       <li class="tema" id="t03">
@@ -84,7 +84,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Grafo computacional, regla de la cadena, modo inverso y verificación de gradientes.</p>
-          <p class="sim"><b>Simulador.</b> Grafo computacional: valores hacia delante y gradientes hacia atrás, nodo por nodo.</p>
+          <p class="sim"><b>En el simulador.</b> Recorres un grafo nodo por nodo: los valores van hacia delante y los gradientes hacia atrás.</p>
         </div>
       </li>
       <li class="tema" id="t04">
@@ -92,8 +92,8 @@
         <h3>Entrenar bien</h3>
         <span class="estado">En construcción</span>
         <div class="cuerpo">
-          <p>Inicialización, BatchNorm y LayerNorm, regularización L2, dropout y el balance sesgo-varianza.</p>
-          <p class="sim"><b>Simulador.</b> Histogramas de activaciones y gradientes por capa; sobreajuste frente a regularización.</p>
+          <p>Inicialización, BatchNorm y LayerNorm, regularización L2, dropout y el balance entre sesgo y varianza.</p>
+          <p class="sim"><b>En el simulador.</b> Miras los histogramas de activaciones y gradientes por capa, y cómo la regularización frena el sobreajuste.</p>
         </div>
       </li>
     </ol>
@@ -106,8 +106,8 @@
         <h3><a href="temas/05-cnn/">Redes convolucionales</a></h3>
         <span class="estado listo">Listo</span>
         <div class="cuerpo">
-          <p>Tensores, convolución con stride, padding y dilatación, canales y parámetros, activaciones, pooling, campo receptivo, softmax, retropropagación y entrenamiento.</p>
-          <p class="sim"><b>Simulador.</b> Simulador de CNN completo (publicado): red viva que se dibuja, convolución paso a paso, calculadora de parámetros, campo receptivo con LeNet-5 y VGG-16, retropropagación numérica y entrenamiento en vivo.</p>
+          <p>Convolución con stride, padding y dilatación, canales, pooling, campo receptivo, softmax y retropropagación.</p>
+          <p class="sim"><b>En el simulador.</b> Sigues la convolución paso a paso, calculas parámetros, comparas el campo receptivo de LeNet-5 y VGG-16 y entrenas una red en vivo.</p>
           <ul class="materiales" aria-label="Materiales del tema 5"><li><a href="temas/05-cnn/" data-principal>Simulador</a></li><li><a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona/blob/main/temas/05-cnn/README.md">Guía del tema</a></li></ul>
         </div>
       </li>
@@ -116,8 +116,8 @@
         <h3>Arquitecturas modernas y transfer learning</h3>
         <span class="estado">En construcción</span>
         <div class="cuerpo">
-          <p>VGG, Inception, ResNet, DenseNet, EfficientNet, ConvNeXt y transfer learning.</p>
-          <p class="sim"><b>Simulador.</b> Flujo del gradiente con y sin conexiones residuales; comparador de parámetros y FLOPs.</p>
+          <p>VGG, Inception, ResNet, DenseNet, EfficientNet, ConvNeXt y cómo reutilizar una red ya entrenada (transfer learning).</p>
+          <p class="sim"><b>En el simulador.</b> Comparas el flujo del gradiente con y sin conexiones residuales, y los parámetros y FLOPs de cada arquitectura.</p>
         </div>
       </li>
       <li class="tema" id="t07">
@@ -126,7 +126,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Anclas, IoU, NMS, mAP, U-Net y coeficiente Dice.</p>
-          <p class="sim"><b>Simulador.</b> IoU y NMS interactivos; curva precisión-exhaustividad y mAP.</p>
+          <p class="sim"><b>En el simulador.</b> Ajustas cajas y umbrales para ver el IoU y la NMS, y lees la curva precisión-exhaustividad hasta el mAP.</p>
         </div>
       </li>
       <li class="tema" id="t08">
@@ -135,7 +135,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Mapas de saliencia, Grad-CAM, ataques FGSM y calibración (ECE).</p>
-          <p class="sim"><b>Simulador.</b> Grad-CAM y ataque FGSM sobre la mini-CNN; diagrama de fiabilidad.</p>
+          <p class="sim"><b>En el simulador.</b> Aplicas Grad-CAM y un ataque FGSM a una CNN pequeña, y lees en un diagrama de fiabilidad si sus probabilidades son creíbles.</p>
         </div>
       </li>
     </ol>
@@ -148,8 +148,8 @@
         <h3>RNN, LSTM y GRU</h3>
         <span class="estado">En construcción</span>
         <div class="cuerpo">
-          <p>Retropropagación en el tiempo y gradiente que se desvanece.</p>
-          <p class="sim"><b>Simulador.</b> Celda LSTM con sus compuertas a lo largo de una secuencia.</p>
+          <p>Redes recurrentes, retropropagación en el tiempo, el gradiente que se desvanece y cómo las compuertas lo controlan.</p>
+          <p class="sim"><b>En el simulador.</b> Sigues una celda LSTM a lo largo de una secuencia y ves abrirse y cerrarse cada compuerta.</p>
         </div>
       </li>
       <li class="tema" id="t10">
@@ -157,8 +157,8 @@
         <h3>Tokenización y embeddings</h3>
         <span class="estado">En construcción</span>
         <div class="cuerpo">
-          <p>BPE y word2vec.</p>
-          <p class="sim"><b>Simulador.</b> BPE paso a paso; espacio de embeddings proyectado.</p>
+          <p>Cómo un texto se vuelve números: tokenización por pares de bytes (BPE) y embeddings con word2vec.</p>
+          <p class="sim"><b>En el simulador.</b> Aplicas BPE fusión por fusión y exploras un espacio de embeddings proyectado.</p>
         </div>
       </li>
       <li class="tema" id="t11">
@@ -167,7 +167,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Q, K y V, escalado, atención multi-cabeza, codificación posicional y máscara causal.</p>
-          <p class="sim"><b>Simulador.</b> Matriz de atención editable y bloque Transformer completo.</p>
+          <p class="sim"><b>En el simulador.</b> Editas una matriz de atención y sigues los datos por un bloque Transformer completo.</p>
         </div>
       </li>
       <li class="tema" id="t12">
@@ -176,7 +176,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Decodificador tipo GPT, temperatura, top-k, top-p, parches de ViT y ajuste fino con LoRA.</p>
-          <p class="sim"><b>Simulador.</b> Muestreo de tokens; imagen dividida en parches para ViT.</p>
+          <p class="sim"><b>En el simulador.</b> Cambias temperatura, top-k y top-p y ves cambiar el siguiente token; divides una imagen en parches como lo hace ViT.</p>
         </div>
       </li>
     </ol>
@@ -190,7 +190,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Espacio latente, truco de reparametrización y ELBO.</p>
-          <p class="sim"><b>Simulador.</b> Espacio latente 2D navegable.</p>
+          <p class="sim"><b>En el simulador.</b> Recorres un espacio latente 2D y ves qué genera el decodificador en cada punto.</p>
         </div>
       </li>
       <li class="tema" id="t14">
@@ -198,8 +198,8 @@
         <h3>GAN y difusión</h3>
         <span class="estado">En construcción</span>
         <div class="cuerpo">
-          <p>Juego minimax, colapso de modos y procesos de difusión hacia delante y hacia atrás.</p>
-          <p class="sim"><b>Simulador.</b> Difusión sobre puntos 2D; GAN en 1D.</p>
+          <p>Juego minimax, colapso de modos y difusión hacia delante y hacia atrás.</p>
+          <p class="sim"><b>En el simulador.</b> Ves la difusión deshacer y rehacer una nube de puntos 2D, y una GAN que aprende una distribución en 1D.</p>
         </div>
       </li>
       <li class="tema" id="t15">
@@ -207,8 +207,8 @@
         <h3>Aprendizaje autosupervisado y modelos fundacionales</h3>
         <span class="estado">En construcción</span>
         <div class="cuerpo">
-          <p>SimCLR, DINO y MAE.</p>
-          <p class="sim"><b>Simulador.</b> Pares positivos y negativos con InfoNCE y temperatura.</p>
+          <p>Aprender sin etiquetas: contraste con SimCLR, autodestilación con DINO y autoencoders enmascarados (MAE).</p>
+          <p class="sim"><b>En el simulador.</b> Acercas pares positivos, alejas negativos con InfoNCE y ves el efecto de la temperatura.</p>
         </div>
       </li>
     </ol>
@@ -222,7 +222,7 @@
         <span class="estado">En construcción</span>
         <div class="cuerpo">
           <p>Pipelines de datos, precisión mixta, paralelismo de datos, ONNX, cuantización y monitoreo de deriva.</p>
-          <p class="sim"><b>Simulador.</b> Calculadora de memoria GPU (pesos, gradientes, estados de Adam, activaciones) y efecto de la cuantización.</p>
+          <p class="sim"><b>En el simulador.</b> Calculas cuánta memoria GPU ocupa un modelo (pesos, gradientes, estados de Adam y activaciones) y cuánto ahorra la cuantización.</p>
         </div>
       </li>
     </ol>
@@ -230,7 +230,7 @@
 </div></div>
 </main>
 <footer class="pie band" style="padding-block:0"><div class="wrap">
-  <p>Código bajo MIT, contenido bajo CC BY 4.0. <a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona">Repositorio en GitHub</a>.</p>
+  <p>Curso de Deep Learning, Andrés Cardona. Código bajo MIT y contenido bajo CC BY 4.0. <a href="https://github.com/ThePibe/curso-deep-learning_Andres-Cardona">Código fuente en GitHub</a>.</p>
 </div></footer>
 </body>
 </html>

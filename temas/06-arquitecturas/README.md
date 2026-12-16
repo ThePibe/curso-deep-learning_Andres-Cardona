@@ -1,6 +1,6 @@
 # Tema 6: Arquitecturas modernas y transfer learning
 
-**Módulo:** Visión · **Semana:** 6 · **Estado:** ⏳ Pendiente
+**Módulo:** Visión · **Semana:** 6 · **Estado:** 🚧 En construcción
 
 VGG, Inception, ResNet, DenseNet, EfficientNet, ConvNeXt y transfer learning.
 

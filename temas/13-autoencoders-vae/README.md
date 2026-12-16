@@ -1,6 +1,6 @@
 # Tema 13: Autoencoders y VAE
 
-**Módulo:** Generativos y autosupervisado · **Semana:** 13 · **Estado:** ⏳ Pendiente
+**Módulo:** Generativos y autosupervisado · **Semana:** 13 · **Estado:** 🚧 En construcción
 
 Espacio latente, truco de reparametrización y ELBO.
 

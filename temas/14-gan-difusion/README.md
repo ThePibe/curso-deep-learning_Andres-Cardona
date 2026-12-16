@@ -1,6 +1,6 @@
 # Tema 14: GAN y difusión
 
-**Módulo:** Generativos y autosupervisado · **Semana:** 14 · **Estado:** ⏳ Pendiente
+**Módulo:** Generativos y autosupervisado · **Semana:** 14 · **Estado:** 🚧 En construcción
 
 Juego minimax, colapso de modos y procesos de difusión hacia delante y hacia atrás.
 

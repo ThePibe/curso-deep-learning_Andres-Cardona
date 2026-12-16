@@ -1,6 +1,6 @@
 # Tema 8: Interpretabilidad, robustez y calibración
 
-**Módulo:** Visión · **Semana:** 8 · **Estado:** ⏳ Pendiente
+**Módulo:** Visión · **Semana:** 8 · **Estado:** 🚧 En construcción
 
 Mapas de saliencia, Grad-CAM, ataques FGSM y calibración (ECE).
 
