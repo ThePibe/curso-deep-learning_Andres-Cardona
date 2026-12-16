@@ -62,7 +62,7 @@ Three.js está permitido, además de KaTeX, solo donde el 3D enseñe algo que el
 | 0 · XOR | Los cuatro puntos levantados a (x₁, x₂, x₁·x₂) con un plano separador | Una característica nueva vuelve lineal el problema; en las esquinas es la h₂ del pliegue | ✅ Hecha |
 | 0 · Perceptrón | Espacio aumentado (x₁, x₂, 1) con la frontera por el origen | Por qué el sesgo es un peso más en la cota de Novikoff | No por ahora |
 | 0 · Resto | Neurona biológica, McCulloch y Pitts, Hebb, compuertas, línea de tiempo, datos y cómputo | Solo decoraría | No |
-| 5 · Convolución | Volumen H×W×C (con los canales RGB de la entrada), filtro k×k×Cᵢₙ y pila de mapas de salida | El filtro tiene la profundidad completa: parámetros = k·k·Cᵢₙ·Cₒᵤₜ | ⏭️ Siguiente PR |
+| 5 · Convolución | Volumen H×W×C (con los canales RGB de la entrada), filtro k×k×Cᵢₙ y pila de mapas de salida | El filtro tiene la profundidad completa: parámetros = (k·k·Cᵢₙ + 1)·Cₒᵤₜ | ✅ Hecha |
 | 5 · Campo receptivo | Pirámide de capas | La tira 2D ya lo muestra | No: queda en 2D |
 | 5 · Resto | Activación, pooling, retropropagación, entrenamiento, red viva | Bloques 3D serían decoración | No |
 | 1 · MLP | Capa oculta de 3 neuronas: los datos en el espacio oculto, separados por un plano | Una capa oculta transforma el espacio hasta que el problema es lineal | ✅ En el plan del tema |

@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js"}}</script>
+<link rel="modulepreload" href="../../assets/vista3d.js">
 <style>
 :root{color-scheme:dark;--bg:#1a0f1f;--bg2:#20132a;--panel:#2a1a33;--line:#3e2c49;--ink:#fff;--mute:#cbbfd5;--rose:#ff8fa3;--dusk:#8f7aa8;--lav:#b9a6d6}
 *{box-sizing:border-box;min-width:0}
@@ -163,6 +165,22 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 .bars .br i{height:22px;background:#1f1226;border-radius:4px;overflow:hidden}.bars .br em{display:block;height:100%;background:var(--dusk)}.bars .br em.c{background:var(--rose)}
 .bars .br span.v{grid-column:2;font-size:14px;color:var(--mute)}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 14px;margin-bottom:14px}.pg input,.pg select{width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button[aria-pressed=true]{background:#4a2f57;border-color:var(--rose)}
+/* Vistas 3D (assets/vista3d.js; reglas en DESIGN.md, «Vistas 3D»). Este tema no carga tema.css: copia de sus piezas .v3d-* */
+.v3d-sel{margin:0 0 10px}
+.v3d-lienzo{position:relative;aspect-ratio:1;width:100%;max-width:420px;border-radius:10px;overflow:hidden;background:#1f1226;cursor:grab;touch-action:none}
+.v3d-lienzo:active{cursor:grabbing}
+.v3d-lienzo canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.v3d-lienzo:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.v3d-estado{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);font-size:14px;pointer-events:none}
+.v3d-estado:empty{display:none}
+.v3d-pie{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+.vol2d{width:100%;max-width:420px;display:block;background:#1f1226;border-radius:10px}
+.vol2d text{fill:var(--mute);font:14px Inter,system-ui,sans-serif}.vol2d text.w{fill:#fff}
+.volctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:12px 0 6px;max-width:420px}
+@media(max-width:420px){.volctl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bars .br{grid-template-columns:minmax(0,1fr)}.bars .br span.v{grid-column:1}}
 </style>
 <section class="band sec alt" id="params"><div class="wrap cols">
@@ -179,16 +197,29 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <p class="src">Fuentes: <a href="https://arxiv.org/abs/1511.07122" rel="noopener">Yu y Koltun (2015)</a> · <a href="https://arxiv.org/abs/1312.4400" rel="noopener">Lin, Chen y Yan (2013)</a> · <a href="https://arxiv.org/abs/1704.04861" rel="noopener">Howard et al. (2017)</a></p>
 </div>
 <div class="lab">
+<div class="ctl seg" id="pPre" role="group" aria-label="Capas de ejemplo"><button type="button" data-p="8,3,4,3,1,1,1" aria-pressed="true">Imagen RGB de 8 × 8</button><button type="button" data-p="227,3,96,11,4,0,1" aria-pressed="false">Primera capa de AlexNet</button><button type="button" data-p="56,64,128,3,1,1,1" aria-pressed="false">Capa intermedia de VGG</button></div>
 <div class="pg">
- <label class="f">Alto y ancho H = W <span class="num" id="pHv"></span><input type="range" id="pH" min="4" max="256" value="56"></label>
- <label class="f">Canales de entrada<input type="number" id="pCi" min="1" max="2048" value="64"></label>
- <label class="f">Filtros (canales de salida)<input type="number" id="pCo" min="1" max="2048" value="128"></label>
- <label class="f">Kernel K<select id="pK"><option>1</option><option selected>3</option><option>5</option><option>7</option></select></label>
- <label class="f">Stride S<select id="pS"><option>1</option><option>2</option><option>3</option></select></label>
+ <label class="f">Alto y ancho H = W <span class="num" id="pHv"></span><input type="range" id="pH" min="4" max="256" value="8"></label>
+ <label class="f">Canales de entrada<input type="number" id="pCi" min="1" max="2048" value="3"></label>
+ <label class="f">Filtros (canales de salida)<input type="number" id="pCo" min="1" max="2048" value="4"></label>
+ <label class="f">Kernel K<select id="pK"><option>1</option><option selected>3</option><option>5</option><option>7</option><option>11</option></select></label>
+ <label class="f">Stride S<select id="pS"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
  <label class="f">Padding P<select id="pP"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
  <label class="f">Dilatación d<select id="pD"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 </div>
 <div class="kv" id="pKv"></div>
+<h3>El volumen: cada filtro atraviesa todos los canales</h3>
+<div class="seg v3d-sel" id="volVista" role="group" aria-label="Vista del volumen de la convolución" hidden><button type="button" data-v="3d" aria-pressed="true">Volumen 3D</button><button type="button" data-v="2d" aria-pressed="false">Por canales (2D)</button></div>
+<div id="vol2d"><svg class="vol2d" id="volSvg" viewBox="0 0 300 270" role="img" aria-describedby="volDesc"></svg></div>
+<div class="v3d" id="vol3d" hidden>
+<div class="v3d-lienzo" tabindex="0" role="group" aria-roledescription="vista 3D" aria-label="Volumen de entrada, filtro y pila de mapas de salida. Flechas: girar; + y −: acercar; R: reiniciar la vista" aria-describedby="volDesc"><p class="v3d-estado" role="status"></p></div>
+<div class="v3d-pie"><button type="button" class="v3d-reiniciar">Reiniciar vista</button><span>Arrastra para girar; rueda o pellizco para acercar. Con el teclado: flechas, + y −, R.</span></div>
+</div>
+<div class="volctl">
+ <label class="f"><span>Filtro <span class="num" id="volOv"></span></span><input type="range" id="volO" min="1" max="4" value="1"></label>
+ <label class="f"><span>Posición <span class="num" id="volPv"></span></span><input type="range" id="volP" min="0" max="63" value="0"></label>
+</div>
+<p class="small" id="volDesc"></p>
 <p class="calc" id="pForm"></p>
 <h3>Parámetros para la misma transformación (escala logarítmica)</h3>
 <div class="bars" id="pBars"></div>
@@ -551,7 +582,9 @@ $('#tzNorm').onclick=()=>{tzN=!tzN;$('#tzNorm').textContent=tzN?'Ver valores en 
  $('#rgbFig').innerHTML=cvs.map(c=>`<figure style="width:min(120px,22%)"><canvas class="px"></canvas><figcaption>${c[0]}</figcaption></figure>`).join('');
  const cs=[...$('#rgbFig').querySelectorAll('canvas')];
  {cs[0].width=8;cs[0].height=8;const ctx=cs[0].getContext('2d'),im=ctx.createImageData(8,8);for(let k=0;k<64;k++){im.data[4*k]=R[k]*255;im.data[4*k+1]=G[k]*255;im.data[4*k+2]=B[k]*255;im.data[4*k+3]=255}ctx.putImageData(im,0,0)}
- [R,G,B].forEach((A,q)=>paint(cs[q+1],A,8,8,v=>mix([0,0,0],cvs[q+1][1],v)))}
+ [R,G,B].forEach((A,q)=>paint(cs[q+1],A,8,8,v=>mix([0,0,0],cvs[q+1][1],v)));
+ /* La misma imagen entra al volumen de «Canales, filtros y parámetros». */
+ window.RGB8={canales:[R,G,B],colores:cvs.slice(1).map(c=>c[1])}}
 
 /* ---------- convolución paso a paso ---------- */
 const KP={'Sobel X (bordes verticales)':[-1,0,1,-2,0,2,-1,0,1],'Sobel Y (bordes horizontales)':[-1,-2,-1,0,0,0,1,2,1],'Laplaciano':[0,1,0,1,-4,1,0,1,0],'Desenfoque (media)':Array(9).fill(1/9),'Enfoque (sharpen)':[0,-1,0,-1,5,-1,0,-1,0],'Diagonal':[2,-1,-1,-1,2,-1,-1,-1,2],'Identidad':[0,0,0,0,1,0,0,0,0]};
@@ -597,6 +630,7 @@ $('#cvIn').addEventListener('click',e=>{const sp=e.target.closest('span');if(!sp
 /* ---------- parámetros ---------- */
 function calcP(){const v=id=>Math.max(1,parseInt($(id).value)||1);const H=v('#pH'),Ci=v('#pCi'),Co=v('#pCo'),K=+$('#pK').value,S=+$('#pS').value,P=+$('#pP').value,D=+$('#pD').value;
  $('#pHv').textContent=H;const ke=D*(K-1)+1,O=Math.floor((H+2*P-ke)/S)+1;
+ Object.assign(vol,{H,Ci,Co,K,S,P,D,ke,O});renderVol();
  if(O<1){$('#pKv').innerHTML='';$('#pForm').textContent=`El kernel efectivo (${ke}) no cabe en una entrada de ${H} con padding ${P}.`;$('#pBars').innerHTML='';return}
  const pc=(K*K*Ci+1)*Co,mac=O*O*K*K*Ci*Co,pd=H*H*Ci*O*O*Co+O*O*Co,ps=K*K*Ci+Ci+Ci*Co+Co;
  $('#pKv').innerHTML=`<div><b class="num">${O} × ${O} × ${Co}</b>salida</div><div><b class="num">${big(pc)}</b>parámetros</div><div><b class="num">${sci(mac)}</b>MACs por imagen</div>`;
@@ -605,6 +639,48 @@ function calcP(){const v=id=>Math.max(1,parseInt($(id).value)||1);const H=v('#pH
  $('#pBars').innerHTML=rows.map(r=>`<div class="br"><span>${r[0]}</span><i><em class="${r[2]}" style="width:${Math.max(1,Math.log10(r[1]+1)/mx*100)}%"></em></i><span class="v num">${big(r[1])} pesos</span></div>`).join('')+
   `<p class="small">La densa necesita ${sci(pd/pc)}× más pesos que la convolución${ps<pc?`; la separable, ${(pc/ps).toFixed(1)}× menos que la estándar`:''}.</p>`}
 ['#pH','#pCi','#pCo','#pK','#pS','#pP','#pD'].forEach(id=>$(id).addEventListener('input',calcP));
+$('#pPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const [H,Ci,Co,K,S,P,D]=b.dataset.p.split(',');Object.entries({'#pH':H,'#pCi':Ci,'#pCo':Co,'#pK':K,'#pS':S,'#pP':P,'#pD':D}).forEach(([id,x])=>$(id).value=x);
+ vol.o=0;vol.pos=0;calcP()});
+['#pH','#pCi','#pCo','#pK','#pS','#pP','#pD'].forEach(id=>$(id).addEventListener('input',()=>{const p=['#pH','#pCi','#pCo','#pK','#pS','#pP','#pD'].map(i=>$(i).value).join(',');$('#pPre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))}));
+
+/* ---------- el volumen de la convolución (2D aquí; 3D en el script de módulo) ---------- */
+const vol={H:8,Ci:3,Co:4,K:3,S:1,P:1,D:1,ke:3,O:8,o:0,pos:0};
+const VMAX=8; /* canales y mapas que se dibujan como máximo */
+/* Fila y columna de la salida; esquina (en la entrada con padding) del bloque que lee el filtro. */
+function volPos(){const O=Math.max(1,vol.O),i=Math.floor(vol.pos/O),j=vol.pos%O;return {i,j,r0:i*vol.S,c0:j*vol.S}}
+function volTexto(){const {H,Ci,Co,K,S,P,D,ke,O}=vol,cn=Ci===3&&H===8?' (R, G y B)':'';
+ if(O<1)return `El filtro efectivo de ${ke} × ${ke} no cabe en la entrada de ${H} × ${H} con padding ${P}: no hay salida.`;
+ const {i,j}=volPos(),w=K*K*Ci;
+ return `Entrada de ${H} × ${H} × ${Ci}${cn}${P?`, con un borde de ${P} de ceros`:''}. El filtro ${vol.o+1} de ${Co} mide ${K} × ${K} × ${Ci}: tiene la profundidad completa, así que en la fila ${i+1}, columna ${j+1} lee ${K}·${K}·${Ci} = ${big(w)} valores a través de ${Ci===1?'su único canal':`los ${Ci} canales`}${D>1?` (con dilatación ${D}: ocupa ${ke} × ${ke})`:''}, los multiplica por sus ${big(w)} pesos, suma el sesgo y da un solo número del mapa de salida ${vol.o+1}. Hay ${Co} filtros, uno por mapa: (${big(w)} + 1) · ${Co} = ${big((w+1)*Co)} parámetros. Con stride ${S}, la salida es ${O} × ${O} × ${Co}.${Ci>VMAX&&Co>VMAX?` Se dibujan ${VMAX} de ${Ci} canales y ${VMAX} de ${Co} mapas.`:Ci>VMAX?` Se dibujan ${VMAX} de ${Ci} canales.`:Co>VMAX?` Se dibujan ${VMAX} de ${Co} mapas.`:''}`}
+function renderVol(){const {Co,O}=vol;vol.o=Math.min(vol.o,Co-1);const n=Math.max(1,O)*Math.max(1,O);vol.pos=Math.min(vol.pos,n-1);
+ const so=$('#volO'),sp=$('#volP');so.max=Co;so.value=vol.o+1;sp.max=n-1;sp.value=vol.pos;so.disabled=Co<2;sp.disabled=O<1||n<2;
+ $('#volOv').textContent=`${vol.o+1} de ${Co}`;const {i,j}=volPos();$('#volPv').textContent=O<1?'—':`fila ${i+1}, columna ${j+1}`;
+ $('#volDesc').textContent=volTexto();renderVol2d();window.V3D?.vol?.actualizar()}
+window.VOL={vol,VMAX,pos:volPos};
+$('#volO').addEventListener('input',e=>{vol.o=+e.target.value-1;renderVol()});
+$('#volP').addEventListener('input',e=>{vol.pos=+e.target.value;renderVol()});
+/* Vista 2D: los canales de entrada uno al lado del otro, el mismo bloque marcado en cada uno, y el mapa de salida. */
+function renderVol2d(){const {H,Ci,Co,K,P,D,O}=vol,Hp=H+2*P,rgb=Ci===3&&H===8?window.RGB8:null;
+ const {i,j,r0,c0}=volPos();let t='';
+ const cuadro=(x,y,L,c)=>{const cell=L/Hp;let g='';
+  if(rgb){for(let a=0;a<Hp;a++)for(let b=0;b<Hp;b++){const ii=a-P,jj=b-P,dentro=ii>=0&&jj>=0&&ii<H&&jj<H,col=dentro?mix([31,18,38],rgb.colores[c],rgb.canales[c][ii*8+jj]).map(Math.round):[31,18,38];g+=`<rect x="${(x+b*cell).toFixed(2)}" y="${(y+a*cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="rgb(${col})"/>`}}
+  else g+=`<rect x="${x}" y="${y}" width="${L}" height="${L}" fill="#33213d"/>`;
+  if(P)g+=`<rect x="${(x+P*cell).toFixed(2)}" y="${(y+P*cell).toFixed(2)}" width="${(H*cell).toFixed(2)}" height="${(H*cell).toFixed(2)}" fill="none" stroke="#8f7aa8" stroke-dasharray="3 2"/>`;
+  if(Hp<=24)for(let a=1;a<Hp;a++)g+=`<path d="M${x+a*cell} ${y}v${L}M${x} ${y+a*cell}h${L}" stroke="#1a0f1f" stroke-width=".6"/>`;
+  if(O>=1)for(let a=0;a<K;a++)for(let b=0;b<K;b++)g+=`<rect x="${(x+(c0+b*D)*cell).toFixed(2)}" y="${(y+(r0+a*D)*cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="none" stroke="#ff8fa3" stroke-width="${cell>4?1.5:.8}"/>`;
+  return g+`<rect x="${x}" y="${y}" width="${L}" height="${L}" fill="none" stroke="#3e2c49"/>`};
+ const idx=Ci<=3?[...Array(Ci).keys()]:[0,1,Ci-1],L=74;
+ idx.forEach((c,k)=>{const x=8+k*100;t+=cuadro(x,22,L,c)+`<text x="${x}" y="16">${rgb?['Canal R','Canal G','Canal B'][c]:`Canal ${c+1}`}</text>`;
+  if(k<idx.length-1)t+=`<text class="w" x="${x+L+(Ci>3&&k===1?7:9)}" y="${22+L/2+5}">${Ci>3&&k===1?'…':'+'}</text>`});
+ if(O>=1){const Lo=Math.min(110,Math.max(40,L*O/Hp)),co=Lo/O,x=170,y=140;
+  t+=`<text class="w" x="8" y="${y+Lo/2-4}">Σ de los ${Ci} canales</text><text class="w" x="8" y="${y+Lo/2+16}">+ sesgo b${vol.o+1} =</text>`;
+  t+=`<rect x="${x}" y="${y}" width="${Lo}" height="${Lo}" fill="#33213d" stroke="#3e2c49"/>`;
+  if(O<=24)for(let a=1;a<O;a++)t+=`<path d="M${(x+a*co).toFixed(2)} ${y}v${Lo}M${x} ${(y+a*co).toFixed(2)}h${Lo}" stroke="#1a0f1f" stroke-width=".6"/>`;
+  t+=`<rect x="${(x+j*co).toFixed(2)}" y="${(y+i*co).toFixed(2)}" width="${Math.max(co,1.5).toFixed(2)}" height="${Math.max(co,1.5).toFixed(2)}" fill="#ff8fa3"/>`;
+  t+=`<text x="${x}" y="${y-8}">Mapa ${vol.o+1} de ${Co}</text>`}
+ $('#volSvg').innerHTML=t;
+ $('#volSvg').setAttribute('aria-label',`Vista por canales: ${idx.length<Ci?`canales 1, 2 y ${Ci}`:`${Ci===3&&rgb?'los canales R, G y B':`los ${Ci} canales`}`} con el mismo bloque de ${K} × ${K} marcado en cada uno, y el mapa de salida ${vol.o+1} con la casilla que resulta.`)}
 
 /* ---------- activaciones ---------- */
 const ac={k:'relu',al:.1};
@@ -756,6 +832,72 @@ refreshHero();refreshTensor();setK();renderConv();renderScene();calcP();renderAc
 roCh.observe($('#tChart'));
 running=true;requestAnimationFrame(loop);
 if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+}
+</script>
+<script type="module">
+/* Vista 3D del tema 5: el volumen de la convolución. Three.js se pide solo cuando
+   la sección se acerca a la pantalla (assets/vista3d.js); sin WebGL, queda la vista por canales. */
+import {hayWebGL,crearVista} from '../../assets/vista3d.js';
+window.V3D=window.V3D||{};
+const $=s=>document.querySelector(s);
+if(hayWebGL()){
+ const v3=crearVista($('#vol3d'),{camara:{pos:[2.3,2.5,3.3],mira:[0,.5,-.45],min:2.2,max:10},construir(T,esc,u){
+  const g=new T.Group();esc.add(g);
+  const vaciar=()=>{for(const o of [...g.children]){g.remove(o);o.traverse?.(c=>{c.geometry?.dispose();const ms=[].concat(c.material||[]);ms.forEach(m=>{if(m===lado)return;m.map?.dispose();m.dispose()})})}};
+  const col=h=>new T.Color(h);
+  /* Cara frontal de un corte: textura con la cuadrícula (y la imagen si es el canal R, G o B del tema). */
+  const cara=(n,pintar)=>{const px=Math.max(64,Math.min(512,n*16)),c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');pintar(x,px/n,px);
+   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.magFilter=n<=64?T.NearestFilter:T.LinearFilter;return new T.MeshBasicMaterial({map:tx})};
+  const rejilla=(x,n,cell,px)=>{if(n>40)return;x.strokeStyle='#1a0f1f';x.lineWidth=Math.max(1,px/256);x.beginPath();for(let a=1;a<n;a++){x.moveTo(a*cell,0);x.lineTo(a*cell,px);x.moveTo(0,a*cell);x.lineTo(px,a*cell)}x.stroke()};
+  const lado=new T.MeshBasicMaterial({color:col('#4a3657')});
+  const corte=(L,t,frente)=>{const m=new T.Mesh(new T.BoxGeometry(L,L,t),[lado,lado,lado,lado,frente,lado]);return m};
+  const aristas=(w,h,d,color,op=1)=>new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)),new T.LineBasicMaterial({color:col(color),transparent:op<1,opacity:op}));
+  const R=(t,x,y,z,o)=>{const s=u.rotulo(t,o);s.position.set(x,y,z);g.add(s)};
+  return ()=>{vaciar();
+   const V=window.VOL;if(!V)return;const {H,Ci,Co,K,S,P,D,O}=V.vol,Hp=H+2*P,rgb=Ci===3&&H===8?window.RGB8:null;
+   const LIN=1.2,cell=LIN/Hp,t=.05,nC=Math.min(Ci,V.VMAX),nO=Math.min(Co,V.VMAX),paso=Math.min(.32,.9/Math.max(nC,nO,1))+t;
+   const xIn=-1.0,y0=.05,xOut=1.05;
+   /* Entrada: un corte por canal, el canal 1 adelante (z = 0) y los siguientes detrás. */
+   const chans=Ci<=V.VMAX?[...Array(Ci).keys()]:[...Array(V.VMAX-1).keys(),Ci-1];
+   chans.forEach((c,k)=>{const frente=cara(Hp,(x,cl,px)=>{x.fillStyle='#33213d';x.fillRect(0,0,px,px);
+     if(rgb){for(let a=0;a<Hp;a++)for(let b=0;b<Hp;b++){const ii=a-P,jj=b-P;if(ii<0||jj<0||ii>=H||jj>=H){x.fillStyle='#1f1226'}else{const w=rgb.canales[c][ii*8+jj],k0=rgb.colores[c];x.fillStyle=`rgb(${[31,18,38].map((q,z)=>Math.round(q+(k0[z]-q)*w))})`}x.fillRect(b*cl,a*cl,cl+.5,cl+.5)}}
+     else if(P){x.fillStyle='#1f1226';x.fillRect(0,0,px,P*cl);x.fillRect(0,px-P*cl,px,P*cl);x.fillRect(0,0,P*cl,px);x.fillRect(px-P*cl,0,P*cl,px)}
+     rejilla(x,Hp,cl,px)});
+    const m=corte(LIN,t,frente);m.position.set(xIn,y0+LIN/2,-k*paso);g.add(m);
+    if(rgb)R(['R','G','B'][c],xIn-LIN/2-.12,y0+LIN/2,-k*paso,{alto:.17,color:'#ffffff'})});
+   const prof=(nC-1)*paso+t;
+   R(`Entrada ${H} × ${H} × ${Ci}`,xIn,y0-.16,0,{alto:.19,color:'#ffffff'});
+   if(Ci>V.VMAX)R(`(${nC} de ${Ci} canales)`,xIn,y0-.36,0,{alto:.15});
+   if(O<1)return;
+   const {i,j,r0,c0}=V.pos();
+   /* Filtro: una columna por peso (K × K), cada una atraviesa todos los canales. */
+   const fz=-(prof-t)/2,fd=prof+.06,xe=c=>xIn-LIN/2+c*cell,ye=r=>y0+LIN-r*cell;
+   const fill=new T.MeshBasicMaterial({color:col('#ff8fa3'),transparent:true,opacity:.22,depthWrite:false});
+   for(let a=0;a<K;a++)for(let b=0;b<K;b++){const cx=xe(c0+b*D)+cell/2,cy=ye(r0+a*D)-cell/2;
+    const m=new T.Mesh(new T.BoxGeometry(cell*.96,cell*.96,fd),fill);m.position.set(cx,cy,fz);m.renderOrder=5;g.add(m)}
+   const ke=V.vol.ke,bx=aristas(ke*cell,ke*cell,fd,'#ff8fa3');bx.position.set(xe(c0)+ke*cell/2,ye(r0)-ke*cell/2,fz);g.add(bx);
+   /* Salida: un mapa por filtro; el del filtro elegido va adelante, opaco, con su casilla en rosa. */
+   const LO=O*cell,cellO=cell,yO=y0+(LIN-LO)/2,orden=[V.vol.o,...[...Array(Co).keys()].filter(q=>q!==V.vol.o)].slice(0,nO);
+   orden.forEach((q,k)=>{const sel=k===0,frente=cara(O,(x,cl,px)=>{x.fillStyle=sel?'#33213d':'#2a1a33';x.fillRect(0,0,px,px);if(sel){x.fillStyle='#ff8fa3';x.fillRect(j*cl,i*cl,Math.max(cl,2),Math.max(cl,2))}rejilla(x,O,cl,px)});
+    const m=corte(LO,t,frente);if(!sel){m.material=m.material.map(mm=>{const c2=mm.clone();c2.transparent=true;c2.opacity=.45;return c2})}
+    m.position.set(xOut+LO/2-LIN/2,yO+LO/2,-k*paso);g.add(m)});
+   R(`Salida ${O} × ${O} × ${Co}`,xOut,y0-.16,0,{alto:.19,color:'#ffffff'});
+   if(Co>V.VMAX)R(`(${nO} de ${Co} mapas)`,xOut,y0-.36,0,{alto:.15});
+   /* Del bloque a la casilla: cuatro líneas discontinuas. */
+   const ox=xOut-LIN/2+j*cellO,oy=yO+LO-i*cellO,fx=xe(c0),fy=ye(r0),z1=t/2+.002;
+   [[0,0],[1,0],[0,1],[1,1]].forEach(([a,b])=>g.add(u.linea([[fx+a*ke*cell,fy-b*ke*cell,z1],[ox+a*cellO,oy-b*cellO,z1]],'#ffffff',{discontinua:true,opacidad:.55})));
+  }}});
+ const sel=$('#volVista'),nota=document.createElement('p');nota.className='small';nota.hidden=true;nota.textContent='No se pudo cargar la vista 3D; se muestra la vista por canales.';sel.after(nota);
+ const marcar=v=>sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ const poner=async v=>{marcar(v);
+  if(v==='3d'){const ok=await v3.mostrar();if(ok){$('#vol2d').hidden=true}else{sel.hidden=true;nota.hidden=false;$('#vol2d').hidden=false;window.V3D.vol=null}}
+  else{v3.ocultar();$('#vol2d').hidden=false}};
+ sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!=='true')poner(b.dataset.v)});
+ sel.hidden=false;window.V3D.vol=v3;
+ /* Por defecto en 3D, pero Three.js se pide solo cuando el laboratorio se acerca a la pantalla.
+    Mientras tanto se ve la vista por canales. */
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(sel.querySelector('[data-v="3d"]').getAttribute('aria-pressed')==='true')poner('3d')}},{rootMargin:'400px'});
+ io.observe($('#params'));
 }
 </script>
 </body>
