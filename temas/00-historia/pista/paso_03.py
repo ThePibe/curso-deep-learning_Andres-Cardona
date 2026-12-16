@@ -24,7 +24,7 @@ Restricciones
 - Con este paso, entrenar en AND u OR (pesos en cero, η = 0.2, ejemplos en
   orden (0,0), (0,1), (1,0), (1,1)) converge; en XOR no converge nunca.
   Es el cierre de la pista: compruébalo con ``entrenar_perceptron`` de
-  ``desde_cero.py`` o con el laboratorio 5 del simulador.
+  ``desde_cero.py`` o con el laboratorio 6 del simulador.
 
 Ejemplos
 --------

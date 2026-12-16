@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T16:16:26+00:00",
+  "title": "Design System: Curso de Deep Learning, Andrés Cardona",
+  "extensions": {
+    "colorMeta": {
+      "plum-night": {
+        "role": "plum-night",
+        "displayName": "Plum Night",
+        "canonical": "oklch(19.2% 0.035 315)",
+        "tonalRamp": [
+          "oklch(15% 0.018 315)",
+          "oklch(25% 0.028 315)",
+          "oklch(35% 0.035 315)",
+          "oklch(45% 0.035 315)",
+          "oklch(60% 0.035 315)",
+          "oklch(75% 0.035 315)",
+          "oklch(85% 0.028 315)",
+          "oklch(95% 0.018 315)"
+        ]
+      },
+      "plum-band": {
+        "role": "plum-band",
+        "displayName": "Plum Band",
+        "canonical": "oklch(21.6% 0.047 309)",
+        "tonalRamp": [
+          "oklch(15% 0.024 309)",
+          "oklch(25% 0.038 309)",
+          "oklch(35% 0.047 309)",
+          "oklch(45% 0.047 309)",
+          "oklch(60% 0.047 309)",
+          "oklch(75% 0.047 309)",
+          "oklch(85% 0.038 309)",
+          "oklch(95% 0.024 309)"
+        ]
+      },
+      "plum-well": {
+        "role": "plum-well",
+        "displayName": "Plum Well",
+        "canonical": "oklch(21% 0.042 313)",
+        "tonalRamp": [
+          "oklch(15% 0.021 313)",
+          "oklch(25% 0.034 313)",
+          "oklch(35% 0.042 313)",
+          "oklch(45% 0.042 313)",
+          "oklch(60% 0.042 313)",
+          "oklch(75% 0.042 313)",
+          "oklch(85% 0.034 313)",
+          "oklch(95% 0.021 313)"
+        ]
+      },
+      "plum-panel": {
+        "role": "plum-panel",
+        "displayName": "Plum Panel",
+        "canonical": "oklch(25.1% 0.051 313)",
+        "tonalRamp": [
+          "oklch(15% 0.025 313)",
+          "oklch(25% 0.041 313)",
+          "oklch(35% 0.051 313)",
+          "oklch(45% 0.051 313)",
+          "oklch(60% 0.051 313)",
+          "oklch(75% 0.051 313)",
+          "oklch(85% 0.041 313)",
+          "oklch(95% 0.025 313)"
+        ]
+      },
+      "plum-control": {
+        "role": "plum-control",
+        "displayName": "Plum Control",
+        "canonical": "oklch(28.3% 0.055 313)",
+        "tonalRamp": [
+          "oklch(15% 0.028 313)",
+          "oklch(25% 0.044 313)",
+          "oklch(35% 0.055 313)",
+          "oklch(45% 0.055 313)",
+          "oklch(60% 0.055 313)",
+          "oklch(75% 0.055 313)",
+          "oklch(85% 0.044 313)",
+          "oklch(95% 0.028 313)"
+        ]
+      },
+      "plum-row": {
+        "role": "plum-row",
+        "displayName": "Plum Row",
+        "canonical": "oklch(30.2% 0.063 315)",
+        "tonalRamp": [
+          "oklch(15% 0.032 315)",
+          "oklch(25% 0.05 315)",
+          "oklch(35% 0.063 315)",
+          "oklch(45% 0.063 315)",
+          "oklch(60% 0.063 315)",
+          "oklch(75% 0.063 315)",
+          "oklch(85% 0.05 315)",
+          "oklch(95% 0.032 315)"
+        ]
+      },
+      "plum-line": {
+        "role": "plum-line",
+        "displayName": "Plum Line",
+        "canonical": "oklch(32.7% 0.055 312)",
+        "tonalRamp": [
+          "oklch(15% 0.028 312)",
+          "oklch(25% 0.044 312)",
+          "oklch(35% 0.055 312)",
+          "oklch(45% 0.055 312)",
+          "oklch(60% 0.055 312)",
+          "oklch(75% 0.055 312)",
+          "oklch(85% 0.044 312)",
+          "oklch(95% 0.028 312)"
+        ]
+      },
+      "plum-pressed": {
+        "role": "plum-pressed",
+        "displayName": "Plum Pressed",
+        "canonical": "oklch(35.5% 0.075 314)",
+        "tonalRamp": [
+          "oklch(15% 0.037 314)",
+          "oklch(25% 0.06 314)",
+          "oklch(35% 0.075 314)",
+          "oklch(45% 0.075 314)",
+          "oklch(60% 0.075 314)",
+          "oklch(75% 0.075 314)",
+          "oklch(85% 0.06 314)",
+          "oklch(95% 0.037 314)"
+        ]
+      },
+      "chalk": {
+        "role": "chalk",
+        "displayName": "Chalk",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(25% 0.0 0)",
+          "oklch(35% 0.0 0)",
+          "oklch(45% 0.0 0)",
+          "oklch(60% 0.0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(85% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "mist": {
+        "role": "mist",
+        "displayName": "Mist",
+        "canonical": "oklch(82.1% 0.033 310)",
+        "tonalRamp": [
+          "oklch(15% 0.017 310)",
+          "oklch(25% 0.026 310)",
+          "oklch(35% 0.033 310)",
+          "oklch(45% 0.033 310)",
+          "oklch(60% 0.033 310)",
+          "oklch(75% 0.033 310)",
+          "oklch(85% 0.026 310)",
+          "oklch(95% 0.017 310)"
+        ]
+      },
+      "signal-rose": {
+        "role": "signal-rose",
+        "displayName": "Signal Rose",
+        "canonical": "oklch(77.5% 0.136 9)",
+        "tonalRamp": [
+          "oklch(15% 0.068 9)",
+          "oklch(25% 0.109 9)",
+          "oklch(35% 0.136 9)",
+          "oklch(45% 0.136 9)",
+          "oklch(60% 0.136 9)",
+          "oklch(75% 0.136 9)",
+          "oklch(85% 0.109 9)",
+          "oklch(95% 0.068 9)"
+        ]
+      },
+      "lilac": {
+        "role": "lilac",
+        "displayName": "Lilac",
+        "canonical": "oklch(75.8% 0.071 303)",
+        "tonalRamp": [
+          "oklch(15% 0.035 303)",
+          "oklch(25% 0.057 303)",
+          "oklch(35% 0.071 303)",
+          "oklch(45% 0.071 303)",
+          "oklch(60% 0.071 303)",
+          "oklch(75% 0.071 303)",
+          "oklch(85% 0.057 303)",
+          "oklch(95% 0.035 303)"
+        ]
+      },
+      "dusk": {
+        "role": "dusk",
+        "displayName": "Dusk",
+        "canonical": "oklch(61.6% 0.072 305)",
+        "tonalRamp": [
+          "oklch(15% 0.036 305)",
+          "oklch(25% 0.058 305)",
+          "oklch(35% 0.072 305)",
+          "oklch(45% 0.072 305)",
+          "oklch(60% 0.072 305)",
+          "oklch(75% 0.072 305)",
+          "oklch(85% 0.058 305)",
+          "oklch(95% 0.036 305)"
+        ]
+      },
+      "mint": {
+        "role": "mint",
+        "displayName": "Mint",
+        "canonical": "oklch(84.8% 0.109 157)",
+        "tonalRamp": [
+          "oklch(15% 0.054 157)",
+          "oklch(25% 0.087 157)",
+          "oklch(35% 0.109 157)",
+          "oklch(45% 0.109 157)",
+          "oklch(60% 0.109 157)",
+          "oklch(75% 0.109 157)",
+          "oklch(85% 0.087 157)",
+          "oklch(95% 0.054 157)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título del tema (h1)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de cada sección (h2)."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Cifras grandes de un laboratorio (cotas, épocas, aciertos)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Subtítulos (h3) y títulos de panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto de teoría."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Leyendas, pies de figura y lecturas secundarias."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulos de controles y ejes."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Año y número de laboratorio sobre el h2."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "state",
+        "value": "120ms",
+        "purpose": "Estado de un control."
+      },
+      {
+        "name": "value-change",
+        "value": "200–300ms",
+        "purpose": "Una figura pasa de un valor al siguiente."
+      },
+      {
+        "name": "narrated-stage",
+        "value": "600–900ms",
+        "purpose": "Cada etapa de una animación narrada."
+      },
+      {
+        "name": "ease-arrive",
+        "value": "cubic-bezier(.2,.7,.2,1)",
+        "purpose": "Lo que llega."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "360px"
+      },
+      {
+        "name": "stack",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Acción secundaria de un laboratorio.",
+      "html": "<button class=\"ds-btn\">Época completa</button>",
+      "css": ".ds-btn{font:16px Inter,system-ui,sans-serif;color:#fff;background:oklch(28.3% 0.055 313);border:1px solid oklch(32.7% 0.055 312);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;transition:border-color .12s}.ds-btn:hover{border-color:oklch(61.6% 0.072 305)}.ds-btn:focus-visible{outline:2px solid oklch(77.5% 0.136 9);outline-offset:2px}.ds-btn:active{background:oklch(35.5% 0.075 314)}"
+    },
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "El paso principal; uno por laboratorio.",
+      "html": "<button class=\"ds-btn-pri\">Siguiente ejemplo</button>",
+      "css": ".ds-btn-pri{font:600 16px Inter,system-ui,sans-serif;color:oklch(19.2% 0.035 315);background:oklch(77.5% 0.136 9);border:1px solid oklch(77.5% 0.136 9);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}.ds-btn-pri:hover{filter:brightness(1.06)}.ds-btn-pri:focus-visible{outline:2px solid #fff;outline-offset:2px}.ds-btn-pri:active{filter:brightness(.95)}"
+    },
+    {
+      "name": "Deslizador",
+      "kind": "input",
+      "refersTo": "slider",
+      "description": "Parámetro con su valor en cifras tabulares.",
+      "html": "<label class=\"ds-sl\"><span>w₁ = 0.80</span><input type=\"range\" min=\"-3\" max=\"3\" step=\"0.1\" value=\"0.8\"></label>",
+      "css": ".ds-sl{display:grid;gap:2px;font:14px Inter,system-ui,sans-serif;color:oklch(82.1% 0.033 310);font-variant-numeric:tabular-nums}.ds-sl input{accent-color:oklch(77.5% 0.136 9);width:100%}.ds-sl input:focus-visible{outline:2px solid oklch(77.5% 0.136 9);outline-offset:2px}"
+    },
+    {
+      "name": "Lectura de cálculo",
+      "kind": "custom",
+      "refersTo": "calc",
+      "description": "La cuenta con números reales.",
+      "html": "<p class=\"ds-calc\">z = 0.8·1 + (−0.5)·0 + 0.2 = <b>1.0</b></p>",
+      "css": ".ds-calc{font:15px Inter,system-ui,sans-serif;color:#fff;background:oklch(21% 0.042 313);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Chip de tipo",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Tipo de fuente: libro, informe, tesis.",
+      "html": "<span class=\"ds-chip\">libro</span>",
+      "css": ".ds-chip{display:inline-block;font:500 13px Inter,system-ui,sans-serif;color:oklch(75.8% 0.071 303);border:1px solid oklch(32.7% 0.055 312);border-radius:999px;padding:2px 10px}"
+    },
+    {
+      "name": "Tarjeta de pregunta",
+      "kind": "card",
+      "refersTo": "question-card",
+      "description": "Pregunta para la clase con respuesta plegada.",
+      "html": "<details class=\"ds-q\"><summary><span>Pregunta para la clase</span><br>¿Por qué el primer error llega con (1, 1)?</summary><p>Porque con todo en cero, z = 0 y ŷ = 0.</p></details>",
+      "css": ".ds-q{font:16px Inter,system-ui,sans-serif;color:#fff;background:oklch(21.6% 0.047 309);border:1px solid oklch(32.7% 0.055 312);border-radius:10px;padding:12px 14px}.ds-q summary{cursor:pointer}.ds-q summary span{font-size:13px;color:oklch(75.8% 0.071 303)}.ds-q summary:focus-visible{outline:2px solid oklch(77.5% 0.136 9);outline-offset:2px}.ds-q p{color:oklch(82.1% 0.033 310)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El pizarrón de noche",
+    "overview": "Es un aula a oscuras con un proyector: el fondo ciruela desaparece, y solo brillan el número que cambia, la recta que se mueve y la fórmula que lo explica. El rosa es la tiza del profesor, el lila la nota al margen y el menta la marca de visto bueno. Todo lo demás es ciruela en distintos tonos, para que la vista vaya directo al dato.\n\nLa página se lee de izquierda a derecha: teoría con fórmulas a la izquierda y laboratorio a la derecha. En pantallas angostas el laboratorio queda justo debajo de su teoría. Cada laboratorio aísla una pieza del mecanismo, tiene un control principal y muestra el resultado en números reales. El adorno no tiene lugar: si algo se mueve, es porque cambió un valor.\n\nSe rechaza el estilo de «panel de control SaaS» (tarjetas con sombra, degradados e íconos decorativos) y el de libro de texto escaneado (párrafos largos sin nada que tocar).",
+    "keyCharacteristics": [
+      "Fondo oscuro de tono ciruela, sin negro puro.",
+      "Un solo acento cálido (rosa) para lo activo; lila para lo secundario.",
+      "Titulares ligeros (300) y grandes; datos en cifras tabulares.",
+      "Sin sombras: la profundidad viene del tono.",
+      "Cada fórmula tiene al lado algo que se puede manipular."
+    ],
+    "rules": [
+      {
+        "name": "The One Chalk Rule",
+        "body": "Solo una cosa es rosa por laboratorio a la vez: lo que se está moviendo o lo que acaba de cambiar. Si hay dos rosas compitiendo, uno pasa a lila.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Rule",
+        "body": "En diagramas de red, el color de una arista dice el signo del peso (rosa positivo, lila negativo) y el grosor dice su magnitud (`|w|`). El signo también se escribe (`+0.8`, `−0.8`), porque el color nunca va solo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Classes Rule",
+        "body": "En todo plano, la clase 1 es un disco rosa relleno y la clase 0 es un círculo lila hueco. La forma basta para distinguirlas sin color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Classroom Scale Rule",
+        "body": "En el modo presentación, toda la escala sube un 25 % (`font-size` raíz × 1.25) y la medida baja a 56ch. Nada de texto por debajo de 16 px en pantalla proyectada.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Shadow Rule",
+        "body": "Si una superficie necesita destacarse, sube un tono de ciruela o gana un borde de 1 px; nunca una sombra. La única excepción es `box-shadow: inset` para marcar una celda seleccionada en una cuadrícula.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** poner el control principal de cada laboratorio arriba y su efecto a la vista sin desplazarse en 1280×800.",
+      "**Do** escribir la cuenta con números reales junto a cada resultado.",
+      "**Do** usar `signal-rose` solo para lo activo o lo que acaba de cambiar.",
+      "**Do** dar a todo lo arrastrable una alternativa con teclado (flechas) y un nombre accesible.",
+      "**Do** respetar `prefers-reduced-motion` con un modo paso a paso.",
+      "**Do** citar el paper original junto a la fórmula que sale de él (`.src`)."
+    ],
+    "donts": [
+      "**Don't** usar sombras, degradados decorativos, glassmorphism ni íconos de adorno.",
+      "**Don't** usar negro puro (#000) ni blanco como fondo.",
+      "**Don't** comunicar con color solo: el signo, la clase y el acierto también llevan forma o texto.",
+      "**Don't** usar tooltips flotantes para la explicación principal; va en una caja fija y visible.",
+      "**Don't** animar en bucle ni reproducir solo al cargar la página.",
+      "**Don't** usar texto de menos de 13 px ni objetivos táctiles de menos de 44 px."
+    ]
+  }
+}

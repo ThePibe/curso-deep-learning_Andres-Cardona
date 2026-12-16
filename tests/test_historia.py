@@ -186,3 +186,161 @@ def test_casos_de_la_pista(ruta):
     except NotImplementedError:
         return
     assert _comun.verificar(fn, mod.CASOS)
+
+
+# ---------------- Neurona biológica ----------------
+def test_neurona_biologica_umbral_y_todo_o_nada():
+    pesos = [8, 8, 8, -10]
+    v, dispara, axon = dc.potencial_membrana([1, 0, 0, 0], pesos)
+    assert v == -62 and not dispara and axon == dc.REPOSO_MV
+    picos = set()
+    for est in ([1, 1, 0, 0], [1, 1, 1, 0]):
+        v, dispara, axon = dc.potencial_membrana(est, pesos)
+        assert dispara and v >= dc.UMBRAL_MV
+        picos.add(axon)
+    assert picos == {dc.PICO_MV}  # la amplitud no depende de cuánto se pasó del umbral
+    assert not dc.potencial_membrana([1, 1, 0, 1], pesos)[1]  # la inhibitoria lo impide
+
+
+# ---------------- Anatomía de la neurona ----------------
+def test_etapas_del_caso_clinico():
+    c = dc.CASO_CLINICO
+    x = dc.normalizar([62, 145, 31], c["media"], c["desviacion"])
+    np.testing.assert_allclose(x, [0.8, 1.8, 0.8])
+    e = dc.neurona_etapas(x, c["w"], c["b"])
+    np.testing.assert_allclose(e["productos"], [0.64, 2.16, 0.48])
+    assert e["z"] == pytest.approx(2.78)
+    assert e["a"] == pytest.approx(1 / (1 + np.exp(-2.78)))
+
+
+@pytest.mark.parametrize("nombre", ["sigmoide", "tanh", "relu", "leaky_relu", "gelu"])
+def test_derivadas_de_activaciones_por_diferencias_finitas(nombre):
+    f, df = dc.ACTIVACIONES[nombre]
+    for z in (-2.5, -0.7, 0.3, 1.9):
+        h = 1e-6
+        num = (f(z + h) - f(z - h)) / (2 * h)
+        assert float(df(z)) == pytest.approx(float(num), abs=1e-5)
+
+
+def test_activaciones_valores_conocidos():
+    f = {k: v[0] for k, v in dc.ACTIVACIONES.items()}
+    assert float(f["gelu"](0.0)) == 0.0
+    assert float(f["gelu"](1.0)) == pytest.approx(0.8413447, abs=1e-6)
+    assert float(f["leaky_relu"](-2.0)) == pytest.approx(-0.2)
+    assert float(f["escalon"](0.0)) == 0.0
+
+
+def test_gradiente_neurona_contra_diferencias_finitas():
+    x, y, w, b = np.array([0.5, -1.2, 2.0]), 1, np.array([0.3, -0.8, 0.1]), 0.2
+    g = dc.gradiente_neurona(x, y, w, b)
+    L = lambda w_, b_: dc.entropia_cruzada(1 / (1 + np.exp(-(w_ @ x + b_))), y)
+    h = 1e-6
+    for i in range(3):
+        e = np.zeros(3)
+        e[i] = h
+        assert g["grad_w"][i] == pytest.approx((L(w + e, b) - L(w - e, b)) / (2 * h), abs=1e-6)
+    assert g["grad_b"] == pytest.approx((L(w, b + h) - L(w, b - h)) / (2 * h), abs=1e-6)
+    np.testing.assert_allclose(g["grad_w"], g["delta"] * x)
+
+
+def test_pasos_de_gradiente_bajan_la_perdida():
+    x, y, w, b = np.array([0.8, 1.8, 0.8]), 0, np.array([0.8, 1.2, 0.6]), -0.5
+    perdidas = []
+    for _ in range(20):
+        w, b, g = dc.paso_gradiente(x, y, w, b, 0.5)
+        perdidas.append(g["perdida"])
+    assert all(a > c for a, c in zip(perdidas, perdidas[1:]))
+
+
+# ---------------- Perceptrón: registro y convergencia ----------------
+def test_registro_del_perceptron_en_and():
+    r = dc.perceptron_registro(X, G["AND"], eta=1.0)
+    assert r["convergio"]
+    primero = r["registro"][0]
+    # Con w = 0 y b = 0, z = 0 y ŷ = [0 > 0] = 0: el primer error es (1, 1).
+    assert primero["i"] == 3 and primero["y"] == 1 and primero["y_hat"] == 0
+    np.testing.assert_allclose(primero["w"], [1, 1])
+    assert primero["b"] == 1
+    for ent in r["registro"]:
+        np.testing.assert_allclose(ent["dw"], (ent["y"] - ent["y_hat"]) * ent["x"])
+
+
+@pytest.mark.parametrize("nombre", ["AND", "OR", "NAND", "NOR"])
+@pytest.mark.parametrize("eta", [0.1, 1.0])
+def test_cota_de_novikoff_se_cumple(nombre, eta):
+    c = dc.cota_novikoff(X, G[nombre])
+    assert c["gamma"] > 0
+    r = dc.perceptron_registro(X, G[nombre], eta=eta)
+    assert r["convergio"] and r["actualizaciones"] <= c["cota"]
+
+
+def test_cota_en_datos_propios_y_xor():
+    rng = np.random.default_rng(0)
+    P = rng.uniform(-1, 1, (30, 2))
+    y = (P @ [1.0, -0.6] + 0.1 > 0).astype(int)
+    c = dc.cota_novikoff(P, y)
+    for semilla in range(5):
+        orden = np.random.default_rng(semilla).permutation(30)
+        r = dc.perceptron_registro(P, y, eta=0.5, orden=orden, epocas=1000)
+        assert r["convergio"] and r["actualizaciones"] <= c["cota"]
+    assert dc.cota_novikoff(X, G["XOR"])["gamma"] == 0.0
+
+
+def test_margen_de_or_es_un_tercio():
+    gamma, u = dc.margen_maximo(X, G["OR"])
+    assert gamma == pytest.approx(1 / 3, abs=1e-6)
+    assert np.linalg.norm(u) == pytest.approx(1.0)
+
+
+# ---------------- ADALINE ----------------
+def test_adaline_sigue_ajustando_despues_de_clasificar_bien():
+    t = 2 * G["AND"] - 1
+    w, b = np.zeros(2), 0.0
+    ecm, bien = [], []
+    for _ in range(60):
+        w, b = dc.adaline_epoca(w, b, X, t, 0.1)
+        ecm.append(dc.ecm_adaline(w, b, X, t))
+        bien.append(np.all(np.sign(dc.suma_ponderada(X, w, b)) == t))
+    k = bien.index(True)
+    assert ecm[-1] < ecm[k]  # ya clasificaba bien y el error siguió bajando
+
+
+def test_perfil_de_ecm_usa_el_mejor_sesgo():
+    t = 2 * G["AND"] - 1
+    w = np.array([0.7, 0.4])
+    e, b = dc.ecm_perfil(w, X, t)
+    for d in (-0.1, 0.1):
+        assert dc.ecm_adaline(w, b + d, X, t) > e
+
+
+# ---------------- Minsky y Papert ----------------
+@pytest.mark.parametrize("n", [2, 3, 4])
+def test_paridad_no_es_separable(n):
+    Xp, yp = dc.datos_paridad(n)
+    assert not dc.es_linealmente_separable(Xp, yp, epocas=300)
+
+
+def test_paridad_de_una_entrada_si_es_separable():
+    Xp, yp = dc.datos_paridad(1)
+    assert dc.es_linealmente_separable(Xp, yp)
+
+
+def test_figuras_de_conectividad():
+    f = dc.figuras_minsky_papert()
+    assert {k: dc.es_conexa(g) for k, g in f.items()} == {"AA": False, "AB": True, "BA": True, "BB": False}
+    from collections import Counter
+    no_conexas = Counter(dc.parches(f["AA"])) + Counter(dc.parches(f["BB"]))
+    conexas = Counter(dc.parches(f["AB"])) + Counter(dc.parches(f["BA"]))
+    assert no_conexas == conexas
+
+
+def test_ningun_perceptron_local_separa_las_cuatro_figuras():
+    f = dc.figuras_minsky_papert()
+    rng = np.random.default_rng(1)
+    claves = sorted(set().union(*(dc.parches(g) for g in f.values())))
+    for _ in range(200):
+        pesos = dict(zip(claves, rng.normal(size=len(claves))))
+        b = rng.normal()
+        s = {k: dc.puntuacion_local(g, pesos, b=b) for k, g in f.items()}
+        assert s["AA"] + s["BB"] == pytest.approx(s["AB"] + s["BA"])
+        assert not (s["AB"] > 0 and s["BA"] > 0 and s["AA"] <= 0 and s["BB"] <= 0)
