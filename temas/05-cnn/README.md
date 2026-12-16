@@ -10,6 +10,8 @@ Tensores, convolución con stride, padding y dilatación, canales y parámetros,
 
 Simulador de CNN completo (publicado): red viva que se dibuja, convolución paso a paso, calculadora de parámetros, campo receptivo con LeNet-5 y VGG-16, retropropagación numérica y entrenamiento en vivo.
 
+**Vista 3D.** En «Canales, filtros y parámetros», el volumen de la convolución sigue a la calculadora. Se ve la entrada H × W × Cᵢₙ (por defecto, la imagen RGB de 8 × 8 de «La imagen es un tensor», con sus canales R, G y B), un filtro K × K × Cᵢₙ que atraviesa todos los canales y la pila de Cₒᵤₜ mapas de salida, con la casilla que produce el filtro. Hay tres capas de ejemplo: la imagen RGB, la primera capa de AlexNet y una capa intermedia de VGG. La vista 2D alternativa pone los canales uno al lado del otro. El campo receptivo se queda en 2D.
+
 ## Desde cero
 
 Conv2d con im2col, max-pooling y sus gradientes.
