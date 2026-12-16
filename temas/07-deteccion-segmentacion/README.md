@@ -1,6 +1,6 @@
 # Tema 7: Detección y segmentación
 
-**Módulo:** Visión · **Semana:** 7 · **Estado:** ⏳ Pendiente
+**Módulo:** Visión · **Semana:** 7 · **Estado:** 🚧 En construcción
 
 Anclas, IoU, NMS, mAP, U-Net y coeficiente Dice.
 

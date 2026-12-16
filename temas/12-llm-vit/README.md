@@ -1,6 +1,6 @@
 # Tema 12: Modelos de lenguaje y ViT
 
-**Módulo:** Secuencias y atención · **Semana:** 12 · **Estado:** ⏳ Pendiente
+**Módulo:** Secuencias y atención · **Semana:** 12 · **Estado:** 🚧 En construcción
 
 Decodificador tipo GPT, temperatura, top-k, top-p, parches de ViT y ajuste fino con LoRA.
 

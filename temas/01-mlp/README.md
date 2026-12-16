@@ -1,6 +1,6 @@
 # Tema 1: Perceptrón multicapa (MLP)
 
-**Módulo:** Fundamentos · **Semana:** 1 · **Estado:** ⏳ Pendiente
+**Módulo:** Fundamentos · **Semana:** 1 · **Estado:** 🚧 En construcción
 
 Capas ocultas, fronteras de decisión no lineales con varias clases y aproximación universal.
 

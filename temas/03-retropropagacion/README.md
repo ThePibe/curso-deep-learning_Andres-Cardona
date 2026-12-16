@@ -1,6 +1,6 @@
 # Tema 3: Retropropagación y diferenciación automática
 
-**Módulo:** Fundamentos · **Semana:** 3 · **Estado:** ⏳ Pendiente
+**Módulo:** Fundamentos · **Semana:** 3 · **Estado:** 🚧 En construcción
 
 Grafo computacional, regla de la cadena, modo inverso y verificación de gradientes.
 

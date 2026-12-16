@@ -1,6 +1,6 @@
 # Tema 15: Aprendizaje autosupervisado y modelos fundacionales
 
-**Módulo:** Generativos y autosupervisado · **Semana:** 15 · **Estado:** ⏳ Pendiente
+**Módulo:** Generativos y autosupervisado · **Semana:** 15 · **Estado:** 🚧 En construcción
 
 SimCLR, DINO y MAE.
 

@@ -1,6 +1,6 @@
 # Tema 2: Pérdidas y descenso de gradiente
 
-**Módulo:** Fundamentos · **Semana:** 2 · **Estado:** ⏳ Pendiente
+**Módulo:** Fundamentos · **Semana:** 2 · **Estado:** 🚧 En construcción
 
 MSE, entropía cruzada, SGD, momento, RMSProp, Adam y tasa de aprendizaje.
 

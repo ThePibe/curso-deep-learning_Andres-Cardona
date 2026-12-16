@@ -112,6 +112,20 @@ components:
     backgroundColor: "{colors.plum-band}"
     rounded: "{rounded.md}"
     padding: "12px 14px"
+  topic-row-open:
+    backgroundColor: "{colors.plum-panel}"
+    rounded: "{rounded.lg}"
+    padding: "18px clamp(14px, 2vw, 24px)"
+  progress-panel:
+    backgroundColor: "{colors.plum-panel}"
+    rounded: "{rounded.lg}"
+    padding: "clamp(16px, 2vw, 24px)"
+  material-link:
+    textColor: "{colors.chalk}"
+    typography: "{typography.small}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "36px"
   chip:
     textColor: "{colors.lilac}"
     typography: "{typography.label}"
@@ -155,12 +169,12 @@ Una gama ciruela casi monocroma, con un acento rosa, un lila de apoyo y un menta
 ### Neutral
 - **Plum Night** (`oklch(19.2% 0.035 315)`, `--bg`): fondo de página.
 - **Plum Band** (`oklch(21.6% 0.047 309)`, `--bg2`): secciones alternas (`.sec.alt`) y tarjetas de pregunta.
-- **Plum Well** (`oklch(21% 0.042 313)`): fondos hundidos: planos, lecturas de cálculo y bloques de prueba.
+- **Plum Well** (`oklch(21% 0.042 313)`, `--well`): fondos hundidos: planos, lecturas de cálculo y bloques de prueba.
 - **Plum Panel** (`oklch(25.1% 0.051 313)`, `--panel`): el panel del laboratorio y las ecuaciones.
-- **Plum Control** (`oklch(28.3% 0.055 313)`): botones, selects y campos.
-- **Plum Row** (`oklch(30.2% 0.063 315)`): la fila actual de una tabla.
+- **Plum Control** (`oklch(28.3% 0.055 313)`, `--control`): botones, selects y campos.
+- **Plum Row** (`oklch(30.2% 0.063 315)`, `--row`): la fila actual de una tabla.
 - **Plum Line** (`oklch(32.7% 0.055 312)`, `--line`): bordes de 1 px y separadores.
-- **Plum Pressed** (`oklch(35.5% 0.075 314)`): botón activo (`aria-pressed=true`).
+- **Plum Pressed** (`oklch(35.5% 0.075 314)`, `--pressed`): botón activo (`aria-pressed=true`).
 - **Chalk** (`oklch(100% 0 0)`, `--ink`): texto principal y cifras.
 - **Mist** (`oklch(82.1% 0.033 310)`, `--mute`): texto secundario, leyendas y pies de figura.
 
@@ -200,6 +214,13 @@ Una gama ciruela casi monocroma, con un acento rosa, un lila de apoyo y un menta
 - El ritmo de espaciado sigue la escala 4·8·12·16·24·32·48·64.
 - Ancho mínimo soportado: 360 px, sin desbordamiento horizontal. Las tablas y fórmulas anchas se desplazan dentro de su caja (`overflow-x: auto`).
 - La navegación superior es fija (`sticky`) en escritorio y estática por debajo de 900 px; se desplaza horizontalmente.
+
+### Portada
+
+- Barra del sitio (`.sitio`): la marca a la izquierda y cuatro enlaces a la derecha (Temas, Proyecto, Entrevistas, GitHub). No hay antetítulo sobre el `h1`: el nombre del curso vive en la barra.
+- Presentación (`.portada`): dos columnas `7fr | 5fr`, el `h1`, la entrada y las acciones a la izquierda, y el panel de avance a la derecha. Por debajo de 980 px el avance queda debajo.
+- Navegación por módulos (`.modulos`): fija arriba en escritorio y estática por debajo de 900 px, con el rango de temas de cada módulo en lila.
+- Índice (`.modulo`): una banda por módulo, con el nombre del módulo en una columna `1fr` (fija mientras se recorre el módulo) y la lista de temas en `3fr`. Por debajo de 980 px pasa a una columna.
 
 ## Elevation & Depth
 
@@ -250,6 +271,25 @@ SVG con nodos circulares: entradas en `plum-control` con borde `plum-line`, y la
 
 ### Chips y líneas de fuente
 `.kind`: píldora con borde de 1 px y texto lila a 12–13 px para «libro», «informe», «tesis» y «anuncio». `.src`: línea en `mist` a 14 px bajo el `h2`, con los enlaces a los papers.
+
+### Estado de un tema
+`.estado`: texto de 13 px precedido por una forma de 10 px. **Listo**: círculo menta relleno. **Simulador listo**: círculo menta lleno a la mitad. **En construcción**: círculo discontinuo en `dusk` y texto en `mist`. La forma basta para leer el estado sin color, y el texto siempre acompaña. Es el mismo vocabulario que usan los README.
+
+### Avance del curso
+`.avance`: panel `plum-panel` con la cifra «N de 17» (escala Metric) y un mapa de 17 casillas agrupadas por módulo, con los rangos de temas debajo. Las casillas siguen las formas del estado: rellena (listo), mitad inferior rellena (simulador listo) y borde discontinuo (en construcción). Es una imagen con `aria-label` que dice las tres cuentas; la leyenda debajo las repite en texto.
+
+### Fila de tema
+`.tema`: número del tema en Inter Tight 300 a 28 px, título, estado a la derecha y, debajo, la descripción y la línea «Simulador.». Un tema en construcción es una fila abierta, sin fondo, separada por un borde de 1 px, con el título en `mist` y sin enlace: dice qué vendrá sin prometer una página vacía. Un tema con simulador (`.tema.abierto`) sube a `plum-panel` con radio 14 px, su número pasa a rosa, el título enlaza al simulador y debajo van sus materiales.
+
+### Materiales
+`.materiales`: píldoras de 36 px de alto con borde `plum-line` que enlazan a lo que existe del tema: Simulador (borde rosa, el principal), Guía del tema, Desde cero, Pista, Ejercicios y Preguntas. Solo se listan los materiales que ya están en el repositorio.
+
+### Navegación de un tema
+`nav.top`: barra fija en escritorio (estática por debajo de 900 px) con «← Curso» primero y un enlace por laboratorio. El pie del tema (`.pie-tema`) lleva dos enlaces grandes, «Tema anterior» y «Tema siguiente», con el título de cada uno.
+
+## Sistema compartido
+
+`assets/tema.css` contiene todo lo anterior, ordenado en capas (`@layer tokens, base, componentes, portal`). Los estilos que escribe cada tema en su propio `<style>` van sin capa y por eso siempre ganan: un tema ajusta una pieza sin tocar el archivo compartido. Un tema nuevo empieza copiando `assets/plantilla-tema.html`, que ya trae la navegación, la banda de inicio, un laboratorio de ejemplo con teoría, ecuación, controles, plano, lecturas y pregunta, las referencias y el pie con anterior y siguiente. Los colores se usan siempre por su variable (`--panel`, `--well`, `--control`…), nunca en hex escrito a mano.
 
 ## Vistas 3D
 

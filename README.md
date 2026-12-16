@@ -2,34 +2,31 @@
 
 **Andrés Cardona** · Curso de maestría en español · [Ver el sitio publicado](https://thepibe.github.io/curso-deep-learning_Andres-Cardona/)
 
-Un curso completo de deep learning en 17 temas: un módulo de historia y 16 temas técnicos. Cada tema trae un **simulador interactivo** que se abre en el navegador, una **implementación desde cero** en NumPy con pruebas, un **notebook en PyTorch** con un caso real y un **banco de preguntas de entrevista**.
+Un curso de deep learning en 17 temas: uno de historia y 16 técnicos. Cada tema trae un **simulador** que se abre en el navegador, una **implementación desde cero** en NumPy con pruebas, un **notebook en PyTorch** con un caso aplicado y **preguntas tipo entrevista** con respuesta modelo.
 
-El material sirve para dos cosas:
-
-- **Docencia:** 17 sesiones (semana 0 a 16), adaptables a 8 semanas intensivas, con un proyecto integrador en tres fases.
-
+Está pensado para clase: 17 sesiones (semana 0 a 16), adaptables a 8 semanas intensivas, con un proyecto integrador en tres fases.
 
 ## Temas
 
 | Sem. | Módulo | Tema | Estado |
 | --- | --- | --- | --- |
-| 0 | Historia | [Historia de la IA y del deep learning](temas/00-historia/) | 🚧 Simulador listo |
-| 1 | Fundamentos | [Perceptrón multicapa (MLP)](temas/01-mlp/) | ⏳ Pendiente |
-| 2 | Fundamentos | [Pérdidas y descenso de gradiente](temas/02-optimizacion/) | ⏳ Pendiente |
-| 3 | Fundamentos | [Retropropagación y diferenciación automática](temas/03-retropropagacion/) | ⏳ Pendiente |
-| 4 | Fundamentos | [Entrenar bien](temas/04-entrenamiento/) | ⏳ Pendiente |
+| 0 | Historia | [Historia de la IA y del deep learning](temas/00-historia/) | 🧪 Simulador listo |
+| 1 | Fundamentos | [Perceptrón multicapa (MLP)](temas/01-mlp/) | 🚧 En construcción |
+| 2 | Fundamentos | [Pérdidas y descenso de gradiente](temas/02-optimizacion/) | 🚧 En construcción |
+| 3 | Fundamentos | [Retropropagación y diferenciación automática](temas/03-retropropagacion/) | 🚧 En construcción |
+| 4 | Fundamentos | [Entrenar bien](temas/04-entrenamiento/) | 🚧 En construcción |
 | 5 | Visión | [Redes convolucionales](temas/05-cnn/) | ✅ Listo |
-| 6 | Visión | [Arquitecturas modernas y transfer learning](temas/06-arquitecturas/) | ⏳ Pendiente |
-| 7 | Visión | [Detección y segmentación](temas/07-deteccion-segmentacion/) | ⏳ Pendiente |
-| 8 | Visión | [Interpretabilidad, robustez y calibración](temas/08-interpretabilidad/) | ⏳ Pendiente |
-| 9 | Secuencias y atención | [RNN, LSTM y GRU](temas/09-rnn/) | ⏳ Pendiente |
-| 10 | Secuencias y atención | [Tokenización y embeddings](temas/10-tokenizacion/) | ⏳ Pendiente |
-| 11 | Secuencias y atención | [Atención y Transformer](temas/11-transformer/) | ⏳ Pendiente |
-| 12 | Secuencias y atención | [Modelos de lenguaje y ViT](temas/12-llm-vit/) | ⏳ Pendiente |
-| 13 | Generativos y autosupervisado | [Autoencoders y VAE](temas/13-autoencoders-vae/) | ⏳ Pendiente |
-| 14 | Generativos y autosupervisado | [GAN y difusión](temas/14-gan-difusion/) | ⏳ Pendiente |
-| 15 | Generativos y autosupervisado | [Aprendizaje autosupervisado y modelos fundacionales](temas/15-autosupervisado/) | ⏳ Pendiente |
-| 16 | Producción | [Del notebook a producción](temas/16-produccion/) | ⏳ Pendiente |
+| 6 | Visión | [Arquitecturas modernas y transfer learning](temas/06-arquitecturas/) | 🚧 En construcción |
+| 7 | Visión | [Detección y segmentación](temas/07-deteccion-segmentacion/) | 🚧 En construcción |
+| 8 | Visión | [Interpretabilidad, robustez y calibración](temas/08-interpretabilidad/) | 🚧 En construcción |
+| 9 | Secuencias y atención | [RNN, LSTM y GRU](temas/09-rnn/) | 🚧 En construcción |
+| 10 | Secuencias y atención | [Tokenización y embeddings](temas/10-tokenizacion/) | 🚧 En construcción |
+| 11 | Secuencias y atención | [Atención y Transformer](temas/11-transformer/) | 🚧 En construcción |
+| 12 | Secuencias y atención | [Modelos de lenguaje y ViT](temas/12-llm-vit/) | 🚧 En construcción |
+| 13 | Generativos y autosupervisado | [Autoencoders y VAE](temas/13-autoencoders-vae/) | 🚧 En construcción |
+| 14 | Generativos y autosupervisado | [GAN y difusión](temas/14-gan-difusion/) | 🚧 En construcción |
+| 15 | Generativos y autosupervisado | [Aprendizaje autosupervisado y modelos fundacionales](temas/15-autosupervisado/) | 🚧 En construcción |
+| 16 | Producción | [Del notebook a producción](temas/16-produccion/) | 🚧 En construcción |
 
 Cada tema técnico (1 a 16) incluye un caso aplicado de **salud** y otro de **industria** (finanzas, retail, manufactura, agro, energía, telecomunicaciones o atención al cliente).
 
@@ -45,11 +42,13 @@ Todas las carpetas de `temas/` siguen la misma plantilla:
 | Pista de arquitectura | `pista/paso_NN.py` | La arquitectura construida paso a paso (fácil, media, difícil), cada paso con tres pruebas |
 | Ejercicios | `ejercicios.md` | Cálculo a mano, código y análisis de resultados |
 | Reto de depuración | `reto_depuracion.ipynb` | Un notebook con un error sembrado para diagnosticar |
-| Preguntas | `preguntas.md` | 10 a 15 preguntas de entrevista con respuesta modelo |
+| Preguntas | `preguntas.md` | 10 a 15 preguntas tipo entrevista con respuesta modelo |
 | Vista 3D (opcional) | Dentro de `index.html`, con `assets/vista3d.js` | Solo donde la tercera dimensión enseña algo que el plano no muestra. Siempre con su alternativa 2D; reglas en [DESIGN.md](DESIGN.md#vistas-3d) y decisiones en «Vistas 3D por tema» |
 | Referencias | `README.md` e `index.html` | Los papers originales del tema, con autores, año, título, revista o congreso y enlace verificado (DOI, arXiv o página oficial). Cada uno se cita también junto a la fórmula o sección que sale de él |
 
 Un tema pasa a **Listo** cuando sus pruebas pasan en la integración continua, el simulador se verificó contra el notebook, funciona a 400 px de ancho sin errores en consola, tiene sus dos casos aplicados y su sección «Referencias» (`tests/test_referencias.py` lo comprueba).
+
+Para escribir o revisar los textos de un tema, sigue la [guía de voz y estilo](docs/guia-de-voz.md).
 
 ## Vistas 3D por tema
 
@@ -82,6 +81,7 @@ Three.js está permitido, además de KaTeX, solo donde el 3D enseñe algo que el
 ├── assets/               estilo compartido y vistas 3D (vista3d.js)
 ├── temas/                00-historia … 16-produccion
 ├── proyecto/             proyecto integrador en 3 fases
+├── docs/                 guía de voz y estilo
 ├── entrevistas/          guía de estudio, diseño de sistemas, clase muestra
 ├── tests/                pytest sobre las implementaciones desde cero
 └── .github/workflows/    pruebas y despliegue a Pages

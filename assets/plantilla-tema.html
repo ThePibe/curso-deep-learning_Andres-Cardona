@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+  Plantilla de tema. Copiar como temas/NN-nombre/index.html y reemplazar lo que va entre [corchetes].
+  Las piezas (laboratorio, ecuación, lectura, tabla, pregunta, pie) están en assets/tema.css y
+  se describen en DESIGN.md. Los estilos propios del tema van en el <style> de abajo, sin capa:
+  así siempre ganan sobre los compartidos.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[Tema NN: título] · Curso de Deep Learning</title>
+<meta name="description" content="[Una frase: qué mecanismo enseña el simulador.]">
+<meta name="theme-color" content="#1a0f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../assets/tema.css">
+<style>
+/* Estilos propios del tema (sin capa) */
+</style>
+</head>
+<body>
+<a class="skip" href="#inicio">Saltar al contenido</a>
+<nav class="top" aria-label="Secciones"><div class="scroll">
+  <a href="../../">← Curso</a>
+  <a href="#inicio">[Inicio]</a>
+  <a href="#lab-1">[Laboratorio 1]</a>
+  <a href="#referencias">Referencias</a>
+</div></nav>
+
+<main id="contenido">
+<header class="band" id="inicio" tabindex="-1"><div class="wrap">
+  <h1>[Título del tema]</h1>
+  <p class="lead">[Entrada: qué vas a mover y qué vas a ver.]</p>
+  <p class="src">Fuentes: <a href="[https://doi.org/…]">[Autor et al. (año)]</a></p>
+</div></header>
+
+<section class="band sec" id="lab-1" aria-labelledby="h-lab-1"><div class="wrap cols">
+  <div>
+    <h2 id="h-lab-1">[Laboratorio 1]</h2>
+    <p class="src">Fuente: <a href="[https://arxiv.org/abs/…]">[Autor (año)]</a></p>
+    <p>[Teoría corta: una idea por párrafo.]</p>
+    <div class="eq">\[ [fórmula] \]</div>
+  </div>
+  <div class="lab">
+    <div class="ctl">
+      <label class="f">[Parámetro] <output class="num" id="v1">0.80</output>
+        <input type="range" id="p1" min="-2" max="2" step="0.05" value="0.8">
+      </label>
+      <button type="button" class="pri">[Paso principal]</button>
+      <button type="button">[Reiniciar]</button>
+    </div>
+    <figure>
+      <div class="plane" tabindex="0" role="img" aria-label="[Qué muestra el plano]"><svg></svg></div>
+      <figcaption>[Pie de figura: qué representa cada marca.]</figcaption>
+    </figure>
+    <div class="kv"><div>[z]<b class="num">0.00</b></div><div>[ŷ]<b class="num">0.00</b></div></div>
+    <p class="calc" aria-live="polite">[z = 0.8·1 + (−0.5)·0 + 0.2 = 1.0]</p>
+    <details class="check">
+      <summary><span>Pregunta para la clase</span><br>[Pregunta de verificación]</summary>
+      <p>[Respuesta]</p>
+    </details>
+  </div>
+</div></section>
+
+<section class="band sec alt" id="referencias" aria-labelledby="h-ref"><div class="wrap">
+  <h2 id="h-ref">Referencias</h2>
+  <ol>
+    <li><span class="kind">artículo</span> [Autor, A. (año). Título. Revista.] <a href="[https://doi.org/…]">[doi]</a></li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="band sec"><div class="wrap">
+  <nav class="pie-tema" aria-label="Otros temas">
+    <a href="../[NN-1-nombre]/"><span>Tema anterior</span><b>[Título del tema anterior]</b></a>
+    <a class="sig" href="../[NN+1-nombre]/"><span>Tema siguiente</span><b>[Título del tema siguiente]</b></a>
+  </nav>
+  <p class="small" style="margin-top:24px">Código bajo MIT, contenido bajo CC BY 4.0.</p>
+</div></footer>
+</body>
+</html>
