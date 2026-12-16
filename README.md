@@ -7,7 +7,7 @@ Un curso completo de deep learning en 17 temas: un módulo de historia y 16 tema
 El material sirve para dos cosas:
 
 - **Docencia:** 17 sesiones (semana 0 a 16), adaptables a 8 semanas intensivas, con un proyecto integrador en tres fases.
-- **Entrevistas y pruebas técnicas:** código desde cero que demuestra dominio de los fundamentos, preguntas con respuesta modelo y simuladores listos para dar una clase muestra.
+
 
 ## Temas
 
