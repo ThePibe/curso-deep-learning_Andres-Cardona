@@ -194,7 +194,7 @@ Una gama ciruela casi monocroma, con un acento rosa, un lila de apoyo y un menta
 
 ## Layout
 
-- Contenedor de 1240 px máximo, con margen lateral `max(5vw, 16px)`. Las bandas de sección usan `padding-block: clamp(28px, 4vw, 64px)`.
+- Contenedor de `clamp(1240px, 84vw, 1680px)`: 1240 px en pantallas comunes y hasta 1680 px en monitores anchos, con margen lateral `max(5vw, 16px)`. Las franjas de sección ocupan todo el ancho de la ventana. Las bandas de sección usan `padding-block: clamp(28px, 4vw, 64px)`.
 - **Teoría | laboratorio:** dos columnas `minmax(0,5fr) minmax(0,7fr)` con gap `clamp(24px, 4vw, 56px)`. Por debajo de 980 px pasa a una sola columna, con el laboratorio después de su teoría.
 - Dentro del laboratorio: controles en una fila flexible (`gap: 10px`) arriba, la figura en el medio y las lecturas debajo. En pantallas angostas los pares lado a lado (`.two`) se apilan por debajo de 560 px.
 - El ritmo de espaciado sigue la escala 4·8·12·16·24·32·48·64.

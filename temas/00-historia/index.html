@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../../assets/tema.css">
 <style>
 html{scroll-padding-top:72px}
+main#contenido{max-width:none;padding-inline:0}
 h1,h2,h3{text-wrap:balance}
 button,select,input,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{overflow-x:clip}
@@ -21,7 +22,7 @@ h2{font-size:clamp(30px,4.2vw,46px);line-height:1.05}
 h3{margin:1.4em 0 .5em}
 b{font-weight:600}
 .yr{display:block;font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--lav);letter-spacing:.02em;margin-bottom:.4em;font-variant-numeric:tabular-nums}
-.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:clamp(1240px,84vw,1680px);margin:0 auto}
 button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#33213d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px}
 button{cursor:pointer}button:hover,select:hover{border-color:var(--dusk)}button.pri{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
 button[aria-pressed=true]{background:#4a2f57;border-color:var(--rose)}
@@ -79,7 +80,7 @@ details.proof[open] summary{margin-bottom:8px}
 
 <style>
 nav.top{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.95);border-bottom:1px solid var(--line)}
-nav.top .scroll{display:flex;gap:2px;padding:6px max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+nav.top .scroll{display:flex;gap:2px;padding:6px max(5vw,16px);max-width:calc(clamp(1240px,84vw,1680px) + 10vw);margin:0 auto}
 nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;border-radius:8px;font-size:15px}nav.top a:hover{color:#fff;background:#33213d}
 @media(max-width:900px){nav.top{position:static}}
 nav.top .pm-btn{flex:none;margin-left:auto;min-height:40px;align-self:center}
@@ -108,6 +109,7 @@ body.present{padding-bottom:84px}html:has(body.present){scroll-padding-bottom:84
 .axis .rail{position:absolute;left:0;right:0;height:2px;background:var(--line)}
 .axis .era{position:absolute;height:24px;border-radius:3px;background:color-mix(in oklch,var(--dusk) 22%,transparent);border:1px dashed color-mix(in oklch,var(--dusk) 70%,transparent)}
 .axis .era span{position:absolute;top:28px;left:0;font-size:13px;color:var(--mute);white-space:nowrap}
+.axis .era.up span{top:auto;bottom:28px}
 .axis .dot{position:absolute;width:12px;height:12px;margin:-5px 0 0 -6px;border-radius:50%;background:var(--dusk);transition:transform .2s,background .2s,opacity .2s}
 .axis .dot.conlab{background:var(--rose)}
 .axis .dot.iag{border-radius:3px;rotate:45deg;background:var(--lav)}
@@ -1129,7 +1131,7 @@ const IAG=[
 const TL=[...HITOS.map(h=>({...h,lane:'red'})),...IAG.map(h=>({...h,lane:'iag'}))].sort((a,b)=>a.y-b.y);
 {const Y0=1940,Y1=2029,pc=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%',RY={red:44,iag:104};
  let s=`<span class="lname" style="top:8px">Redes neuronales</span><span class="lname" style="top:68px">IA en general</span><div class="rail" style="top:${RY.red}px"></div><div class="rail" style="top:${RY.iag}px"></div>`;
- for(const [a,b,t,l] of [[1969,1982,'invierno de las redes','red'],[1974,1980,'primer invierno de la IA','iag'],[1987,1993,'segundo invierno','iag']])s+=`<div class="era" style="top:${RY[l]-12}px;left:${pc(a)};width:calc(${pc(b)} - ${pc(a)})"><span>${t}</span></div>`;
+ for(const [a,b,t,l] of [[1969,1982,'invierno de las redes','red'],[1974,1980,'primer invierno de la IA','iag'],[1987,1993,'segundo invierno','iag']])s+=`<div class="era${t==='segundo invierno'?' up':''}" style="top:${RY[l]-12}px;left:${pc(a)};width:calc(${pc(b)} - ${pc(a)})"><span>${t}</span></div>`;
  TL.forEach((h,i)=>s+=`<div class="dot${h.lab?' conlab':''}${h.lane==='iag'?' iag':''}" data-i="${i}" style="top:${RY[h.lane]}px;left:${pc(h.y)}"></div>`);
  for(const y of [1950,1975,2000])s+=`<span class="tick num" style="left:${pc(y)}">${y}</span>`;
  s+=`<span class="tick num" style="left:${pc(2026)}">hoy</span>`;
@@ -1675,7 +1677,7 @@ function prPlane(){const P=prPts(),{w,b}=pr;let s=polySVG(halfPlane(w[0],w[1],b,
  const ln=lineSVG(w[0],w[1],b,M01,'#fff',2.5);s+=pr.prev?`<g class="fresh">${ln}</g>`:ln;
  P.forEach(p=>{s+=dot(p[0],p[1],M01,p[2],'',9);const pred=w[0]*p[0]+w[1]*p[1]+b>0?1:0;if(pred!==p[2])s+=`<circle cx="${M01.X(p[0])}" cy="${M01.Y(p[1])}" r="15" fill="none" stroke="${ROSE}" stroke-width="2"/>`});
  if(pr.last)s+=ring(pr.last.x[0],pr.last.x[1],M01);
- if(Math.hypot(...w)<1e-9&&!clipLine(w[0],w[1],b,-.5,1.5))s+=`<text x="150" y="24" fill="${MUTE}" font-size="13" text-anchor="middle">w = 0: todavía no hay recta</text>`;
+ if(Math.hypot(...w)<1e-9&&!clipLine(w[0],w[1],b,-.5,1.5))s+=`<text x="292" y="24" fill="${MUTE}" font-size="13" text-anchor="end">w = 0: todavía no hay recta</text>`;
  if(pr.data==='Mis puntos'&&document.activeElement===$('#prBox')){const [cx,cy]=pr.cur;s+=`<g stroke="#fff" stroke-width="1.5"><line x1="${M01.X(cx)-10}" x2="${M01.X(cx)+10}" y1="${M01.Y(cy)}" y2="${M01.Y(cy)}"/><line y1="${M01.Y(cy)-10}" y2="${M01.Y(cy)+10}" x1="${M01.X(cx)}" x2="${M01.X(cx)}"/></g>`}
  $('#prSvg').innerHTML=s}
 function prWvec(){const L=pr.last,ow=L?L.ow:pr.w,nw=pr.w,d=L&&L.e&&!pr.pend?[nw[0]-ow[0],nw[1]-ow[1]]:null,m=Math.max(.5,Math.hypot(...ow),Math.hypot(...nw)),k=95/m,C=120;
@@ -1727,7 +1729,7 @@ function adLS(t){const A=[[0,0,0],[0,0,0],[0,0,0]],r=[0,0,0];PTS.forEach((p,k)=>
 function renderAd(){const t=adT(),T=GATES[ad.data];
  let s=polySVG(halfPlane(ad.w[0],ad.w[1],ad.b,-.5,1.5),M01,'rgba(255,143,163,.16)')+axes(M01)+lineSVG(ad.w[0],ad.w[1],ad.b,M01,'#fff',2.5);
  PTS.forEach((p,k)=>{s+=dot(p[0],p[1],M01,T[k]);const z=ad.w[0]*p[0]+ad.w[1]*p[1]+ad.b;s+=`<text x="${M01.X(p[0])+14}" y="${M01.Y(p[1])-12}" fill="${MUTE}" font-size="12">z = ${fmt(z)}</text>`;if((z>0?1:-1)!==t[k])s+=`<circle cx="${M01.X(p[0])}" cy="${M01.Y(p[1])}" r="16" fill="none" stroke="${ROSE}" stroke-width="2"/>`});
- if(!clipLine(ad.w[0],ad.w[1],ad.b,-.5,1.5))s+=`<text x="150" y="24" fill="${MUTE}" font-size="13" text-anchor="middle">${Math.hypot(...ad.w)<1e-9?'w = 0: todavía no hay recta':'la recta queda fuera del recuadro'}</text>`;
+ if(!clipLine(ad.w[0],ad.w[1],ad.b,-.5,1.5))s+=`<text x="292" y="24" fill="${MUTE}" font-size="13" text-anchor="end">${Math.hypot(...ad.w)<1e-9?'w = 0: todavía no hay recta':'la recta queda fuera del recuadro'}</text>`;
  $('#adPlane').innerHTML=s;
  let mx=0;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++)mx=Math.max(mx,adProfile(-1.5+4*i/8,-1.5+4*j/8,t));
  heat($('#adHeat'),(a,c)=>adProfile(a,c,t),MW,v=>mix(BGc,LAVc,Math.sqrt(clamp(v/mx,0,1))*.75));
