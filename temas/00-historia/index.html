@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historia de la IA y del deep learning: de la neurona al XOR</title>
+<meta name="description" content="Simulador interactivo de la historia del deep learning: neurona de McCulloch y Pitts, aprendizaje de Hebb, neurona artificial moderna, compuertas lógicas y XOR, perceptrón frente a ADALINE, el invierno de 1969 y XOR resuelto con dos capas y retropropagación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../assets/tema.css">
+<style>
+html{scroll-padding-top:72px}
+body{overflow-x:clip}
+::selection{background:color-mix(in oklab,var(--rose),transparent 60%)}
+h2{font-size:clamp(30px,4.2vw,46px);line-height:1.05}
+h3{margin:1.4em 0 .5em}
+b{font-weight:600}
+.yr{display:block;font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--lav);letter-spacing:.02em;margin-bottom:.4em;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#33213d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--dusk)}button.pri{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+button[aria-pressed=true]{background:#4a2f57;border-color:var(--rose)}
+button:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--rose);width:100%}
+input[type=number]{width:84px;padding:0 8px}
+.scroll,pre{overflow-x:auto}.small{font-size:14px;color:var(--mute)}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin:4px 0}
+.sec{border-top:1px solid var(--line)}.sec.alt{background:var(--bg2)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.lab{background:var(--panel);border-radius:14px;padding:clamp(14px,2vw,24px)}
+.eq{background:#2a1a33;border-radius:10px;padding:4px 14px;overflow-x:auto;margin:0 0 1em;max-width:68ch}.alt .eq{background:#2d1c37}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.calc{font-size:15px;background:#1f1226;border-radius:8px;padding:10px 12px;overflow-x:auto;font-variant-numeric:tabular-nums;max-width:none}
+.kv{display:flex;flex-wrap:wrap;gap:18px 28px;margin:6px 0 14px}.kv div{font-size:14px;color:var(--mute)}.kv b{display:block;font:300 clamp(26px,3vw,36px)/1.1 "Inter Tight",Inter,sans-serif;color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.plane{position:relative;aspect-ratio:1;width:100%;max-width:420px;border-radius:10px;overflow:hidden;background:#1f1226}
+.plane canvas,.plane svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plane svg{overflow:visible}
+.plane:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.handle{cursor:grab;touch-action:none}.handle:focus{outline:none}.handle:focus-visible circle.ring{stroke:#fff;stroke-width:3}
+table.tt{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%}
+table.tt th,table.tt td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line)}
+table.tt th{font-weight:500;color:var(--mute);font-size:14px}
+table.tt tr.cur td{background:#3a2444}
+.ok{color:var(--ok)}.bad{color:var(--rose);font-weight:600}
+.msg{min-height:1.6em}
+.chart{width:100%;height:200px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin:4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.one{background:var(--rose)}.legend i.zero{border:2px solid var(--lav)}
+details.proof{background:#1f1226;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px}
+details.proof summary{cursor:pointer;font-weight:600}
+details.check{margin-top:16px;border:1px solid #5a3d66;border-radius:10px;padding:12px 14px;background:#22152b}
+details.check summary{cursor:pointer;font-weight:500;line-height:1.45}
+details.check summary span{font-size:13px;color:var(--lav);font-weight:500}
+details.check p{margin:10px 0 0;font-size:15px;color:var(--mute)}
+details.proof[open] summary{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.95);border-bottom:1px solid var(--line)}
+nav.top .scroll{display:flex;gap:2px;padding:6px max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;border-radius:8px;font-size:15px}nav.top a:hover{color:#fff;background:#33213d}
+@media(max-width:900px){nav.top{position:static}}
+</style>
+<nav class="top" aria-label="Secciones"><div class="scroll">
+<a href="../../">← Curso</a><a href="#linea">Línea de tiempo</a><a href="#mp">McCulloch y Pitts</a><a href="#hebb">Hebb</a><a href="#neurona">Neurona moderna</a><a href="#compuertas">Compuertas</a><a href="#perc">Perceptrón y ADALINE</a><a href="#invierno">Invierno</a><a href="#xor">XOR con dos capas</a><a href="#despues">Después</a><a href="#capas">Datos y cómputo</a><a href="#pista">Pista</a>
+</div></nav>
+
+<style>
+.top-h h1{font-weight:300;font-size:clamp(34px,5vw,54px);max-width:20ch}
+.top-h .lead{font-size:18px;color:var(--mute);max-width:64ch}
+.axis{position:relative;height:64px;margin:28px 0 6px}
+.axis .rail{position:absolute;left:0;right:0;top:30px;height:2px;background:var(--line)}
+.axis .era{position:absolute;top:18px;height:26px;border-radius:4px;background:repeating-linear-gradient(135deg,#2e2040 0 6px,#251a30 6px 12px)}
+.axis .era span{position:absolute;top:-18px;left:0;font-size:12px;color:var(--mute);white-space:nowrap}
+.axis .dot{position:absolute;top:25px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--dusk);transition:transform .2s,background .2s}
+.axis .dot.conlab{background:var(--rose)}
+.axis .dot.on{transform:scale(1.6);background:#fff}
+.axis .tick{position:absolute;top:44px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
+.hitos{list-style:none;margin:0;padding:4px 0 14px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,250px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.hitos li{scroll-snap-align:start}
+.hitos a{display:flex;flex-direction:column;height:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.hitos a:hover,.hitos a:focus-visible{border-color:var(--rose)}
+.hitos .y{font:300 28px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.hitos .t{font-weight:600;margin:6px 0 4px;line-height:1.3}
+.hitos .d{font-size:14px;color:var(--mute);line-height:1.45;flex:1}
+.hitos .go{font-size:14px;color:var(--rose);margin-top:10px}
+.hitos li.conlab a{border-color:#5a3d66}
+</style>
+<header class="band top-h" id="linea"><div class="wrap">
+<h1>De la neurona de 1943 al XOR de dos capas</h1>
+<p class="lead">El deep learning no apareció en 2012. Es el resultado de más de ochenta años de ideas, abandonos y regresos. Esta página recorre la primera mitad de esa historia con siete laboratorios, en el orden en que ocurrió: cada idea nueva resuelve un problema de la anterior y descubre uno propio.</p>
+<div class="axis" id="axis" aria-hidden="true"></div>
+<ol class="hitos" id="hitos" aria-label="Hitos de la historia del deep learning"></ol>
+<p class="small">Los hitos con borde morado abren un laboratorio en esta página. Los demás llevan a «Después del XOR» y al tema del curso donde se estudian.</p>
+</div></header>
+
+<!-- ================= 1. McCulloch y Pitts ================= -->
+<style>
+.mpin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#mpDiag{width:100%;max-width:440px;display:block;margin-bottom:8px}
+.mpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:620px){.mpgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec alt" id="mp"><div class="wrap cols">
+<div>
+<h2><span class="yr">1943 · Laboratorio 1</span>La neurona de McCulloch y Pitts</h2>
+<p>Warren McCulloch, neurofisiólogo, y Walter Pitts, lógico, propusieron el primer modelo matemático de una neurona. Las entradas y la salida son binarias, 0 o 1, y no hay pesos que se aprendan: el diseñador elige un <b>umbral</b> θ y decide qué entradas son <b>excitatorias</b> y cuáles <b>inhibitorias</b>.</p>
+<div class="eq">\[y=\begin{cases}1 & \text{si } \sum_{i\in E}x_i\ge\theta \ \text{ y } \ x_j=0\ \ \forall j\in I\\[2pt] 0 & \text{en otro caso}\end{cases}\]</div>
+<p>\(E\) es el conjunto de entradas excitatorias e \(I\) el de inhibitorias. La inhibición es <b>absoluta</b>: basta una entrada inhibitoria activa para silenciar la neurona, sin importar cuántas excitatorias haya.</p>
+<p>La idea fuerte del artículo es que redes de estas unidades pueden calcular cualquier función lógica. Con una sola neurona ya salen AND, OR, NOT y NOR, como puedes comprobar a la derecha. Lo que falta es el aprendizaje: alguien tiene que fijar θ a mano.</p>
+<h3>Retos</h3>
+<p>Elige un reto y ajusta el tipo de cada entrada y el umbral hasta que la columna «coincide» diga «sí» en todas las filas. Pista para NOT: una entrada inhibitoria y un umbral que se cumpla sin ninguna excitatoria.</p>
+</div>
+<div class="lab">
+<div class="ctl"><span class="small" id="mpRetoLbl">Reto</span><div class="seg" role="group" aria-labelledby="mpRetoLbl" id="mpRetos"></div></div>
+<div class="mpin">
+ <label class="f">Entrada x₁<select id="mpT1"><option value="e">Excitatoria</option><option value="i">Inhibitoria</option><option value="n">Sin conectar</option></select></label>
+ <label class="f">Entrada x₂<select id="mpT2"><option value="e">Excitatoria</option><option value="i">Inhibitoria</option><option value="n">Sin conectar</option></select></label>
+ <label class="f" style="grid-column:1/-1"><span>Umbral θ: <span class="num" id="mpThV"></span></span><input type="range" id="mpTh" min="0" max="3" step="1" value="2"></label>
+</div>
+<div class="ctl"><span class="small">Activa las entradas:</span><button id="mpX1" aria-pressed="false">x₁ = 0</button><button id="mpX2" aria-pressed="false">x₂ = 0</button></div>
+<div class="mpgrid">
+ <figure><svg id="mpDiag" viewBox="0 0 300 170" role="img" aria-label="Diagrama de la neurona de McCulloch y Pitts"></svg><figcaption>Rosa: excitatoria. Lila con círculo: inhibitoria. Una línea gruesa indica una entrada activa.</figcaption></figure>
+ <figure><div class="plane" style="max-width:260px"><svg id="mpPlane" viewBox="0 0 300 300" role="img" aria-label="Plano de entradas con los cuatro puntos"></svg></div><div class="legend"><span><i class="one"></i>salida 1</span><span><i class="zero"></i>salida 0</span></div></figure>
+</div>
+<div class="scroll"><table class="tt" id="mpTable"></table></div>
+<p class="msg" id="mpMsg" role="status"></p>
+<details class="check"><summary><span>Pregunta para la clase</span><br>¿Puede una neurona de McCulloch y Pitts con solo entradas excitatorias calcular NOT?</summary><p>No. Sin inhibición la salida solo puede subir cuando una entrada pasa de 0 a 1: si con x = 0 la neurona da 1, con x = 1 también da 1. NOT necesita una entrada inhibitoria que vete la salida.</p></details>
+</div>
+</div></section>
+
+<!-- ================= 2. Hebb ================= -->
+<section class="band sec" id="hebb"><div class="wrap cols">
+<div>
+<h2><span class="yr">1949 · Laboratorio 2</span>El aprendizaje de Hebb</h2>
+<p>En <i>The Organization of Behavior</i>, el psicólogo Donald Hebb propuso un mecanismo para el aprendizaje: si una neurona contribuye una y otra vez a que otra se active, la conexión entre ambas se refuerza. Se resume como «neuronas que se activan juntas se conectan». Es la primera regla de aprendizaje local: cada peso cambia solo con lo que ve en sus dos extremos.</p>
+<div class="eq">\[\Delta w_i=\eta\,x_i\,y\qquad y=\mathbf w^\top\mathbf x\]</div>
+<p>\(\eta\) es la <b>tasa de aprendizaje</b> (learning rate). Con entradas y salida binarias, el peso sube \(\eta\) cada vez que hay coactivación y no baja nunca. Con una neurona lineal, la regla hace crecer \(\mathbf w\) en la dirección en que los datos varían más, pero su norma crece sin límite: cada paso agranda \(y\), y un \(y\) mayor agranda el paso siguiente.</p>
+<div class="eq">\[\mathbb E[\Delta\mathbf w]=\eta\,C\,\mathbf w,\qquad C=\mathbb E[\mathbf x\mathbf x^\top]\]</div>
+<p>Es un sistema lineal con valores propios positivos: crecimiento exponencial. Por eso cualquier versión práctica necesita <b>normalización</b>. La regla de Oja (1982) añade un término de olvido que mantiene \(\lVert\mathbf w\rVert\approx 1\), y \(\mathbf w\) converge a la primera componente principal de los datos:</p>
+<div class="eq">\[\Delta\mathbf w=\eta\,y\,(\mathbf x-y\,\mathbf w)\]</div>
+<p>Hebb no habla de errores ni de objetivos. La idea de corregir los pesos según el error llega con el perceptrón, nueve años después.</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Regla<select id="hbRule"><option value="hebb">Hebb: η·x·y</option><option value="oja">Oja: η·y·(x − y·w)</option></select></label>
+ <label class="f" style="flex:1;min-width:160px"><span>Tasa η: <span class="num" id="hbEtaV"></span></span><input type="range" id="hbEta" min="0.005" max="0.1" step="0.005" value="0.02"></label>
+</div>
+<div class="ctl"><button id="hbStep">Un patrón</button><button id="hbPlay" class="pri">Reproducir</button><button id="hbReset">Reiniciar</button></div>
+<div class="two">
+ <figure><div class="plane"><svg id="hbPlane" viewBox="0 0 300 300" role="img" aria-label="Patrones de entrada y vector de pesos"></svg></div><figcaption>Puntos: patrones de entrada. Flecha: w (si sale del recuadro, se dibuja en el borde).</figcaption></figure>
+ <figure><svg id="hbChart" class="chart" role="img" aria-label="Norma del vector de pesos a lo largo de los pasos"></svg><figcaption>‖w‖ por paso, escala logarítmica.</figcaption></figure>
+</div>
+<p class="calc" id="hbCalc"></p>
+<div class="kv" id="hbKv"></div>
+<p class="msg" id="hbMsg" role="status"></p>
+<details class="check"><summary><span>Pregunta para la clase</span><br>¿Por qué la regla de Hebb sola hace crecer ‖w‖ sin límite?</summary><p>En promedio Δw = η·C·w, con C = E[x xᵀ] semidefinida positiva: cada paso suma a w algo proporcional a w mismo, y eso es crecimiento exponencial. Ningún término resta. Oja añade −η·y²·w, que frena la norma cerca de 1.</p></details>
+</div>
+</div></section>
+
+<!-- ================= 3. Neurona moderna ================= -->
+<style>
+.cmp{border-collapse:collapse;font-size:15px;width:100%}.cmp th,.cmp td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.cmp th{color:var(--mute);font-weight:500;font-size:14px}
+.sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:520px){.sl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec alt" id="neurona"><div class="wrap cols">
+<div>
+<h2><span class="yr">1958 · Laboratorio 3</span>La neurona artificial moderna</h2>
+<p>Con el perceptrón de Frank Rosenblatt la neurona deja de ser lógica pura: las entradas se multiplican por <b>pesos</b> (weights) reales, se suma un <b>sesgo</b> (bias) y el resultado pasa por una <b>función de activación</b>. Los pesos son números que se pueden ajustar, y esa es la puerta al aprendizaje.</p>
+<div class="eq">\[z=\mathbf w^\top\mathbf x+b=w_1x_1+w_2x_2+b,\qquad y=f(z)\]</div>
+<p>La neurona divide el plano con la recta \(w_1x_1+w_2x_2+b=0\), la <b>frontera de decisión</b> (decision boundary). El vector \(\mathbf w\) es perpendicular a esa recta y apunta hacia donde \(z\) crece. La distancia con signo de un punto a la recta es \(z/\lVert\mathbf w\rVert\): cambiar \(b\) desplaza la recta sin girarla; escalar \(\mathbf w\) y \(b\) juntos no la mueve, pero vuelve más abrupta la transición de una activación suave.</p>
+<div class="eq">\[\text{escalón: }[z>0]\quad\ \sigma(z)=\frac{1}{1+e^{-z}}\quad\ \tanh(z)\quad\ \mathrm{ReLU}(z)=\max(0,z)\]</div>
+<p>El escalón es el del perceptrón original. La sigmoide y tanh son derivables, condición para la retropropagación de 1986. ReLU se volvió la opción por defecto en redes profundas a partir de 2010.</p>
+<h3>Lado a lado</h3>
+<div class="scroll"><table class="cmp">
+<thead><tr><th></th><th>McCulloch y Pitts (1943)</th><th>Neurona moderna</th></tr></thead>
+<tbody>
+<tr><td>Entradas</td><td>Binarias, 0 o 1</td><td>Números reales</td></tr>
+<tr><td>Pesos</td><td>Fijos: +1 excitatoria, veto inhibitorio</td><td>Reales, se aprenden</td></tr>
+<tr><td>Umbral</td><td>θ entero, fijado a mano</td><td>Sesgo b = −θ, se aprende</td></tr>
+<tr><td>Salida</td><td>Escalón, 0 o 1</td><td>Escalón, sigmoide, tanh, ReLU…</td></tr>
+<tr><td>Inhibición</td><td>Absoluta</td><td>Peso negativo, que se compensa con otras entradas</td></tr>
+<tr><td>Aprendizaje</td><td>Ninguno</td><td>Regla del perceptrón, descenso de gradiente</td></tr>
+</tbody></table></div>
+</div>
+<div class="lab">
+<div class="sl">
+ <label class="f"><span>w₁ = <span class="num" id="nW1v"></span></span><input type="range" id="nW1" min="-5" max="5" step="0.1" value="2"></label>
+ <label class="f"><span>w₂ = <span class="num" id="nW2v"></span></span><input type="range" id="nW2" min="-5" max="5" step="0.1" value="2"></label>
+ <label class="f"><span>b = <span class="num" id="nBv"></span></span><input type="range" id="nB" min="-5" max="5" step="0.1" value="-3"></label>
+</div>
+<div class="ctl"><label class="f">Activación<select id="nAct"><option value="step">Escalón</option><option value="sig" selected>Sigmoide</option><option value="tanh">Tanh</option><option value="relu">ReLU</option></select></label></div>
+<div class="plane" id="nPlaneBox" tabindex="0" aria-label="Plano de entrada. Haz clic o usa las flechas para mover la sonda" aria-describedby="nCalc"><canvas id="nHeat" width="72" height="72"></canvas><svg id="nPlane" viewBox="0 0 300 300" aria-hidden="true"></svg></div>
+<p class="small" style="margin-top:6px">Color: salida y = f(z), rosa alto, lila negativo. Haz clic en el plano o usa las flechas para mover la sonda blanca.</p>
+<p class="calc" id="nCalc" aria-live="polite"></p>
+<div class="scroll"><table class="tt" id="nTable"></table></div>
+<details class="check"><summary><span>Pregunta para la clase</span><br>Si multiplicas w₁, w₂ y b por 10, ¿qué cambia en la frontera y qué en la salida sigmoide?</summary><p>La recta no se mueve: la ecuación 10·(w·x + b) = 0 es la misma. La sigmoide sí cambia: z es diez veces mayor y la transición se vuelve abrupta, cada vez más parecida al escalón.</p></details>
+</div>
+</div></section>
+
+<!-- ================= 4. Compuertas ================= -->
+<section class="band sec" id="compuertas"><div class="wrap cols">
+<div>
+<h2><span class="yr">1958 · Laboratorio 4</span>Compuertas lógicas y separabilidad lineal</h2>
+<p>Una neurona con escalón responde 1 de un lado de una recta y 0 del otro. Por eso puede representar una compuerta lógica solo si existe una recta que deje los puntos de salida 1 de un lado y los de salida 0 del otro: la compuerta debe ser <b>linealmente separable</b> (linearly separable).</p>
+<p>AND, OR, NAND y NOT lo son. Arrastra las dos asas de la recta y compruébalo. Con XOR (o exclusivo: 1 si las entradas son distintas) no hay manera: los puntos de salida 1 están en una diagonal y los de salida 0 en la otra.</p>
+<h3>Por qué XOR no tiene recta</h3>
+<p>Con \(y=[\,w_1x_1+w_2x_2+b>0\,]\), las cuatro filas de la tabla de XOR exigen:</p>
+<div class="eq">\[\begin{aligned}(0,0)\mapsto 0&:\ \ b\le 0\\(0,1)\mapsto 1&:\ \ w_2+b>0\\(1,0)\mapsto 1&:\ \ w_1+b>0\\(1,1)\mapsto 0&:\ \ w_1+w_2+b\le 0\end{aligned}\]</div>
+<p>Sumando la segunda y la tercera, \(w_1+w_2+2b>0\). Sumando la primera y la cuarta, \(w_1+w_2+2b\le 0\). Las dos no pueden cumplirse a la vez: <b>ningún</b> par de pesos y sesgo implementa XOR con una sola neurona.</p>
+<p>El botón «Buscar al azar» prueba miles de rectas aleatorias y reporta el menor número de errores que encontró. Con XOR nunca baja de 1.</p>
+</div>
+<div class="lab">
+<div class="ctl"><span class="small" id="gtLbl">Compuerta</span><div class="seg" role="group" aria-labelledby="gtLbl" id="gtSel"></div></div>
+<div class="plane" id="gtBox"><svg id="gtPlane" viewBox="0 0 300 300" role="group" aria-label="Plano con la recta de decisión; arrastra las asas o enfócalas y usa las flechas"></svg></div>
+<div class="legend"><span><i class="one"></i>la compuerta da 1</span><span><i class="zero"></i>la compuerta da 0</span><span>zona sombreada: la recta predice 1</span></div>
+<div class="ctl" style="margin-top:8px"><button id="gtFlip">Invertir lado</button><button id="gtRand">Buscar al azar</button><button id="gtReset">Recta inicial</button></div>
+<div class="kv" id="gtKv"></div>
+<p class="calc" id="gtCalc"></p>
+<p class="msg" id="gtMsg" role="status"></p>
+<details class="proof" id="gtProof"><summary>Prueba algebraica para XOR</summary><p class="small" style="margin:0">Cualquier recta que deje (0,1) y (1,0) del lado positivo cumple w₁ + w₂ + 2b &gt; 0. Cualquier recta que deje (0,0) y (1,1) del lado negativo cumple w₁ + w₂ + 2b ≤ 0. Es la misma cantidad, con signos opuestos: contradicción. Geométricamente, los segmentos que unen los puntos de cada clase se cruzan en (½, ½), y una recta no puede dejar ese punto de los dos lados a la vez.</p></details>
+<details class="check"><summary><span>Pregunta para la clase</span><br>¿Cuántas de las 16 funciones booleanas de dos entradas puede representar una neurona, y cuáles faltan?</summary><p>14 de 16. Faltan XOR y su negación, XNOR: en las dos, los puntos de cada clase quedan en diagonales opuestas.</p></details>
+</div>
+</div></section>
+
+<!-- ================= 5. Perceptrón frente a ADALINE ================= -->
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:620px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo h3{margin:0 0 6px}
+.duo .plane{max-width:380px}
+</style>
+<section class="band sec alt" id="perc"><div class="wrap">
+<div class="cols">
+<div>
+<h2><span class="yr">1958 y 1960 · Laboratorio 5</span>Perceptrón de Rosenblatt frente a ADALINE</h2>
+<p>Rosenblatt dio al perceptrón una regla para aprender de los errores. Se presenta un ejemplo, se compara la predicción \(\hat y\) con la etiqueta \(y\) y, solo si se equivoca, se mueve la recta hacia el ejemplo:</p>
+<div class="eq">\[\hat y=[\,\mathbf w^\top\mathbf x+b>0\,],\qquad \mathbf w\leftarrow\mathbf w+\eta\,(y-\hat y)\,\mathbf x,\qquad b\leftarrow b+\eta\,(y-\hat y)\]</div>
+<p>El <b>teorema de convergencia del perceptrón</b> garantiza que, si los datos son linealmente separables, la regla encuentra una recta que los separa en un número finito de actualizaciones. Si no lo son, no hay garantía: los pesos recorren un ciclo sin fin.</p>
+<p>Dos años después, Bernard Widrow y Ted Hoff presentaron ADALINE (ADAptive LINear Element) con la <b>regla delta</b>, también llamada LMS (least mean squares). Usa etiquetas \(t\in\{-1,+1\}\) y corrige sobre la salida lineal \(z\), antes del escalón:</p>
+<div class="eq">\[z=\mathbf w^\top\mathbf x+b,\qquad \mathbf w\leftarrow\mathbf w+\eta\,(t-z)\,\mathbf x,\qquad \hat t=\operatorname{signo}(z)\]</div>
+<p>Es descenso de gradiente estocástico sobre el error cuadrático \(\tfrac12(t-z)^2\): un ejemplo bien clasificado todavía corrige los pesos si \(z\) no llegó a \(t\). En XOR, ADALINE no oscila, sino que se asienta cerca de la solución de mínimos cuadrados, que tampoco separa las clases. Ninguna de las dos reglas puede hacer lo que una sola recta no puede.</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Datos<select id="pcData"><option value="AND">AND</option><option value="OR">OR</option><option value="XOR">XOR</option></select></label>
+ <label class="f">Tasa η<select id="pcEta"><option>0.1</option><option selected>0.2</option><option>0.5</option><option>1</option></select></label>
+</div>
+<div class="ctl"><button id="pcStep">Un ejemplo</button><button id="pcEpoch">Una época</button><button id="pcPlay" class="pri">Reproducir</button><button id="pcReset">Reiniciar</button></div>
+<p class="calc" id="pcCalc"></p>
+<p class="msg" id="pcMsg" role="status"></p>
+<p class="small">Los ejemplos se presentan siempre en el mismo orden: (0,0), (0,1), (1,0), (1,1). Pesos iniciales en cero.</p>
+<details class="check"><summary><span>Pregunta para la clase</span><br>En AND, ¿por qué ADALINE sigue cambiando los pesos cuando ya clasifica bien los cuatro puntos?</summary><p>Porque corrige con t − z sobre la salida lineal, no sobre la clase. Mientras z no valga exactamente ±1 hay error cuadrático y gradiente. El perceptrón solo actualiza cuando se equivoca, así que se detiene en cuanto separa.</p></details>
+</div>
+</div>
+<div class="duo" style="margin-top:22px">
+ <div class="lab"><h3>Perceptrón</h3><div class="plane"><svg id="pcPlaneP" viewBox="0 0 300 300" role="img" aria-label="Recta del perceptrón"></svg></div><div class="kv" id="pcKvP"></div></div>
+ <div class="lab"><h3>ADALINE</h3><div class="plane"><svg id="pcPlaneA" viewBox="0 0 300 300" role="img" aria-label="Recta de ADALINE"></svg></div><div class="kv" id="pcKvA"></div></div>
+</div>
+<div class="lab" style="margin-top:14px">
+ <h3 style="margin-top:0">Errores por época</h3>
+ <div class="legend"><span><i style="background:var(--rose)"></i>perceptrón</span><span><i style="background:var(--lav)"></i>ADALINE</span></div>
+ <svg id="pcChart" class="chart" role="img" aria-label="Errores de clasificación por época para cada regla"></svg>
+</div>
+</div></section>
+
+<!-- ================= 6. Invierno ================= -->
+<style>
+.win{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin:14px 0}
+.win div{border-top:1px solid var(--line);padding-top:10px}.win b.y{display:block;font:300 26px/1.1 "Inter Tight",Inter,sans-serif}
+.win p{font-size:15px;color:var(--mute);margin:4px 0 0}
+.bar{height:14px;background:#1f1226;border-radius:7px;overflow:hidden;margin:6px 0 4px}.bar em{display:block;height:100%;background:var(--rose);min-width:2px}
+</style>
+<section class="band sec" id="invierno"><div class="wrap cols">
+<div>
+<h2><span class="yr">1969 · Laboratorio 6</span>El primer invierno</h2>
+<p>En <i>Perceptrons</i>, Marvin Minsky y Seymour Papert analizaron con rigor matemático qué puede calcular un perceptrón de una capa. Mostraron que no puede calcular XOR ni la <b>paridad</b> (si el número de entradas activas es par o impar), y que reconocer propiedades globales de una figura, como si es conexa, exige unidades que miren la imagen completa.</p>
+<p>El libro no demostraba que las redes con varias capas fueran inútiles, pero nadie sabía entrenarlas. El mensaje que circuló fue que el perceptrón era un callejón sin salida. La financiación se desplazó hacia la IA simbólica, y la investigación en redes neuronales quedó casi quieta durante más de una década.</p>
+<div class="win">
+ <div><b class="y num">1969</b><p><i>Perceptrons</i> de Minsky y Papert.</p></div>
+ <div><b class="y num">1971</b><p>Muere Rosenblatt; el perceptrón pierde a su principal defensor.</p></div>
+ <div><b class="y num">1973</b><p>El informe Lighthill, en el Reino Unido, critica los resultados de la IA y precede recortes de financiación.</p></div>
+ <div><b class="y num">1974</b><p>Paul Werbos describe la retropropagación en su tesis doctoral; pasa casi inadvertida.</p></div>
+ <div><b class="y num">1982</b><p>John Hopfield publica sus redes recurrentes y el interés empieza a volver.</p></div>
+ <div><b class="y num">1986</b><p>Rumelhart, Hinton y Williams popularizan la retropropagación. Termina el invierno de las redes neuronales.</p></div>
+</div>
+<p>A finales de los ochenta llegó un segundo invierno, esta vez para toda la IA, cuando se desplomó el mercado de los sistemas expertos.</p>
+</div>
+<div class="lab">
+<h3 style="margin-top:0">¿Cuántas funciones caben en una recta?</h3>
+<p class="small">Con n entradas binarias hay 2<sup>2ⁿ</sup> funciones booleanas distintas. Las que una sola neurona con escalón puede representar se llaman <b>funciones umbral</b> (threshold functions), y su número está calculado hasta n = 9 (OEIS A000609). Mueve n y mira qué fracción queda al alcance del perceptrón.</p>
+<label class="f"><span>Número de entradas n = <span class="num" id="wnV"></span></span><input type="range" id="wn" min="1" max="8" step="1" value="2"></label>
+<div class="kv" id="wnKv"></div>
+<div id="wnBars"></div>
+<p class="calc" id="wnTxt"></p>
+<p class="small">Las cifras para n = 2 y n = 3 se verifican en <code>tests/test_historia.py</code>: el perceptrón entrena con las 16 y las 256 funciones y converge en 14 y 104.</p>
+<details class="check"><summary><span>Pregunta para la clase</span><br>¿Demostraron Minsky y Papert que las redes de varias capas no sirven?</summary><p>No. Analizaron perceptrones de una capa de unidades ajustables. Las redes con capas ocultas podían representar XOR, pero no se conocía una forma práctica de entrenarlas. Esa forma llegó con la retropropagación.</p></details>
+</div>
+</div></section>
+
+<!-- ================= 7. XOR con dos capas ================= -->
+<style>
+.wts{border-collapse:collapse;font-size:15px}.wts th,.wts td{padding:4px 6px;text-align:center}.wts th{color:var(--mute);font-weight:500;font-size:14px;text-align:left}
+.wts input{width:76px}
+#xrChart{height:160px}
+</style>
+<section class="band sec alt" id="xor"><div class="wrap">
+<div class="cols">
+<div>
+<h2><span class="yr">1986 · Laboratorio 7</span>XOR con dos capas</h2>
+<p>Ya en los sesenta se sabía que una red con una <b>capa oculta</b> (hidden layer) resuelve XOR. Basta escribirlo como combinación de compuertas separables:</p>
+<div class="eq">\[\mathrm{XOR}(x_1,x_2)=\mathrm{AND}\big(\mathrm{OR}(x_1,x_2),\ \mathrm{NAND}(x_1,x_2)\big)\]</div>
+<p>Dos neuronas ocultas calculan \(h_1=\mathrm{OR}\) y \(h_2=\mathrm{NAND}\), y una neurona de salida las combina con AND. Cada neurona traza su propia recta; la salida solo tiene que separar los puntos en el plano \((h_1,h_2)\), donde XOR sí es separable.</p>
+<p>Lo que faltaba era encontrar esos pesos sin diseñarlos a mano. El escalón tiene derivada cero en casi todas partes, así que no indica hacia dónde mover los pesos ocultos. La solución de Rumelhart, Hinton y Williams (1986) fue usar activaciones derivables, como la sigmoide, y aplicar la regla de la cadena desde la salida hacia atrás: la <b>retropropagación</b> (backpropagation).</p>
+<div class="eq">\[\mathbf h=\sigma(W\mathbf x+\mathbf b),\quad \hat y=\sigma(\mathbf v^\top\mathbf h+c),\quad \mathcal L=-\big[y\log\hat y+(1-y)\log(1-\hat y)\big]\]</div>
+<div class="eq">\[\delta=\hat y-y,\qquad \frac{\partial\mathcal L}{\partial\mathbf v}=\delta\,\mathbf h,\qquad \frac{\partial\mathcal L}{\partial W}=\big(\delta\,\mathbf v\odot\mathbf h\odot(1-\mathbf h)\big)\,\mathbf x^\top\]</div>
+<p>Mira el espacio oculto de la red entrenada: los cuatro puntos empiezan revueltos y se mueven hasta que una recta los separa. Esa es la idea central del deep learning: <b>las capas ocultas cambian la representación de los datos hasta que el problema se vuelve fácil</b>. El tema 1 parte de aquí.</p>
+</div>
+<div class="lab">
+<h3 style="margin-top:0">Primero, a mano</h3>
+<p class="small">Tres neuronas con escalón. Edita los pesos o carga la receta AND(OR, NAND).</p>
+<div class="scroll"><table class="wts" id="xhW"></table></div>
+<div class="ctl" style="margin-top:10px"><button id="xhPreset" class="pri">Cargar AND(OR, NAND)</button><button id="xhZero">Poner en cero</button></div>
+<div class="scroll"><table class="tt" id="xhTable"></table></div>
+<p class="msg" id="xhMsg" role="status"></p>
+<div class="two">
+ <figure><div class="plane"><svg id="xhIn" viewBox="0 0 300 300" role="img" aria-label="Plano de entrada con las rectas de las dos neuronas ocultas"></svg></div><figcaption>Entrada: recta de h₁ (rosa) y de h₂ (lila).</figcaption></figure>
+ <figure><div class="plane"><svg id="xhHid" viewBox="0 0 300 300" role="img" aria-label="Espacio oculto con la recta de la neurona de salida"></svg></div><figcaption>Espacio oculto (h₁, h₂) y recta de la salida.</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="lab" style="margin-top:22px">
+<h3 style="margin-top:0">Luego, entrenada con retropropagación</h3>
+<div class="ctl">
+ <label class="f">Tasa η<select id="xrEta"><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label>
+ <button id="xrRun" class="pri">Entrenar</button><button id="xrStep">10 pasos</button><button id="xrReset">Nuevos pesos al azar</button>
+</div>
+<div class="kv" id="xrKv"></div>
+<p class="msg" id="xrMsg" role="status"></p>
+<div class="duo">
+ <figure><div class="plane"><canvas id="xrHeat" width="72" height="72"></canvas><svg id="xrIn" viewBox="0 0 300 300" role="img" aria-label="Salida de la red sobre el plano de entrada"></svg></div><figcaption>Entrada: color = ŷ, rectas de las dos neuronas ocultas.</figcaption></figure>
+ <figure><div class="plane"><svg id="xrHid" viewBox="0 0 300 300" role="img" aria-label="Espacio oculto de la red entrenada"></svg></div><figcaption>Espacio oculto: cada punto es (h₁, h₂) de una entrada, con su estela. La recta es la frontera de la salida.</figcaption></figure>
+</div>
+<h3>Pérdida</h3>
+<svg id="xrChart" class="chart" role="img" aria-label="Pérdida de entropía cruzada durante el entrenamiento"></svg>
+<p class="small">Con solo dos neuronas ocultas, algunas inicializaciones caen en un mínimo local y la pérdida se estanca cerca de 0,35. Si pasa, pide nuevos pesos: también fue parte de la historia.</p>
+<details class="check"><summary><span>Pregunta para la clase</span><br>¿Por qué no se puede entrenar con descenso de gradiente la red de dos capas con escalón?</summary><p>La derivada del escalón es cero en casi todas partes y no existe en z = 0, así que el gradiente que llega a los pesos ocultos es cero. Con una activación derivable, como la sigmoide, la regla de la cadena sí da una dirección para cada peso.</p></details>
+</div>
+</div></section>
+
+<!-- ================= Después ================= -->
+<style>
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,4vw,56px);margin-top:10px}
+.dl > div{padding:14px 0;border-top:1px solid var(--line)}.dl h3{margin:0 0 .4em}.dl p{font-size:15.5px;margin:0 0 .5em}
+.dl .tm{font-size:14px;color:var(--lav)}
+@media(max-width:800px){.dl{grid-template-columns:minmax(0,1fr)}}
+.dl > div:target{background:linear-gradient(90deg,#3a2444,transparent);border-top-color:var(--rose)}
+</style>
+<section class="band sec" id="despues"><div class="wrap">
+<h2>Después del XOR</h2>
+<p>Con la retropropagación, la pregunta dejó de ser si una red con capas puede aprender y pasó a ser cuánto puede aprender con más datos, más cómputo y mejores arquitecturas. El resto del curso recorre esa segunda mitad.</p>
+<div class="dl">
+<div id="h-lenet"><h3>1989–1998 · LeNet</h3><p>En 1989, Yann LeCun y colegas, en los Laboratorios Bell, entrenan con retropropagación una red convolucional que lee los dígitos de códigos postales escritos a mano. Reúne dos ideas que siguen vigentes: conectividad local y pesos compartidos. En 1998 publican LeNet-5, que lee cheques bancarios en producción, y su artículo presenta el conjunto MNIST. Después, las redes neuronales vuelven a un segundo plano frente a métodos como las máquinas de vectores de soporte, hasta 2012.</p><p class="tm"><a href="../05-cnn/#top">Abrir la red viva del tema 5</a>: dibuja un trazo y míralo pasar por una CNN pequeña, entrenada en tu navegador.</p></div>
+<div id="h-lstm"><h3>1997 · LSTM</h3><p>Sepp Hochreiter y Jürgen Schmidhuber proponen una celda recurrente con compuertas que conserva el gradiente a lo largo de secuencias largas.</p><p class="tm">Tema 9: RNN, LSTM y GRU.</p></div>
+<div id="h-deep"><h3>2006 · Redes profundas otra vez</h3><p>Geoffrey Hinton y colegas preentrenan redes profundas capa por capa (deep belief networks) y el término «deep learning» se instala.</p><p class="tm">Tema 4: entrenar bien.</p></div>
+<div id="h-imagenet"><h3>2009 · ImageNet</h3><p>Fei-Fei Li y su equipo publican ImageNet, millones de imágenes etiquetadas en miles de categorías. Desde 2010, su competencia anual (ILSVRC) usa 1,2 millones de imágenes de entrenamiento en 1000 clases.</p><p class="tm">Tema 6: arquitecturas y transfer learning.</p></div>
+<div id="h-alexnet"><h3>2012 · AlexNet</h3><p>Krizhevsky, Sutskever y Hinton ganan ILSVRC con una CNN entrenada en dos GPU, ReLU y dropout: 15,3 % de error top-5 frente a 26,2 % del segundo lugar. Es el momento en que la industria adopta el deep learning.</p><p class="tm">Temas 5 y 6.</p></div>
+<div id="h-resnet"><h3>2014 y 2015 · GAN y ResNet</h3><p>Goodfellow y colegas proponen las redes generativas adversarias. He y colegas entrenan redes de más de cien capas con conexiones residuales.</p><p class="tm">Temas 6 y 14.</p></div>
+<div id="h-transformer"><h3>2017 · Transformer</h3><p>«Attention Is All You Need» (Vaswani et al.) reemplaza la recurrencia por atención. Es la arquitectura de casi todos los modelos de lenguaje actuales y, desde 2020, también de visión (ViT).</p><p class="tm">Temas 11 y 12.</p></div>
+<div id="h-fund"><h3>2020 y 2021 · Modelos fundacionales</h3><p>GPT-3 tiene 175 000 millones de parámetros y resuelve tareas a partir de unos pocos ejemplos en el texto de entrada. En 2021, un grupo de Stanford propone el nombre «modelos fundacionales» para los modelos preentrenados a gran escala que se adaptan a muchas tareas.</p><p class="tm">Temas 12 y 15.</p></div>
+<div id="h-hoy"><h3>2022–2026 · Hasta hoy</h3><p>En noviembre de 2022, ChatGPT pone un modelo de lenguaje ajustado con retroalimentación humana en manos del público. Desde entonces los modelos procesan texto, imagen y audio, y se usan como agentes que ejecutan tareas con herramientas. Debajo sigue la misma neurona: una suma ponderada, un sesgo y una activación.</p><p class="tm">Temas 12 a 16.</p></div>
+</div>
+</div></section>
+
+<!-- ================= Datos, cómputo y algoritmos ================= -->
+<style>
+.lanes{position:relative;margin-top:18px}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.lane > span{font-size:14px;color:var(--mute)}
+.track{position:relative;height:34px;border-radius:6px;background:#1f1226}
+.track i{position:absolute;top:9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--dusk);background:var(--bg);transition:background .15s,border-color .15s}
+.track i.past{background:var(--dusk)}
+.track i.now{background:var(--rose);border-color:#fff}
+.cursor{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--rose);pointer-events:none}
+.now3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.now3 div{background:var(--panel);border-radius:12px;padding:14px 16px}
+.now3 h3{margin:0 0 4px;font-size:16px;color:var(--lav)}.now3 .y{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}.now3 p{font-size:15px;margin:4px 0 0}
+@media(max-width:800px){.now3{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec alt" id="capas"><div class="wrap">
+<h2>Datos, cómputo y algoritmos</h2>
+<p>Las ideas de 1986 alcanzaban para entrenar redes profundas; lo que no alcanzaba era lo demás. El salto de 2012 ocurrió cuando tres capas coincidieron: conjuntos de datos etiquetados de millones de ejemplos, GPU programables para cálculo general y unos pocos trucos de entrenamiento (ReLU, dropout, buena inicialización). Mueve el año y mira qué había disponible en cada capa.</p>
+<label class="f" style="max-width:640px"><span>Año: <span class="num" id="lyV"></span></span><input type="range" id="ly" min="1943" max="2026" step="1" value="2012"></label>
+<div class="lanes" id="lanes"></div>
+<div class="now3" id="now3" aria-live="polite"></div>
+</div></section>
+
+<!-- ================= Pista ================= -->
+<style>
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.steps .n{font:300 28px/1 "Inter Tight",Inter,sans-serif;color:var(--lav);grid-row:span 2}
+.steps .lv{font-size:13px;color:var(--mute);margin-left:6px}
+.steps p{margin:0;font-size:15px;color:var(--mute)}
+</style>
+<section class="band sec" id="pista"><div class="wrap cols">
+<div>
+<h2>Pista del tema: el perceptrón</h2>
+<p>La implementación desde cero de este tema va en cuatro pasos, cada uno con su función en NumPy y tres pruebas. La pista termina como terminó la historia de 1969: el perceptrón entrena en AND y en OR y falla en XOR.</p>
+<p>Los archivos están en <code>temas/00-historia/pista/</code>; la referencia completa, en <code>desde_cero.py</code>. Las pruebas corren con <code>pytest</code> en la integración continua.</p>
+</div>
+<div>
+<ol class="steps">
+<li><span class="n num">1</span><b>Neurona de McCulloch y Pitts <span class="lv">fácil</span></b><p>Umbral, entradas excitatorias e inhibitorias. Laboratorio 1.</p></li>
+<li><span class="n num">2</span><b>Suma ponderada y escalón <span class="lv">fácil</span></b><p>z = w·x + b y la salida [z &gt; 0], vectorizado por lotes. Laboratorios 3 y 4.</p></li>
+<li><span class="n num">3</span><b>Regla del perceptrón <span class="lv">media</span></b><p>Una actualización y el entrenamiento por épocas, con detección de convergencia. Laboratorio 5.</p></li>
+<li><span class="n num">4</span><b>XOR con dos capas a mano <span class="lv">media</span></b><p>AND(OR, NAND) con tres neuronas de escalón. Laboratorio 7.</p></li>
+</ol>
+</div>
+</div></section>
+
+<footer class="band sec alt"><div class="wrap">
+<p>Todos los cálculos de esta página están escritos en JavaScript sin bibliotecas y corren en tu navegador. Las fórmulas se muestran con KaTeX. Las fechas son las de publicación de cada trabajo.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const ROSE='#ff8fa3',LAV='#b9a6d6',DUSK='#8f7aa8',MUTE='#cbbfd5',LINE='#3e2c49',BGc=[26,15,31],ROSEc=[255,143,163],LAVc=[185,166,214],WHc=[255,255,255];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const fmt=(v,d=2)=>{const s=(+v).toFixed(d);return /^-0(\.0+)?$/.test(s)?s.slice(1):s};
+const sgn=v=>v<0?`(${fmt(v)})`:fmt(v);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const PTS=[[0,0],[0,1],[1,0],[1,1]];
+const GATES={AND:[0,0,0,1],OR:[0,1,1,1],NAND:[1,1,1,0],NOR:[1,0,0,0],XOR:[0,1,1,0],NOT:[1,1,0,0]};
+
+/* ---------- utilidades del plano ---------- */
+function mapper(lo,hi,S=300){const k=S/(hi-lo);return {lo,hi,k,X:x=>(x-lo)*k,Y:y=>S-(y-lo)*k,inv:(px,py)=>[px/k+lo,(S-py)/k+lo]}}
+const M01=mapper(-.5,1.5);
+function clipLine(w1,w2,b,lo,hi){const P=[],e=1e-9;
+ if(Math.abs(w2)>e)for(const x of [lo,hi]){const y=-(w1*x+b)/w2;if(y>=lo-e&&y<=hi+e)P.push([x,y])}
+ if(Math.abs(w1)>e)for(const y of [lo,hi]){const x=-(w2*y+b)/w1;if(x>=lo-e&&x<=hi+e)P.push([x,y])}
+ if(P.length<2)return null;let best=[P[0],P[1]],d=-1;
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const q=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);if(q>d){d=q;best=[P[i],P[j]]}}
+ return d<1e-6?null:best}
+function halfPlane(w1,w2,b,lo,hi){let poly=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]];const f=p=>w1*p[0]+w2*p[1]+b,out=[];
+ for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],fa=f(A),fb=f(B);
+  if(fa>0)out.push(A);if((fa>0)!==(fb>0)){const t=fa/(fa-fb);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}
+ return out}
+function axes(M,lab=['x₁','x₂']){const S=300;let s='';
+ for(const v of [0,1]){s+=`<line x1="${M.X(v)}" x2="${M.X(v)}" y1="0" y2="${S}" stroke="${LINE}" stroke-dasharray="3 5"/><line y1="${M.Y(v)}" y2="${M.Y(v)}" x1="0" x2="${S}" stroke="${LINE}" stroke-dasharray="3 5"/>`;
+  s+=`<text x="${M.X(v)+4}" y="${S-6}" fill="${MUTE}" font-size="13">${v}</text><text x="6" y="${M.Y(v)-5}" fill="${MUTE}" font-size="13">${v}</text>`}
+ s+=`<text x="${S-8}" y="${M.Y(0)-6}" fill="${MUTE}" font-size="14" text-anchor="end">${lab[0]}</text><text x="${M.X(0)+6}" y="16" fill="${MUTE}" font-size="14">${lab[1]}</text>`;
+ return s}
+function lineSVG(w1,w2,b,M,col,wd=2.5,dash=''){const L=clipLine(w1,w2,b,M.lo,M.hi);if(!L)return '';
+ return `<line x1="${M.X(L[0][0])}" y1="${M.Y(L[0][1])}" x2="${M.X(L[1][0])}" y2="${M.Y(L[1][1])}" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''}/>`}
+function polySVG(poly,M,fill){if(poly.length<3)return '';return `<polygon points="${poly.map(p=>M.X(p[0]).toFixed(1)+','+M.Y(p[1]).toFixed(1)).join(' ')}" fill="${fill}"/>`}
+function dot(x,y,M,one,extra='',r=10){return one?`<circle cx="${M.X(x)}" cy="${M.Y(y)}" r="${r}" fill="${ROSE}" stroke="#1a0f1f" stroke-width="2" ${extra}/>`:`<circle cx="${M.X(x)}" cy="${M.Y(y)}" r="${r-1.5}" fill="#1a0f1f" stroke="${LAV}" stroke-width="3" ${extra}/>`}
+function ring(x,y,M,col='#fff'){return `<circle cx="${M.X(x)}" cy="${M.Y(y)}" r="16" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/>`}
+function arrow(x0,y0,x1,y1,M,col){const a=[M.X(x0),M.Y(y0)],b=[M.X(x1),M.Y(y1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<2)return '';
+ const ux=(b[0]-a[0])/d,uy=(b[1]-a[1])/d,h=10;
+ return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]-ux*h*.6}" y2="${b[1]-uy*h*.6}" stroke="${col}" stroke-width="3"/><polygon points="${b[0]},${b[1]} ${b[0]-ux*h-uy*h*.55},${b[1]-uy*h+ux*h*.55} ${b[0]-ux*h+uy*h*.55},${b[1]-uy*h-ux*h*.55}" fill="${col}"/>`}
+function heat(cv,f,M,color){const N=cv.width,ctx=cv.getContext('2d'),im=ctx.createImageData(N,N);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=M.lo+(j+.5)/N*(M.hi-M.lo),y=M.hi-(i+.5)/N*(M.hi-M.lo),c=color(f(x,y)),k=4*(i*N+j);im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}
+ ctx.putImageData(im,0,0)}
+function chart(svg,series,o={}){const W=svg.clientWidth||520,H=svg.clientHeight||200,l=46,r=W-12,t=12,b=H-28;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const all=series.flatMap(s=>s.pts);if(all.length<1){svg.innerHTML=`<text x="12" y="28" fill="${MUTE}" font-size="14">${o.empty||'La curva aparece al entrenar.'}</text>`;return}
+ let x0=o.xmin??Math.min(...all.map(p=>p[0])),x1=Math.max(o.xmax??0,...all.map(p=>p[0]));if(x1<=x0)x1=x0+1;
+ const tr=o.log?v=>Math.log10(Math.max(v,1e-9)):v=>v;let y0=o.ymin??Math.min(...all.map(p=>tr(p[1]))),y1=o.ymax??Math.max(...all.map(p=>tr(p[1])));if(y1-y0<1e-9){y1=y0+1}
+ const X=v=>l+(v-x0)/(x1-x0)*(r-l),Y=v=>b-(tr(v)-y0)/(y1-y0)*(b-t);
+ let s=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="#6b5878"/><line x1="${l}" x2="${l}" y1="${t}" y2="${b}" stroke="#6b5878"/>`;
+ const ticks=o.log?Array.from({length:Math.floor(y1)-Math.ceil(y0)+1},(_,i)=>Math.ceil(y0)+i):[y0,(y0+y1)/2,y1];
+ const step=Math.max(1,Math.ceil(ticks.length/5));
+ ticks.forEach((tv,i)=>{if(i%step)return;const py=b-(tv-y0)/(y1-y0)*(b-t);s+=`<line x1="${l}" x2="${r}" y1="${py}" y2="${py}" stroke="${LINE}" stroke-dasharray="2 4"/><text x="${l-6}" y="${py+4}" fill="${MUTE}" font-size="12" text-anchor="end">${o.log?(tv===0?'1':'10'+(tv<0?'⁻':'')+String(Math.abs(tv)).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')):fmt(tv,o.dec??1)}</text>`});
+ s+=`<text x="${l}" y="${H-8}" fill="${MUTE}" font-size="12">${fmt(x0,0)}</text><text x="${r}" y="${H-8}" fill="${MUTE}" font-size="12" text-anchor="end">${fmt(x1,0)} ${o.xlab||''}</text>`;
+ for(const se of series){if(!se.pts.length)continue;
+  s+=`<path d="${se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${se.col}" stroke-width="2.5" ${se.dash?`stroke-dasharray="${se.dash}"`:''}/>`;
+  if(se.dots)for(const p of se.pts)s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${se.col}"/>`}
+ svg.innerHTML=s}
+function pressGroup(host,items,cur,on){host.innerHTML=items.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${k}</button>`).join('');
+ host.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;host.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===bt));on(bt.dataset.k)})}
+
+/* ---------- línea de tiempo ---------- */
+const HITOS=[
+ {y:1943,t:'Neurona de McCulloch y Pitts',d:'Primer modelo matemático de una neurona: entradas binarias y un umbral.',h:'#mp',lab:1},
+ {y:1949,t:'Aprendizaje de Hebb',d:'Las conexiones que se usan juntas se refuerzan.',h:'#hebb',lab:2},
+ {y:1958,t:'Neurona con pesos y sesgo',d:'Pesos reales, sesgo y activación: la neurona que se puede ajustar.',h:'#neurona',lab:3},
+ {y:1958,t:'Compuertas y separabilidad',d:'Una neurona es una recta. AND y OR caben; XOR no.',h:'#compuertas',lab:4},
+ {y:1960,t:'Perceptrón y ADALINE',d:'Rosenblatt (1958) y Widrow y Hoff (1960): aprender corrigiendo errores.',h:'#perc',lab:5},
+ {y:1969,t:'Perceptrons y el primer invierno',d:'Minsky y Papert formalizan los límites de una capa.',h:'#invierno',lab:6},
+ {y:1986,t:'Retropropagación',d:'Rumelhart, Hinton y Williams entrenan capas ocultas. XOR, resuelto.',h:'#xor',lab:7},
+ {y:1989,t:'LeNet',d:'1989–1998: una CNN entrenada con retropropagación lee dígitos. Su red viva está en el tema 5.',h:'#h-lenet',go:'Contexto y red viva del tema 5'},
+ {y:1997,t:'LSTM',d:'Memoria de largo plazo en redes recurrentes.',h:'#h-lstm'},
+ {y:2009,t:'ImageNet',d:'Millones de imágenes etiquetadas en miles de categorías.',h:'#h-imagenet'},
+ {y:2012,t:'AlexNet',d:'Una CNN en dos GPU gana ILSVRC por amplio margen.',h:'#h-alexnet'},
+ {y:2017,t:'Transformer',d:'La atención reemplaza a la recurrencia.',h:'#h-transformer'},
+ {y:2021,t:'Modelos fundacionales',d:'Modelos preentrenados a gran escala que se adaptan a muchas tareas.',h:'#h-fund'},
+ {y:2022,t:'Asistentes conversacionales',d:'ChatGPT lleva los modelos de lenguaje al público general.',h:'#h-hoy'},
+ {y:2026,t:'Hoy',d:'Modelos multimodales, agentes y el curso que estás empezando.',h:'#h-hoy'}];
+{const Y0=1940,Y1=2029,pc=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%';
+ let s='<div class="rail"></div>';
+ for(const [a,b,t] of [[1969,1982,'invierno de las redes neuronales'],[1987,1993,'segundo invierno de la IA']])s+=`<div class="era" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)})"><span>${t}</span></div>`;
+ HITOS.forEach((h,i)=>s+=`<div class="dot${h.lab?' conlab':''}" data-i="${i}" style="left:${pc(h.y)}"></div>`);
+ for(const y of [1950,1975,2000])s+=`<span class="tick num" style="left:${pc(y)}">${y}</span>`;
+ s+=`<span class="tick num" style="left:${pc(2026)}">hoy</span>`;
+ $('#axis').innerHTML=s;
+ $('#hitos').innerHTML=HITOS.map((h,i)=>`<li class="${h.lab?'conlab':''}"><a href="${h.h}" data-i="${i}"><span class="y">${h.y}</span><span class="t">${h.t}</span><span class="d">${h.d}</span><span class="go">${h.lab?'Abrir laboratorio '+h.lab:h.go||'Ver en «Después del XOR»'}</span></a></li>`).join('');
+ const hl=i=>document.querySelectorAll('#axis .dot').forEach(d=>d.classList.toggle('on',+d.dataset.i===i));
+ $('#hitos').addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a)hl(+a.dataset.i)});
+ $('#hitos').addEventListener('focusin',e=>{const a=e.target.closest('a');if(a)hl(+a.dataset.i)});
+ $('#hitos').addEventListener('pointerleave',()=>hl(-1))}
+
+/* ---------- 1. McCulloch y Pitts ---------- */
+const mp={t:['e','e'],th:2,x:[0,0],reto:'AND'};
+const mpOut=(x,t,th)=>{let s=0;for(let i=0;i<2;i++){if(t[i]==='i'&&x[i])return {y:0,s,inh:true};if(t[i]==='e')s+=x[i]}return {y:s>=th?1:0,s,inh:false}};
+pressGroup($('#mpRetos'),['AND','OR','NOT','NOR','Libre'],'AND',k=>{mp.reto=k;renderMP()});
+function renderMP(){const {t,th,x}=mp;$('#mpThV').textContent=th;
+ $('#mpX1').textContent=`x₁ = ${x[0]}`;$('#mpX2').textContent=`x₂ = ${x[1]}`;$('#mpX1').setAttribute('aria-pressed',!!x[0]);$('#mpX2').setAttribute('aria-pressed',!!x[1]);
+ $('#mpX1').disabled=t[0]==='n';$('#mpX2').disabled=t[1]==='n';
+ const cur=mpOut(x.map((v,i)=>t[i]==='n'?0:v),t,th);
+ // diagrama
+ let s='';const ys=[50,120];
+ for(let i=0;i<2;i++){const on=x[i]&&t[i]!=='n',col=t[i]==='e'?ROSE:t[i]==='i'?LAV:'#5a4766';
+  s+=`<circle cx="30" cy="${ys[i]}" r="18" fill="${on?col:'#1f1226'}" stroke="${col}" stroke-width="2"/><text x="30" y="${ys[i]+5}" fill="${on?'#1a0f1f':'#fff'}" font-size="15" text-anchor="middle">x${'₁₂'[i]}</text>`;
+  if(t[i]==='n'){s+=`<text x="58" y="${ys[i]+5}" fill="${MUTE}" font-size="12">sin conectar</text>`;continue}
+  s+=`<line x1="48" y1="${ys[i]}" x2="${t[i]==='i'?176:182}" y2="${85+(ys[i]-85)*.25}" stroke="${col}" stroke-width="${on?5:2}" ${t[i]==='i'?'stroke-dasharray="6 4"':''}/>`;
+  if(t[i]==='i')s+=`<circle cx="180" cy="${85+(ys[i]-85)*.25}" r="6" fill="#1a0f1f" stroke="${LAV}" stroke-width="3"/>`;
+  s+=`<text x="105" y="${ys[i]+(i?18:-10)}" fill="${MUTE}" font-size="12" text-anchor="middle">${t[i]==='e'?'excitatoria':'inhibitoria'}</text>`}
+ s+=`<circle cx="214" cy="85" r="32" fill="${cur.y?ROSE:'#2a1a33'}" stroke="${ROSE}" stroke-width="2"/><text x="214" y="81" fill="${cur.y?'#1a0f1f':'#fff'}" font-size="14" text-anchor="middle">θ = ${th}</text><text x="214" y="99" fill="${cur.y?'#1a0f1f':MUTE}" font-size="12" text-anchor="middle">Σ = ${cur.s}</text>`;
+ s+=`<line x1="246" y1="85" x2="276" y2="85" stroke="${ROSE}" stroke-width="${cur.y?5:2}"/><text x="292" y="90" fill="#fff" font-size="16" text-anchor="middle">${cur.y}</text>`;
+ if(cur.inh)s+=`<text x="214" y="140" fill="${LAV}" font-size="12" text-anchor="middle">vetada por inhibición</text>`;
+ $('#mpDiag').innerHTML=s;
+ // tabla y plano
+ const tgt=GATES[mp.reto];const conn=t.map(v=>v!=='n');let allOk=true,rows='',pl=axes(M01);
+ const seen=new Set;
+ PTS.forEach((p,k)=>{const xe=p.map((v,i)=>conn[i]?v:0),key=xe.join();const r=mpOut(xe,t,th);
+  const ok=tgt?r.y===tgt[k]:null;if(tgt&&!ok)allOk=false;
+  const isCur=(!conn[0]||p[0]===x[0])&&(!conn[1]||p[1]===x[1]);
+  pl+=dot(p[0],p[1],M01,r.y);if(isCur)pl+=ring(p[0],p[1],M01);
+  if(seen.has(key))return;seen.add(key);
+  rows+=`<tr class="${isCur?'cur':''}"><td>${conn[0]?p[0]:'—'}</td><td>${conn[1]?p[1]:'—'}</td><td>${r.s}</td><td>${r.inh?'sí':'no'}</td><td><b>${r.y}</b></td>${tgt?`<td>${tgt[k]}</td><td class="${ok?'ok':'bad'}">${ok?'sí':'no'}</td>`:''}</tr>`});
+ $('#mpTable').innerHTML=`<caption class="small" style="text-align:left;caption-side:top;padding-bottom:4px">Tabla de verdad${tgt?' frente al objetivo '+mp.reto:''}</caption><thead><tr><th>x₁</th><th>x₂</th><th>Σ excitatorias</th><th>Inhibida</th><th>y</th>${tgt?'<th>Objetivo</th><th>Coincide</th>':''}</tr></thead><tbody>${rows}</tbody>`;
+ $('#mpPlane').innerHTML=pl;
+ $('#mpMsg').innerHTML=!tgt?'Modo libre: explora qué funciones salen.':allOk?`<span class="ok">Reto ${mp.reto} resuelto</span> con θ = ${th}. Prueba el siguiente.`:'Aún no: revisa las filas marcadas «no» y piensa qué entrada debe vetar o qué umbral sobra.'}
+$('#mpT1').onchange=e=>{mp.t[0]=e.target.value;renderMP()};$('#mpT2').onchange=e=>{mp.t[1]=e.target.value;renderMP()};
+$('#mpTh').oninput=e=>{mp.th=+e.target.value;renderMP()};
+$('#mpX1').onclick=()=>{mp.x[0]^=1;renderMP()};$('#mpX2').onclick=()=>{mp.x[1]^=1;renderMP()};
+
+/* ---------- 2. Hebb ---------- */
+const MH=mapper(-3,3);
+const hb={w:[.3,-.15],eta:.02,rule:'hebb',step:0,hist:[],timer:null,last:null,data:[]};
+function hbData(){const a=35*Math.PI/180,c=Math.cos(a),s=Math.sin(a);hb.data=[];
+ for(let i=0;i<60;i++){let u,v;do{u=Math.random()}while(!u);v=Math.random();const g1=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v),g2=Math.sqrt(-2*Math.log(u))*Math.sin(2*Math.PI*v);
+  const p=1.1*g1,q=.3*g2;hb.data.push([c*p-s*q,s*p+c*q])}}
+function hbReset(){hb.w=[.3,-.15];hb.step=0;hb.hist=[[0,Math.hypot(...hb.w)]];hb.last=null;$('#hbMsg').textContent=''}
+function hbOne(){const x=hb.data[hb.step%hb.data.length],y=hb.w[0]*x[0]+hb.w[1]*x[1],e=hb.eta;let d;
+ if(hb.rule==='hebb')d=[e*x[0]*y,e*x[1]*y];else d=[e*y*(x[0]-y*hb.w[0]),e*y*(x[1]-y*hb.w[1])];
+ hb.w=[hb.w[0]+d[0],hb.w[1]+d[1]];hb.step++;hb.last={x,y,d};const n=Math.hypot(...hb.w);hb.hist.push([hb.step,n]);
+ if(!isFinite(n)||n>1e8){stopHb();$('#hbMsg').innerHTML='<b class="acc">‖w‖ pasó de 10⁸ y la simulación se detuvo.</b> Con la regla de Hebb nada frena el crecimiento: cambia a Oja y reinicia.';return false}
+ return true}
+function renderHb(){const n=Math.hypot(...hb.w);let s=`<line x1="0" x2="300" y1="${MH.Y(0)}" y2="${MH.Y(0)}" stroke="#6b5878"/><line y1="0" y2="300" x1="${MH.X(0)}" x2="${MH.X(0)}" stroke="#6b5878"/>`;
+ for(const p of hb.data)s+=`<circle cx="${MH.X(p[0])}" cy="${MH.Y(p[1])}" r="3.5" fill="${DUSK}"/>`;
+ if(hb.last)s+=`<circle cx="${MH.X(hb.last.x[0])}" cy="${MH.Y(hb.last.x[1])}" r="7" fill="none" stroke="#fff" stroke-width="2"/>`;
+ const sc=n>2.8?2.8/n:1;s+=arrow(0,0,hb.w[0]*sc,hb.w[1]*sc,MH,ROSE);
+ s+=`<text x="8" y="18" fill="${MUTE}" font-size="13">${sc<1?'w fuera de escala ×'+fmt(1/sc,1):'w a escala'}</text>`;
+ $('#hbPlane').innerHTML=s;
+ chart($('#hbChart'),[{pts:hb.hist,col:ROSE}],{log:true,xmin:0,xlab:'pasos'});
+ $('#hbEtaV').textContent=hb.eta.toFixed(3);
+ const L=hb.last;$('#hbCalc').innerHTML=L?(hb.rule==='hebb'?`y = w·x = ${fmt(L.y)}. Δw = η·x·y = ${fmt(hb.eta,3)}·(${fmt(L.x[0])}, ${fmt(L.x[1])})·${sgn(L.y)} = (${fmt(L.d[0],3)}, ${fmt(L.d[1],3)})`:`y = w·x = ${fmt(L.y)}. Δw = η·y·(x − y·w) = (${fmt(L.d[0],3)}, ${fmt(L.d[1],3)})`):'Pulsa «Un patrón» o «Reproducir».';
+ const ang=Math.atan2(hb.w[1],hb.w[0])*180/Math.PI;
+ $('#hbKv').innerHTML=`<div><b class="num">${hb.step}</b>patrones vistos</div><div><b class="num">${n<1e4?fmt(n,3):n.toExponential(2)}</b>‖w‖</div><div><b class="num">${fmt(((ang%180)+180)%180,0)}°</b>dirección de w (datos: 35°)</div>`}
+function stopHb(){clearInterval(hb.timer);hb.timer=null;$('#hbPlay').textContent='Reproducir'}
+$('#hbStep').onclick=()=>{stopHb();hbOne();renderHb()};
+$('#hbPlay').onclick=()=>{if(hb.timer){stopHb();return}$('#hbPlay').textContent='Pausar';hb.timer=setInterval(()=>{for(let i=0;i<(reduced.matches?10:3);i++)if(!hbOne())break;renderHb()},reduced.matches?400:60)};
+$('#hbReset').onclick=()=>{stopHb();hbReset();renderHb()};
+$('#hbRule').onchange=e=>{hb.rule=e.target.value;stopHb();hbReset();renderHb()};
+$('#hbEta').oninput=e=>{hb.eta=+e.target.value;renderHb()};
+
+/* ---------- 3. Neurona moderna ---------- */
+const nn={w1:2,w2:2,b:-3,act:'sig',probe:[.8,.6]};
+const ACT={step:z=>z>0?1:0,sig:z=>1/(1+Math.exp(-z)),tanh:Math.tanh,relu:z=>Math.max(0,z)};
+const ANAME={step:'escalón',sig:'σ',tanh:'tanh',relu:'ReLU'};
+function renderN(){const {w1,w2,b,act}=nn,f=ACT[act];$('#nW1v').textContent=fmt(w1,1);$('#nW2v').textContent=fmt(w2,1);$('#nBv').textContent=fmt(b,1);
+ let mx=1;if(act==='relu'){for(const [x,y] of [[-.5,-.5],[1.5,-.5],[-.5,1.5],[1.5,1.5]])mx=Math.max(mx,f(w1*x+w2*y+b))}
+ heat($('#nHeat'),(x,y)=>f(w1*x+w2*y+b),M01,v=>v>=0?mix(BGc,ROSEc,clamp(v/mx,0,1)*.85):mix(BGc,LAVc,clamp(-v,0,1)*.85));
+ let s=axes(M01)+lineSVG(w1,w2,b,M01,'#fff',2.5);
+ const nw=Math.hypot(w1,w2);if(nw>1e-6){const t=-b/(nw*nw),cx=w1*t,cy=w2*t,L=.45;
+  const px=clamp(cx,-.4,1.4),py=clamp(cy,-.4,1.4);
+  if(Math.abs(w1*px+w2*py+b)/nw<.02)s+=arrow(px,py,px+w1/nw*L,py+w2/nw*L,M01,'#fff');
+  else{const L2=clipLine(w1,w2,b,-.5,1.5);if(L2){const m=[(L2[0][0]+L2[1][0])/2,(L2[0][1]+L2[1][1])/2];s+=arrow(m[0],m[1],m[0]+w1/nw*L,m[1]+w2/nw*L,M01,'#fff')}}}
+ PTS.forEach(p=>{const y=f(w1*p[0]+w2*p[1]+b);s+=`<circle cx="${M01.X(p[0])}" cy="${M01.Y(p[1])}" r="7" fill="#1a0f1f" stroke="${MUTE}" stroke-width="2"/><text x="${M01.X(p[0])+10}" y="${M01.Y(p[1])-10}" fill="#fff" font-size="13">${fmt(y)}</text>`});
+ const [qx,qy]=nn.probe;s+=`<circle cx="${M01.X(qx)}" cy="${M01.Y(qy)}" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${M01.X(qx)}" cy="${M01.Y(qy)}" r="2.5" fill="#fff"/>`;
+ $('#nPlane').innerHTML=s;
+ const z=w1*qx+w2*qy+b;$('#nCalc').innerHTML=`Sonda x = (${fmt(qx)}, ${fmt(qy)}): z = ${fmt(w1,1)}·${sgn(qx)} + ${fmt(w2,1)}·${sgn(qy)} + ${sgn(b)} = <b>${fmt(z)}</b>, y = ${ANAME[act]}(z) = <b class="acc">${fmt(f(z),3)}</b>. Distancia con signo a la recta: z/‖w‖ = ${nw>1e-6?fmt(z/nw):'—'}.`;
+ $('#nTable').innerHTML=`<thead><tr><th>x₁</th><th>x₂</th><th>z</th><th>y = ${ANAME[act]}(z)</th><th>[z &gt; 0]</th></tr></thead><tbody>${PTS.map(p=>{const z=w1*p[0]+w2*p[1]+b;return `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${fmt(z,1)}</td><td>${fmt(f(z),3)}</td><td>${z>0?1:0}</td></tr>`}).join('')}</tbody>`}
+['nW1','nW2','nB'].forEach((id,i)=>$('#'+id).addEventListener('input',e=>{nn[['w1','w2','b'][i]]=+e.target.value;renderN()}));
+$('#nAct').onchange=e=>{nn.act=e.target.value;renderN()};
+{const box=$('#nPlaneBox');let drag=false;const at=e=>{const r=box.getBoundingClientRect(),[x,y]=M01.inv((e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300);nn.probe=[clamp(x,-.5,1.5),clamp(y,-.5,1.5)];renderN()};
+ box.addEventListener('pointerdown',e=>{drag=true;box.setPointerCapture(e.pointerId);at(e)});box.addEventListener('pointermove',e=>{if(drag)at(e)});
+ ['pointerup','pointercancel'].forEach(t=>box.addEventListener(t,()=>drag=false));
+ box.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();const st=e.shiftKey?.25:.05;nn.probe=[clamp(nn.probe[0]+d[0]*st,-.5,1.5),clamp(nn.probe[1]+d[1]*st,-.5,1.5)];renderN()})}
+
+/* ---------- 4. Compuertas ---------- */
+const GA={A:[-.2,.95],B:[1.25,.2]},gt={g:'AND',A:[...GA.A],B:[...GA.B],flip:false,best:null};
+pressGroup($('#gtSel'),['AND','OR','NAND','NOT','XOR'],'AND',k=>{gt.g=k;gt.best=null;renderGt()});
+const gtPts=()=>gt.g==='NOT'?[[0,.5],[1,.5]]:PTS;
+const gtTgt=()=>gt.g==='NOT'?[1,0]:GATES[gt.g];
+function gtWB(){const [ax,ay]=gt.A,[bx,by]=gt.B;let w1=-(by-ay),w2=bx-ax,b=-(w1*ax+w2*ay);if(gt.flip){w1=-w1;w2=-w2;b=-b}return [w1,w2,b]}
+function renderGt(){const [w1,w2,b]=gtWB(),P=gtPts(),T=gtTgt();let err=0,s=polySVG(halfPlane(w1,w2,b,-.5,1.5),M01,'rgba(255,143,163,.16)')+axes(M01,gt.g==='NOT'?['x₁','']:['x₁','x₂']);
+ s+=lineSVG(w1,w2,b,M01,'#fff',2.5);
+ P.forEach((p,k)=>{const pr=w1*p[0]+w2*p[1]+b>0?1:0,bad=pr!==T[k];if(bad)err++;s+=dot(p[0],p[1],M01,T[k]);if(bad)s+=`<circle cx="${M01.X(p[0])}" cy="${M01.Y(p[1])}" r="17" fill="none" stroke="${ROSE}" stroke-width="2.5" stroke-dasharray="4 3"/>`});
+ for(const k of ['A','B']){const [x,y]=gt[k];s+=`<g class="handle" tabindex="0" role="slider" aria-label="Asa ${k} de la recta: flechas para mover, Mayús para pasos grandes" aria-valuetext="(${fmt(x)}, ${fmt(y)})" data-h="${k}"><circle cx="${M01.X(x)}" cy="${M01.Y(y)}" r="22" fill="transparent"/><circle class="ring" cx="${M01.X(x)}" cy="${M01.Y(y)}" r="9" fill="#fff" stroke="${ROSE}" stroke-width="2"/></g>`}
+ const focusK=document.activeElement?.closest?.('#gtPlane .handle')?.dataset.h;
+ $('#gtPlane').innerHTML=s;if(focusK)$(`#gtPlane .handle[data-h="${focusK}"]`).focus();
+ $('#gtKv').innerHTML=`<div><b class="num ${err?'':'ok'}">${err}</b>puntos mal clasificados</div>${gt.best!=null?`<div><b class="num">${gt.best}</b>mínimo en 20 000 rectas al azar</div>`:''}`;
+ $('#gtCalc').textContent=`Recta: ${fmt(w1)}·x₁ + ${fmt(w2)}·x₂ + ${sgn(b)} = 0. Predice 1 donde la suma es positiva (zona sombreada).`;
+ $('#gtMsg').innerHTML=err===0?`<span class="ok">Separada.</span> ${gt.g} es linealmente separable.`:gt.g==='XOR'?(gt.best!=null?'Ni la búsqueda al azar baja de 1 error: ninguna recta separa XOR.':'Prueba todo lo que quieras: con XOR el contador nunca baja de 1.'):'Mueve las asas hasta dejar los puntos rosa del lado sombreado.';
+ $('#gtProof').open=gt.g==='XOR'}
+$('#gtFlip').onclick=()=>{gt.flip=!gt.flip;renderGt()};
+$('#gtReset').onclick=()=>{gt.A=[...GA.A];gt.B=[...GA.B];gt.flip=false;renderGt()};
+$('#gtRand').onclick=()=>{const P=gtPts(),T=gtTgt();let best=9;for(let n=0;n<20000&&best>0;n++){const w1=Math.random()*4-2,w2=Math.random()*4-2,b=Math.random()*4-2;let e=0;P.forEach((p,k)=>{if((w1*p[0]+w2*p[1]+b>0?1:0)!==T[k])e++});best=Math.min(best,e)}gt.best=best;renderGt()};
+{const sv=$('#gtPlane');let drag=null;
+ sv.addEventListener('pointerdown',e=>{const h=e.target.closest('.handle');if(!h)return;drag=h.dataset.h;sv.setPointerCapture(e.pointerId);h.focus();e.preventDefault()});
+ sv.addEventListener('pointermove',e=>{if(!drag)return;const r=sv.getBoundingClientRect(),[x,y]=M01.inv((e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300);gt[drag]=[clamp(x,-.5,1.5),clamp(y,-.5,1.5)];if(Math.hypot(gt.A[0]-gt.B[0],gt.A[1]-gt.B[1])<.05)return;renderGt()});
+ ['pointerup','pointercancel'].forEach(t=>sv.addEventListener(t,()=>drag=null));
+ sv.addEventListener('keydown',e=>{const h=e.target.closest('.handle');if(!h)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();
+  const k=h.dataset.h,st=e.shiftKey?.25:.05,o=k==='A'?gt.B:gt.A,nx=clamp(gt[k][0]+d[0]*st,-.5,1.5),ny=clamp(gt[k][1]+d[1]*st,-.5,1.5);if(Math.hypot(nx-o[0],ny-o[1])<.04)return;gt[k]=[nx,ny];renderGt()})}
+
+/* ---------- 5. Perceptrón frente a ADALINE ---------- */
+const pc={data:'AND',eta:.2,i:0,ep:0,P:null,A:null,errP:[],errA:[],last:null,seen:new Map,cycle:null,conv:null,timer:null};
+function pcReset(){pc.i=0;pc.ep=0;pc.P={w:[0,0],b:0,e:0};pc.A={w:[0,0],b:0,e:0,sq:0};pc.errP=[];pc.errA=[];pc.last=null;pc.seen=new Map;pc.cycle=null;pc.conv=null;stopPc();$('#pcMsg').textContent=''}
+const key=m=>m.w.map(v=>v.toFixed(6)).join()+','+m.b.toFixed(6);
+function pcOne(){const T=GATES[pc.data],k=pc.i,x=PTS[k],y=T[k],t=2*y-1,e=pc.eta;
+ const P=pc.P,zp=P.w[0]*x[0]+P.w[1]*x[1]+P.b,yh=zp>0?1:0,dp=y-yh;
+ const oldP={w:[...P.w],b:P.b};P.w=[P.w[0]+e*dp*x[0],P.w[1]+e*dp*x[1]];P.b+=e*dp;if(dp)P.e++;
+ const A=pc.A,za=A.w[0]*x[0]+A.w[1]*x[1]+A.b,da=t-za;A.w=[A.w[0]+e*da*x[0],A.w[1]+e*da*x[1]];A.b+=e*da;if((za>0?1:-1)!==t)A.e++;A.sq+=da*da/2;
+ pc.last={x,y,t,zp,yh,dp,oldP,za,da,k};
+ pc.i++;if(pc.i===4){pc.i=0;pc.ep++;pc.errP.push([pc.ep,P.e]);pc.errA.push([pc.ep,A.e]);
+  if(P.e===0&&pc.conv==null)pc.conv=pc.ep;
+  if(pc.conv==null&&pc.cycle==null){const kk=key(P);if(pc.seen.has(kk))pc.cycle={from:pc.seen.get(kk),len:pc.ep-pc.seen.get(kk),w:{...P}};else pc.seen.set(kk,pc.ep)}
+  P.e=0;A.e=0;A.sq=0;return true}
+ return false}
+function pcEpoch(){if(pc.i===0){for(let j=0;j<4;j++)pcOne()}else while(!pcOne());}
+function pcPlane(svg,m,isA){const T=GATES[pc.data];let s=polySVG(halfPlane(m.w[0],m.w[1],m.b,-.5,1.5),M01,'rgba(255,143,163,.16)')+axes(M01)+lineSVG(m.w[0],m.w[1],m.b,M01,'#fff',2.5);
+ PTS.forEach((p,k)=>{const pr=m.w[0]*p[0]+m.w[1]*p[1]+m.b>0?1:0;s+=dot(p[0],p[1],M01,T[k]);if(pr!==T[k])s+=`<circle cx="${M01.X(p[0])}" cy="${M01.Y(p[1])}" r="17" fill="none" stroke="${ROSE}" stroke-width="2.5" stroke-dasharray="4 3"/>`});
+ if(pc.last)s+=ring(pc.last.x[0],pc.last.x[1],M01);
+ if(!clipLine(m.w[0],m.w[1],m.b,-.5,1.5))s+=`<text x="150" y="154" fill="${MUTE}" font-size="13" text-anchor="middle">${Math.hypot(...m.w)<1e-9?'w = 0: aún no hay recta':'la recta queda fuera del recuadro'}</text>`;
+ svg.innerHTML=s}
+function wrong(m){const T=GATES[pc.data];return PTS.reduce((a,p,k)=>a+((m.w[0]*p[0]+m.w[1]*p[1]+m.b>0?1:0)!==T[k]),0)}
+function renderPc(){pcPlane($('#pcPlaneP'),pc.P);pcPlane($('#pcPlaneA'),pc.A,true);
+ const kv=(m)=>`<div><b class="num">(${fmt(m.w[0])}, ${fmt(m.w[1])})</b>w</div><div><b class="num">${fmt(m.b)}</b>b</div><div><b class="num">${wrong(m)}</b>errores ahora</div>`;
+ $('#pcKvP').innerHTML=kv(pc.P);$('#pcKvA').innerHTML=kv(pc.A);
+ const L=pc.last;
+ $('#pcCalc').innerHTML=L?`Época ${pc.ep+(pc.i?1:0)}, ejemplo x = (${L.x}), y = ${L.y}.<br><b>Perceptrón:</b> z = ${fmt(L.zp)}, ŷ = ${L.yh}${L.dp?`, error ${L.dp>0?'+1':'−1'}: w ← (${fmt(L.oldP.w[0])}, ${fmt(L.oldP.w[1])}) + ${pc.eta}·${L.dp>0?'':'(−1)·'}(${L.x}) = (${fmt(pc.P.w[0])}, ${fmt(pc.P.w[1])})`:': acierta, no cambia'}.<br><b>ADALINE:</b> t = ${L.t>0?'+1':'−1'}, z = ${fmt(L.za)}, t − z = ${fmt(L.da)}: siempre corrige, w = (${fmt(pc.A.w[0])}, ${fmt(pc.A.w[1])}).`:'Pulsa «Un ejemplo» para ver la primera actualización.';
+ let msg='';if(pc.conv!=null)msg=`<span class="ok">El perceptrón convergió:</span> la época ${pc.conv} pasó sin errores y los pesos ya no cambian.`;
+ else if(pc.cycle)msg=`<b class="acc">El perceptrón está en un ciclo:</b> al final de la época ${pc.ep>pc.cycle.from+pc.cycle.len?pc.cycle.from+pc.cycle.len:pc.ep} los pesos volvieron a los de la época ${pc.cycle.from}, así que repetirá los mismos errores cada ${pc.cycle.len} época${pc.cycle.len>1?'s':''}, para siempre.`;
+ else if(pc.ep)msg=`Época ${pc.ep}.`;
+ $('#pcMsg').innerHTML=msg;
+ chart($('#pcChart'),[{pts:pc.errP,col:ROSE,dots:true},{pts:pc.errA,col:LAV,dash:'6 4',dots:true}],{ymin:0,ymax:4,xmin:0,dec:0,xlab:'épocas',empty:'Los errores por época aparecen al completar la primera época.'})}
+function stopPc(){clearInterval(pc.timer);pc.timer=null;$('#pcPlay').textContent='Reproducir'}
+$('#pcStep').onclick=()=>{stopPc();pcOne();renderPc()};
+$('#pcEpoch').onclick=()=>{stopPc();pcEpoch();renderPc()};
+$('#pcPlay').onclick=()=>{if(pc.timer){stopPc();return}$('#pcPlay').textContent='Pausar';pc.timer=setInterval(()=>{pcOne();renderPc();if(pc.ep>=40&&pc.i===0)stopPc()},reduced.matches?600:220)};
+$('#pcReset').onclick=()=>{pcReset();renderPc()};
+$('#pcData').onchange=e=>{pc.data=e.target.value;pcReset();renderPc()};
+$('#pcEta').onchange=e=>{pc.eta=+e.target.value;pcReset();renderPc()};
+
+/* ---------- 6. Invierno: funciones umbral ---------- */
+const A609=[2n,4n,14n,104n,1882n,94572n,15028134n,8378070864n,17561539552946n];
+const bigStr=b=>{const s=b.toString();return s.length<=12?s.replace(/\B(?=(\d{3})+(?!\d))/g,' '):s[0]+','+s.slice(1,3)+' × 10'+String(s.length-1).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')};
+function log10Big(b){const s=b.toString();return Math.log10(+('0.'+s.slice(0,15)))+s.length}
+function renderWn(){const n=+$('#wn').value,sep=A609[n],tot=1n<<(1n<<BigInt(n)),lf=log10Big(sep)-log10Big(tot);
+ $('#wnV').textContent=n;
+ $('#wnKv').innerHTML=`<div><b class="num">${bigStr(tot)}</b>funciones booleanas de ${n} entrada${n>1?'s':''}</div><div><b class="num acc">${bigStr(sep)}</b>caben en una neurona</div>`;
+ const pct=Math.pow(10,lf)*100;
+ $('#wnBars').innerHTML=`<div class="small">Fracción representable: ${pct>=.01?fmt(pct,pct>=10?0:2)+' %':'10'+String(Math.round(lf)).replace('-','⁻').split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??c).join('')}</div><div class="bar"><em style="width:${Math.max(pct,.3)}%"></em></div>`;
+ $('#wnTxt').textContent=n===2?'Con 2 entradas, 14 de las 16 funciones son separables. Las dos que faltan son XOR y su negación (XNOR).':n===1?'Con 1 entrada las 4 funciones (0, 1, x, NOT x) son separables.':`Con ${n} entradas, la fracción cae como ${pct>=.01?'un porcentaje cada vez menor':'un número astronómicamente pequeño'}. La paridad de ${n} bits nunca está entre ellas.`}
+$('#wn').oninput=renderWn;
+
+/* ---------- 7a. XOR a mano ---------- */
+const xh={W:[[1,1,-.5],[-1,-1,1.5]],v:[1,1,-1.5]};
+const XH0=JSON.stringify(xh);
+{const r=(lab,i)=>`<tr><th scope="row">${lab}</th>${[0,1,2].map(j=>`<td><input type="number" step="0.5" data-r="${i}" data-c="${j}" aria-label="${lab}, ${['primer peso','segundo peso','sesgo'][j]}"></td>`).join('')}</tr>`;
+ $('#xhW').innerHTML=`<thead><tr><th></th><th>peso 1</th><th>peso 2</th><th>sesgo</th></tr></thead><tbody>${r('h₁ (de x₁, x₂)',0)}${r('h₂ (de x₁, x₂)',1)}${r('ŷ (de h₁, h₂)',2)}</tbody>`}
+const H=z=>z>0?1:0;
+function xhSync(){$('#xhW').querySelectorAll('input').forEach(i=>{const r=+i.dataset.r,c=+i.dataset.c;i.value=r<2?xh.W[r][c]:xh.v[c]})}
+function renderXh(){const {W,v}=xh,T=GATES.XOR;let ok=0,rows='',hp=axes(M01,['h₁','h₂']),ip=axes(M01);
+ ip+=lineSVG(W[0][0],W[0][1],W[0][2],M01,ROSE,2.5)+lineSVG(W[1][0],W[1][1],W[1][2],M01,LAV,2.5,'7 5');
+ hp+=polySVG(halfPlane(v[0],v[1],v[2],-.5,1.5),M01,'rgba(255,143,163,.16)')+lineSVG(v[0],v[1],v[2],M01,'#fff',2.5);
+ const off=[[-6,-6],[6,-6],[-6,6],[6,6]];
+ PTS.forEach((p,k)=>{const h1=H(W[0][0]*p[0]+W[0][1]*p[1]+W[0][2]),h2=H(W[1][0]*p[0]+W[1][1]*p[1]+W[1][2]),y=H(v[0]*h1+v[1]*h2+v[2]);if(y===T[k])ok++;
+  rows+=`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${h1}</td><td>${h2}</td><td><b>${y}</b></td><td>${T[k]}</td><td class="${y===T[k]?'ok':'bad'}">${y===T[k]?'sí':'no'}</td></tr>`;
+  ip+=dot(p[0],p[1],M01,T[k]);
+  hp+=`<g transform="translate(${off[k][0]},${off[k][1]})">${dot(h1,h2,M01,T[k],'',8)}</g><text x="${M01.X(h1)+off[k][0]*2.6}" y="${M01.Y(h2)+off[k][1]*2.6+4}" fill="${MUTE}" font-size="11" text-anchor="middle">${p.join('')}</text>`});
+ $('#xhTable').innerHTML=`<thead><tr><th>x₁</th><th>x₂</th><th>h₁</th><th>h₂</th><th>ŷ</th><th>XOR</th><th>Coincide</th></tr></thead><tbody>${rows}</tbody>`;
+ $('#xhIn').innerHTML=ip;$('#xhHid').innerHTML=hp;
+ $('#xhMsg').innerHTML=ok===4?'<span class="ok">La red calcula XOR.</span> En el espacio oculto, (0,1) y (1,0) caen en el mismo punto (1,1), y una recta los separa de (0,0) y (1,1), que caen en (1,0) y (0,1).':`${ok} de 4 filas correctas. Las etiquetas pequeñas en el espacio oculto dicen de qué entrada viene cada punto.`}
+$('#xhW').addEventListener('input',e=>{const i=e.target,v=parseFloat(i.value);if(!isFinite(v))return;const r=+i.dataset.r,c=+i.dataset.c;if(r<2)xh.W[r][c]=v;else xh.v[c]=v;renderXh()});
+$('#xhPreset').onclick=()=>{Object.assign(xh,JSON.parse(XH0));xhSync();renderXh()};
+$('#xhZero').onclick=()=>{xh.W=[[0,0,0],[0,0,0]];xh.v=[0,0,0];xhSync();renderXh()};
+
+/* ---------- 7b. XOR entrenado ---------- */
+const sig=z=>1/(1+Math.exp(-z));
+const xr={eta:1,net:null,step:0,hist:[],trail:[[],[],[],[]],running:false};
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const xrInit=()=>({W:[[randn(),randn()],[randn(),randn()]],b:[randn()*.5,randn()*.5],v:[randn(),randn()],c:randn()*.5});
+function xrConverges(N0){const keep=xr.net;xr.net=JSON.parse(JSON.stringify(N0));const e0=xr.eta;xr.eta=1;for(let i=0;i<2500;i++)xrStep();let L=0;PTS.forEach((p,k)=>{const y=xrFwd(p).y;L-=GATES.XOR[k]?Math.log(y):Math.log(1-y)});xr.net=keep;xr.eta=e0;return L/4<.05}
+function xrReset(seguro){let N=xrInit();if(seguro)for(let t=0;t<30&&!xrConverges(N);t++)N=xrInit();xr.net=N;xr.step=0;xr.hist=[];xr.trail=[[],[],[],[]];xr.running=false;$('#xrRun').textContent='Entrenar';$('#xrMsg').textContent='';xrLoss()}
+function xrFwd(x){const N=xr.net,h=[0,1].map(i=>sig(N.W[i][0]*x[0]+N.W[i][1]*x[1]+N.b[i]));return {h,y:sig(N.v[0]*h[0]+N.v[1]*h[1]+N.c)}}
+function xrLoss(){let L=0;PTS.forEach((p,k)=>{const y=xrFwd(p).y,t=GATES.XOR[k];L-=t?Math.log(Math.max(y,1e-12)):Math.log(Math.max(1-y,1e-12))});L/=4;xr.hist.push([xr.step,L]);if(xr.hist.length>600)xr.hist=xr.hist.filter((_,i)=>i%2===0);return L}
+function xrStep(){const N=xr.net,gW=[[0,0],[0,0]],gb=[0,0],gv=[0,0];let gc=0;
+ PTS.forEach((p,k)=>{const {h,y}=xrFwd(p),d=y-GATES.XOR[k];gc+=d;for(let i=0;i<2;i++){gv[i]+=d*h[i];const dh=d*N.v[i]*h[i]*(1-h[i]);gb[i]+=dh;gW[i][0]+=dh*p[0];gW[i][1]+=dh*p[1]}});
+ const e=xr.eta/4;for(let i=0;i<2;i++){N.v[i]-=e*gv[i];N.b[i]-=e*gb[i];N.W[i][0]-=e*gW[i][0];N.W[i][1]-=e*gW[i][1]}N.c-=e*gc;xr.step++}
+function renderXr(){const N=xr.net,L=xr.hist.length?xr.hist[xr.hist.length-1][1]:0;
+ heat($('#xrHeat'),(x,y)=>xrFwd([x,y]).y,M01,v=>v>=.5?mix(BGc,ROSEc,(v-.5)*2*.85):mix(BGc,LAVc,(.5-v)*2*.6));
+ let s=axes(M01)+lineSVG(N.W[0][0],N.W[0][1],N.b[0],M01,ROSE,2,'2 0')+lineSVG(N.W[1][0],N.W[1][1],N.b[1],M01,LAV,2,'7 5');
+ PTS.forEach((p,k)=>s+=dot(p[0],p[1],M01,GATES.XOR[k]));$('#xrIn').innerHTML=s;
+ let hs=axes(M01,['h₁','h₂'])+polySVG(halfPlane(N.v[0],N.v[1],N.c,-.5,1.5),M01,'rgba(255,143,163,.16)')+lineSVG(N.v[0],N.v[1],N.c,M01,'#fff',2.5);
+ PTS.forEach((p,k)=>{const {h}=xrFwd(p),tr=xr.trail[k];if(!tr.length||Math.hypot(tr[tr.length-1][0]-h[0],tr[tr.length-1][1]-h[1])>.01){tr.push(h);if(tr.length>80)tr.shift()}
+  if(tr.length>1)hs+=`<path d="${tr.map((q,i)=>(i?'L':'M')+M01.X(q[0]).toFixed(1)+' '+M01.Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${GATES.XOR[k]?ROSE:LAV}" stroke-opacity=".45" stroke-width="1.5"/>`;
+  const o=[[-16,16],[-16,-10],[16,16],[16,-10]][k];hs+=dot(h[0],h[1],M01,GATES.XOR[k],'',8)+`<text x="${M01.X(h[0])+o[0]}" y="${M01.Y(h[1])+o[1]}" fill="${MUTE}" font-size="11" text-anchor="middle">${p.join('')}</text>`});
+ $('#xrHid').innerHTML=hs;
+ const acc=PTS.reduce((a,p,k)=>a+((xrFwd(p).y>.5?1:0)===GATES.XOR[k]),0);
+ $('#xrKv').innerHTML=`<div><b class="num">${xr.step}</b>pasos</div><div><b class="num">${fmt(L,3)}</b>pérdida</div><div><b class="num ${acc===4?'ok':''}">${acc} de 4</b>aciertos</div>`;
+ chart($('#xrChart'),[{pts:xr.hist,col:ROSE}],{ymin:0,xmin:0,dec:2,xlab:'pasos'})}
+function xrLoop(){if(!xr.running)return;const n=reduced.matches?40:8;for(let i=0;i<n;i++){xrStep()}const L=xrLoss();
+ if(L<.02){xr.running=false;$('#xrRun').textContent='Entrenar';$('#xrMsg').innerHTML=`<span class="ok">Resuelto en ${xr.step} pasos.</span> Mira el espacio oculto: ahora una recta separa las dos clases.`}
+ else if(xr.step>6000||(xr.step>1500&&L>.3&&xr.hist.length>40&&Math.abs(xr.hist[xr.hist.length-40][1]-L)<2e-3)){xr.running=false;$('#xrRun').textContent='Entrenar';$('#xrMsg').innerHTML='<b class="acc">Estancada.</b> Esta inicialización cayó en un mínimo local. Pide nuevos pesos al azar.'}
+ renderXr();if(xr.running)reduced.matches?setTimeout(()=>requestAnimationFrame(xrLoop),250):requestAnimationFrame(xrLoop)}
+$('#xrRun').onclick=()=>{xr.running=!xr.running;$('#xrRun').textContent=xr.running?'Pausar':'Entrenar';if(xr.running)requestAnimationFrame(xrLoop)};
+$('#xrStep').onclick=()=>{if(xr.running)return;for(let i=0;i<10;i++)xrStep();xrLoss();renderXr()};
+$('#xrReset').onclick=()=>{xrReset();renderXr()};
+$('#xrEta').onchange=e=>xr.eta=+e.target.value;
+
+/* ---------- capas: datos, cómputo y algoritmos ---------- */
+const LANES={
+ 'Datos':[[1958,'El Mark I Perceptron ve imágenes de 20 × 20 a través de 400 fotoceldas.'],[1989,'Dígitos de códigos postales del servicio postal de EE. UU.: unos 7300 de entrenamiento.'],[1998,'MNIST: 60 000 dígitos de entrenamiento y 10 000 de prueba.'],[2009,'ImageNet: millones de imágenes etiquetadas a mano con trabajo colaborativo pagado.'],[2012,'ILSVRC: 1,2 millones de imágenes de entrenamiento en 1000 clases.'],[2018,'BERT se preentrena con libros y Wikipedia en inglés: unos 3300 millones de palabras.'],[2020,'GPT-3 se entrena con unos 300 000 millones de tokens.']],
+ 'Cómputo':[[1946,'ENIAC, uno de los primeros computadores electrónicos de propósito general.'],[1958,'El Mark I Perceptron es hardware dedicado: los pesos son potenciómetros movidos por motores.'],[1965,'Gordon Moore observa que los transistores por chip se duplican con regularidad.'],[1999,'Primeras tarjetas comercializadas como GPU, pensadas para gráficos.'],[2007,'CUDA permite programar GPU de NVIDIA para cálculo general.'],[2012,'AlexNet se entrena en dos GPU GTX 580 durante unos seis días.'],[2016,'Google presenta su TPU, un chip diseñado para redes neuronales.'],[2020,'GPT-3 usa del orden de 3 × 10²³ operaciones de punto flotante para entrenarse.']],
+ 'Algoritmos':[[1943,'Neurona de McCulloch y Pitts.'],[1949,'Regla de Hebb.'],[1958,'Perceptrón y su regla de aprendizaje.'],[1960,'ADALINE y la regla delta.'],[1969,'Perceptrons: los límites de una capa.'],[1986,'Retropropagación con activaciones derivables.'],[1989,'Redes convolucionales entrenadas con retropropagación; teorema de aproximación universal (Cybenko).'],[1997,'LSTM.'],[2006,'Preentrenamiento capa por capa.'],[2012,'ReLU, dropout y entrenamiento en GPU en un mismo modelo.'],[2014,'Adam, GAN y atención para traducción.'],[2015,'BatchNorm y ResNet.'],[2017,'Transformer.'],[2020,'Leyes de escala y modelos de difusión (DDPM).']]};
+{const Y0=1940,Y1=2029,pc=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%';
+ $('#lanes').innerHTML=Object.entries(LANES).map(([k,ev])=>`<div class="lane"><span>${k}</span><div class="track" aria-hidden="true">${ev.map(e=>`<i data-y="${e[0]}" style="left:${pc(e[0])}" title="${e[0]}: ${e[1]}"></i>`).join('')}<div class="cursor"></div></div></div>`).join('');
+ const upd=()=>{const y=+$('#ly').value;$('#lyV').textContent=y;$('#ly').setAttribute('aria-valuetext',String(y));
+  document.querySelectorAll('#lanes .cursor').forEach(c=>c.style.left=pc(y));
+  document.querySelectorAll('#lanes .lane').forEach((ln,li)=>{const ev=Object.values(LANES)[li];let lastY=-1;for(const e of ev)if(e[0]<=y)lastY=e[0];
+   ln.querySelectorAll('i').forEach(i=>{const iy=+i.dataset.y;i.classList.toggle('past',iy<=y);i.classList.toggle('now',iy===lastY)})});
+  $('#now3').innerHTML=Object.entries(LANES).map(([k,ev])=>{const e=ev.filter(e=>e[0]<=y).pop();return `<div><h3>${k}</h3>${e?`<span class="y">${e[0]}</span><p>${e[1]}</p>`:'<p class="small">Todavía nada en esta capa.</p>'}</div>`}).join('')};
+ $('#ly').addEventListener('input',upd);upd()}
+
+/* ---------- arranque ---------- */
+renderMP();hbData();hbReset();renderHb();renderN();renderGt();pcReset();renderPc();renderWn();xhSync();renderXh();xrReset(true);renderXr();
+const ro=new ResizeObserver(()=>{renderHb();renderPc();renderXr()});[$('#hbChart'),$('#pcChart'),$('#xrChart')].forEach(e=>ro.observe(e));
+const math=()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})};
+if(document.readyState==='complete')math();else addEventListener('load',math);
+}
+</script>
+</body>
+</html>
