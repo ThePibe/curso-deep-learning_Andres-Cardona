@@ -77,3 +77,7 @@ Porque minimiza el error cuadrático medio (mean squared error) sobre la salida 
 **19. ¿Por qué un perceptrón con campos receptivos locales no decide si una figura es conexa?** [Laboratorio 8]
 
 Su puntuación es una suma ponderada de lo que ve cada ventana local, así que solo depende de qué parches aparecen y cuántas veces. Con cuatro figuras de dos empalmes (A o B) en los extremos, AA y BB (no conexas) juntas tienen exactamente los mismos parches que AB y BA (conexas) juntas. Entonces s(AA) + s(BB) = s(AB) + s(BA) para cualquier peso, y no puede ser positiva a la derecha y negativa a la izquierda. Minsky y Papert (1969) generalizaron este argumento (connectedness).
+
+**20. ¿Qué quiere decir que una capa ReLU «pliega» el espacio?** [Laboratorio 9]
+
+Una ReLU es lineal a trozos: deja pasar lo que está de un lado de su recta y aplasta a cero lo del otro. Con h₁ = ReLU(x₁ + x₂) y h₂ = ReLU(x₁ + x₂ − 1), el plano se dobla por la recta x₁ + x₂ = 1 y (0, 1) y (1, 0) caen en el mismo punto del espacio oculto (hidden space). Ahí XOR = h₁ − 2h₂ es lineal. Apilar capas ReLU compone pliegues, y el número de regiones lineales puede crecer exponencialmente con la profundidad (depth).

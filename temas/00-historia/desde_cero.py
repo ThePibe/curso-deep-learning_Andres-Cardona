@@ -19,6 +19,8 @@ Además, lo que calculan los laboratorios del simulador:
 - ``ecm_adaline`` y ``ecm_perfil``: la superficie de error de ADALINE.
 - ``datos_paridad``, ``es_conexa``, ``parches`` y
   ``figuras_minsky_papert``: las demostraciones de *Perceptrons* (1969).
+- ``xor_plegado`` y ``plegar``: XOR con dos ReLU que doblan el plano por
+  la recta x₁ + x₂ = 1.
 
 Convención de todo el tema: la neurona con escalón da 1 si z > 0 y 0 si
 z <= 0, con z = w·x + b. El simulador usa la misma.
@@ -485,6 +487,33 @@ def figuras_minsky_papert():
 def puntuacion_local(G, pesos, b=0.0, k=3):
     """Puntuación de un perceptrón de campos locales: Σ pesos[parche]·cuenta + b."""
     return sum(pesos.get(p, 0.0) * n for p, n in parches(G, k).items()) + b
+
+
+def xor_plegado(X):
+    """XOR con dos neuronas ReLU que pliegan el plano.
+
+    h₁ = ReLU(x₁ + x₂) y h₂ = ReLU(x₁ + x₂ − 1). Las dos dependen solo de
+    s = x₁ + x₂, así que el plano se dobla por la recta s = 1 y (0, 1) y
+    (1, 0) caen en el mismo punto (1, 0). La salida lineal
+    ŷ = h₁ − 2·h₂ vale exactamente XOR en los cuatro puntos booleanos.
+
+    Returns:
+        (H, y): H de forma (n, 2) con (h₁, h₂) y y de forma (n,).
+    """
+    X = np.asarray(X, dtype=float)
+    s = X.sum(axis=1)
+    H = np.stack([np.maximum(s, 0.0), np.maximum(s - 1.0, 0.0)], axis=1)
+    return H, H[:, 0] - 2.0 * H[:, 1]
+
+
+def plegar(X, t):
+    """Interpolación lineal entre la entrada (t = 0) y el espacio oculto (t = 1).
+
+    Es lo que anima el simulador: P(t) = (1 − t)·x + t·h(x).
+    """
+    X = np.asarray(X, dtype=float)
+    H, _ = xor_plegado(X)
+    return (1.0 - t) * X + t * H
 
 
 if __name__ == "__main__":
