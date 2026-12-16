@@ -61,6 +61,9 @@ details.check summary{cursor:pointer;font-weight:500;line-height:1.45}
 details.check summary span{font-size:13px;color:var(--lav);font-weight:500}
 details.check p{margin:10px 0 0;font-size:15px;color:var(--mute)}
 details.proof[open] summary{margin-bottom:8px}
+.src{font-size:14px;color:var(--mute);margin:-.2em 0 1em}
+.src a{text-underline-offset:3px}
+.kind{display:inline-block;font-size:12px;letter-spacing:.03em;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-right:4px;color:var(--lav)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -73,7 +76,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 @media(max-width:900px){nav.top{position:static}}
 </style>
 <nav class="top" aria-label="Secciones"><div class="scroll">
-<a href="../../">← Curso</a><a href="#linea">Línea de tiempo</a><a href="#mp">McCulloch y Pitts</a><a href="#hebb">Hebb</a><a href="#neurona">Neurona moderna</a><a href="#compuertas">Compuertas</a><a href="#perc">Perceptrón y ADALINE</a><a href="#invierno">Invierno</a><a href="#xor">XOR con dos capas</a><a href="#despues">Después</a><a href="#capas">Datos y cómputo</a><a href="#pista">Pista</a>
+<a href="../../">← Curso</a><a href="#linea">Línea de tiempo</a><a href="#mp">McCulloch y Pitts</a><a href="#hebb">Hebb</a><a href="#neurona">Neurona moderna</a><a href="#compuertas">Compuertas</a><a href="#perc">Perceptrón y ADALINE</a><a href="#invierno">Invierno</a><a href="#xor">XOR con dos capas</a><a href="#despues">Después</a><a href="#capas">Datos y cómputo</a><a href="#pista">Pista</a><a href="#referencias">Referencias</a>
 </div></nav>
 
 <style>
@@ -89,13 +92,15 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 .axis .tick{position:absolute;top:44px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
 .hitos{list-style:none;margin:0;padding:4px 0 14px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,250px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
 .hitos li{scroll-snap-align:start}
-.hitos a{display:flex;flex-direction:column;height:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
-.hitos a:hover,.hitos a:focus-visible{border-color:var(--rose)}
+.hitos li{display:flex;flex-direction:column;gap:6px}
+.hitos .pp{font-size:13px;color:var(--mute);padding:0 4px;line-height:1.4}.hitos .pp a{color:var(--rose)}
+.hitos a.card-h{display:flex;flex-direction:column;flex:1;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.hitos a.card-h:hover,.hitos a.card-h:focus-visible{border-color:var(--rose)}
 .hitos .y{font:300 28px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .hitos .t{font-weight:600;margin:6px 0 4px;line-height:1.3}
 .hitos .d{font-size:14px;color:var(--mute);line-height:1.45;flex:1}
 .hitos .go{font-size:14px;color:var(--rose);margin-top:10px}
-.hitos li.conlab a{border-color:#5a3d66}
+.hitos li.conlab a.card-h{border-color:#5a3d66}
 </style>
 <header class="band top-h" id="linea"><div class="wrap">
 <h1>De la neurona de 1943 al XOR de dos capas</h1>
@@ -115,6 +120,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <section class="band sec alt" id="mp"><div class="wrap cols">
 <div>
 <h2><span class="yr">1943 · Laboratorio 1</span>La neurona de McCulloch y Pitts</h2>
+<p class="src">Fuente: <a href="https://doi.org/10.1007/BF02478259" rel="noopener">McCulloch y Pitts (1943)</a></p>
 <p>Warren McCulloch, neurofisiólogo, y Walter Pitts, lógico, propusieron el primer modelo matemático de una neurona. Las entradas y la salida son binarias, 0 o 1, y no hay pesos que se aprendan: el diseñador elige un <b>umbral</b> θ y decide qué entradas son <b>excitatorias</b> y cuáles <b>inhibitorias</b>.</p>
 <div class="eq">\[y=\begin{cases}1 & \text{si } \sum_{i\in E}x_i\ge\theta \ \text{ y } \ x_j=0\ \ \forall j\in I\\[2pt] 0 & \text{en otro caso}\end{cases}\]</div>
 <p>\(E\) es el conjunto de entradas excitatorias e \(I\) el de inhibitorias. La inhibición es <b>absoluta</b>: basta una entrada inhibitoria activa para silenciar la neurona, sin importar cuántas excitatorias haya.</p>
@@ -144,6 +150,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <section class="band sec" id="hebb"><div class="wrap cols">
 <div>
 <h2><span class="yr">1949 · Laboratorio 2</span>El aprendizaje de Hebb</h2>
+<p class="src">Fuentes: <a href="https://doi.org/10.4324/9781410612403" rel="noopener">Hebb (1949), libro</a> · <a href="https://doi.org/10.1007/BF00275687" rel="noopener">Oja (1982)</a></p>
 <p>En <i>The Organization of Behavior</i>, el psicólogo Donald Hebb propuso un mecanismo para el aprendizaje: si una neurona contribuye una y otra vez a que otra se active, la conexión entre ambas se refuerza. Se resume como «neuronas que se activan juntas se conectan». Es la primera regla de aprendizaje local: cada peso cambia solo con lo que ve en sus dos extremos.</p>
 <div class="eq">\[\Delta w_i=\eta\,x_i\,y\qquad y=\mathbf w^\top\mathbf x\]</div>
 <p>\(\eta\) es la <b>tasa de aprendizaje</b> (learning rate). Con entradas y salida binarias, el peso sube \(\eta\) cada vez que hay coactivación y no baja nunca. Con una neurona lineal, la regla hace crecer \(\mathbf w\) en la dirección en que los datos varían más, pero su norma crece sin límite: cada paso agranda \(y\), y un \(y\) mayor agranda el paso siguiente.</p>
@@ -178,6 +185,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <section class="band sec alt" id="neurona"><div class="wrap cols">
 <div>
 <h2><span class="yr">1958 · Laboratorio 3</span>La neurona artificial moderna</h2>
+<p class="src">Fuentes: <a href="https://doi.org/10.1037/h0042519" rel="noopener">Rosenblatt (1958)</a> · <a href="https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf" rel="noopener">Nair y Hinton (2010)</a></p>
 <p>Con el perceptrón de Frank Rosenblatt la neurona deja de ser lógica pura: las entradas se multiplican por <b>pesos</b> (weights) reales, se suma un <b>sesgo</b> (bias) y el resultado pasa por una <b>función de activación</b>. Los pesos son números que se pueden ajustar, y esa es la puerta al aprendizaje.</p>
 <div class="eq">\[z=\mathbf w^\top\mathbf x+b=w_1x_1+w_2x_2+b,\qquad y=f(z)\]</div>
 <p>La neurona divide el plano con la recta \(w_1x_1+w_2x_2+b=0\), la <b>frontera de decisión</b> (decision boundary). El vector \(\mathbf w\) es perpendicular a esa recta y apunta hacia donde \(z\) crece. La distancia con signo de un punto a la recta es \(z/\lVert\mathbf w\rVert\): cambiar \(b\) desplaza la recta sin girarla; escalar \(\mathbf w\) y \(b\) juntos no la mueve, pero vuelve más abrupta la transición de una activación suave.</p>
@@ -214,6 +222,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <section class="band sec" id="compuertas"><div class="wrap cols">
 <div>
 <h2><span class="yr">1958 · Laboratorio 4</span>Compuertas lógicas y separabilidad lineal</h2>
+<p class="src">Fuentes: <a href="https://doi.org/10.1037/h0042519" rel="noopener">Rosenblatt (1958)</a> · <a href="https://doi.org/10.7551/mitpress/11301.001.0001" rel="noopener">Minsky y Papert (1969), libro</a></p>
 <p>Una neurona con escalón responde 1 de un lado de una recta y 0 del otro. Por eso puede representar una compuerta lógica solo si existe una recta que deje los puntos de salida 1 de un lado y los de salida 0 del otro: la compuerta debe ser <b>linealmente separable</b> (linearly separable).</p>
 <p>AND, OR, NAND y NOT lo son. Arrastra las dos asas de la recta y compruébalo. Con XOR (o exclusivo: 1 si las entradas son distintas) no hay manera: los puntos de salida 1 están en una diagonal y los de salida 0 en la otra.</p>
 <h3>Por qué XOR no tiene recta</h3>
@@ -246,6 +255,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <div class="cols">
 <div>
 <h2><span class="yr">1958 y 1960 · Laboratorio 5</span>Perceptrón de Rosenblatt frente a ADALINE</h2>
+<p class="src">Fuentes: <a href="https://doi.org/10.1037/h0042519" rel="noopener">Rosenblatt (1958)</a> · <a href="https://doi.org/10.21236/ad0241531" rel="noopener">Widrow y Hoff (1960)</a></p>
 <p>Rosenblatt dio al perceptrón una regla para aprender de los errores. Se presenta un ejemplo, se compara la predicción \(\hat y\) con la etiqueta \(y\) y, solo si se equivoca, se mueve la recta hacia el ejemplo:</p>
 <div class="eq">\[\hat y=[\,\mathbf w^\top\mathbf x+b>0\,],\qquad \mathbf w\leftarrow\mathbf w+\eta\,(y-\hat y)\,\mathbf x,\qquad b\leftarrow b+\eta\,(y-\hat y)\]</div>
 <p>El <b>teorema de convergencia del perceptrón</b> garantiza que, si los datos son linealmente separables, la regla encuentra una recta que los separa en un número finito de actualizaciones. Si no lo son, no hay garantía: los pesos recorren un ciclo sin fin.</p>
@@ -286,15 +296,16 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <section class="band sec" id="invierno"><div class="wrap cols">
 <div>
 <h2><span class="yr">1969 · Laboratorio 6</span>El primer invierno</h2>
+<p class="src">Fuentes: <a href="https://doi.org/10.7551/mitpress/11301.001.0001" rel="noopener">Minsky y Papert (1969), libro</a> · <a href="#ref-lighthill">Lighthill (1973), informe</a></p>
 <p>En <i>Perceptrons</i>, Marvin Minsky y Seymour Papert analizaron con rigor matemático qué puede calcular un perceptrón de una capa. Mostraron que no puede calcular XOR ni la <b>paridad</b> (si el número de entradas activas es par o impar), y que reconocer propiedades globales de una figura, como si es conexa, exige unidades que miren la imagen completa.</p>
 <p>El libro no demostraba que las redes con varias capas fueran inútiles, pero nadie sabía entrenarlas. El mensaje que circuló fue que el perceptrón era un callejón sin salida. La financiación se desplazó hacia la IA simbólica, y la investigación en redes neuronales quedó casi quieta durante más de una década.</p>
 <div class="win">
- <div><b class="y num">1969</b><p><i>Perceptrons</i> de Minsky y Papert.</p></div>
+ <div><b class="y num">1969</b><p><i>Perceptrons</i> de Minsky y Papert. <a href="https://doi.org/10.7551/mitpress/11301.001.0001" rel="noopener">Minsky y Papert (1969), libro</a>.</p></div>
  <div><b class="y num">1971</b><p>Muere Rosenblatt; el perceptrón pierde a su principal defensor.</p></div>
- <div><b class="y num">1973</b><p>El informe Lighthill, en el Reino Unido, critica los resultados de la IA y precede recortes de financiación.</p></div>
- <div><b class="y num">1974</b><p>Paul Werbos describe la retropropagación en su tesis doctoral; pasa casi inadvertida.</p></div>
- <div><b class="y num">1982</b><p>John Hopfield publica sus redes recurrentes y el interés empieza a volver.</p></div>
- <div><b class="y num">1986</b><p>Rumelhart, Hinton y Williams popularizan la retropropagación. Termina el invierno de las redes neuronales.</p></div>
+ <div><b class="y num">1973</b><p>El informe Lighthill, en el Reino Unido, critica los resultados de la IA y precede recortes de financiación. <a href="#ref-lighthill">Lighthill (1973), informe</a>.</p></div>
+ <div><b class="y num">1974</b><p>Paul Werbos describe la retropropagación en su tesis doctoral; pasa casi inadvertida. <a href="#ref-werbos">Werbos (1974), tesis</a>.</p></div>
+ <div><b class="y num">1982</b><p>John Hopfield publica sus redes recurrentes y el interés empieza a volver. <a href="https://doi.org/10.1073/pnas.79.8.2554" rel="noopener">Hopfield (1982)</a>.</p></div>
+ <div><b class="y num">1986</b><p>Rumelhart, Hinton y Williams popularizan la retropropagación. Termina el invierno de las redes neuronales. <a href="https://doi.org/10.1038/323533a0" rel="noopener">Rumelhart, Hinton y Williams (1986)</a>.</p></div>
 </div>
 <p>A finales de los ochenta llegó un segundo invierno, esta vez para toda la IA, cuando se desplomó el mercado de los sistemas expertos.</p>
 </div>
@@ -320,6 +331,7 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <div class="cols">
 <div>
 <h2><span class="yr">1986 · Laboratorio 7</span>XOR con dos capas</h2>
+<p class="src">Fuente: <a href="https://doi.org/10.1038/323533a0" rel="noopener">Rumelhart, Hinton y Williams (1986)</a></p>
 <p>Ya en los sesenta se sabía que una red con una <b>capa oculta</b> (hidden layer) resuelve XOR. Basta escribirlo como combinación de compuertas separables:</p>
 <div class="eq">\[\mathrm{XOR}(x_1,x_2)=\mathrm{AND}\big(\mathrm{OR}(x_1,x_2),\ \mathrm{NAND}(x_1,x_2)\big)\]</div>
 <p>Dos neuronas ocultas calculan \(h_1=\mathrm{OR}\) y \(h_2=\mathrm{NAND}\), y una neurona de salida las combina con AND. Cada neurona traza su propia recta; la salida solo tiene que separar los puntos en el plano \((h_1,h_2)\), donde XOR sí es separable.</p>
@@ -372,15 +384,15 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 <h2>Después del XOR</h2>
 <p>Con la retropropagación, la pregunta dejó de ser si una red con capas puede aprender y pasó a ser cuánto puede aprender con más datos, más cómputo y mejores arquitecturas. El resto del curso recorre esa segunda mitad.</p>
 <div class="dl">
-<div id="h-lenet"><h3>1989–1998 · LeNet</h3><p>En 1989, Yann LeCun y colegas, en los Laboratorios Bell, entrenan con retropropagación una red convolucional que lee los dígitos de códigos postales escritos a mano. Reúne dos ideas que siguen vigentes: conectividad local y pesos compartidos. En 1998 publican LeNet-5, que lee cheques bancarios en producción, y su artículo presenta el conjunto MNIST. Después, las redes neuronales vuelven a un segundo plano frente a métodos como las máquinas de vectores de soporte, hasta 2012.</p><p class="tm"><a href="../05-cnn/#top">Abrir la red viva del tema 5</a>: dibuja un trazo y míralo pasar por una CNN pequeña, entrenada en tu navegador.</p></div>
-<div id="h-lstm"><h3>1997 · LSTM</h3><p>Sepp Hochreiter y Jürgen Schmidhuber proponen una celda recurrente con compuertas que conserva el gradiente a lo largo de secuencias largas.</p><p class="tm">Tema 9: RNN, LSTM y GRU.</p></div>
-<div id="h-deep"><h3>2006 · Redes profundas otra vez</h3><p>Geoffrey Hinton y colegas preentrenan redes profundas capa por capa (deep belief networks) y el término «deep learning» se instala.</p><p class="tm">Tema 4: entrenar bien.</p></div>
-<div id="h-imagenet"><h3>2009 · ImageNet</h3><p>Fei-Fei Li y su equipo publican ImageNet, millones de imágenes etiquetadas en miles de categorías. Desde 2010, su competencia anual (ILSVRC) usa 1,2 millones de imágenes de entrenamiento en 1000 clases.</p><p class="tm">Tema 6: arquitecturas y transfer learning.</p></div>
-<div id="h-alexnet"><h3>2012 · AlexNet</h3><p>Krizhevsky, Sutskever y Hinton ganan ILSVRC con una CNN entrenada en dos GPU, ReLU y dropout: 15,3 % de error top-5 frente a 26,2 % del segundo lugar. Es el momento en que la industria adopta el deep learning.</p><p class="tm">Temas 5 y 6.</p></div>
-<div id="h-resnet"><h3>2014 y 2015 · GAN y ResNet</h3><p>Goodfellow y colegas proponen las redes generativas adversarias. He y colegas entrenan redes de más de cien capas con conexiones residuales.</p><p class="tm">Temas 6 y 14.</p></div>
-<div id="h-transformer"><h3>2017 · Transformer</h3><p>«Attention Is All You Need» (Vaswani et al.) reemplaza la recurrencia por atención. Es la arquitectura de casi todos los modelos de lenguaje actuales y, desde 2020, también de visión (ViT).</p><p class="tm">Temas 11 y 12.</p></div>
-<div id="h-fund"><h3>2020 y 2021 · Modelos fundacionales</h3><p>GPT-3 tiene 175 000 millones de parámetros y resuelve tareas a partir de unos pocos ejemplos en el texto de entrada. En 2021, un grupo de Stanford propone el nombre «modelos fundacionales» para los modelos preentrenados a gran escala que se adaptan a muchas tareas.</p><p class="tm">Temas 12 y 15.</p></div>
-<div id="h-hoy"><h3>2022–2026 · Hasta hoy</h3><p>En noviembre de 2022, ChatGPT pone un modelo de lenguaje ajustado con retroalimentación humana en manos del público. Desde entonces los modelos procesan texto, imagen y audio, y se usan como agentes que ejecutan tareas con herramientas. Debajo sigue la misma neurona: una suma ponderada, un sesgo y una activación.</p><p class="tm">Temas 12 a 16.</p></div>
+<div id="h-lenet"><h3>1989–1998 · LeNet</h3><p>En 1989, Yann LeCun y colegas, en los Laboratorios Bell, entrenan con retropropagación una red convolucional que lee los dígitos de códigos postales escritos a mano. Reúne dos ideas que siguen vigentes: conectividad local y pesos compartidos. En 1998 publican LeNet-5, que lee cheques bancarios en producción, y su artículo presenta el conjunto MNIST. Después, las redes neuronales vuelven a un segundo plano frente a métodos como las máquinas de vectores de soporte, hasta 2012.</p><p class="tm"><a href="../05-cnn/#top">Abrir la red viva del tema 5</a>: dibuja un trazo y míralo pasar por una CNN pequeña, entrenada en tu navegador.</p><p class="src">Fuentes: <a href="https://doi.org/10.1162/neco.1989.1.4.541" rel="noopener">LeCun et al. (1989)</a> · <a href="https://doi.org/10.1109/5.726791" rel="noopener">LeCun et al. (1998)</a></p></div>
+<div id="h-lstm"><h3>1997 · LSTM</h3><p>Sepp Hochreiter y Jürgen Schmidhuber proponen una celda recurrente con compuertas que conserva el gradiente a lo largo de secuencias largas.</p><p class="tm">Tema 9: RNN, LSTM y GRU.</p><p class="src">Fuente: <a href="https://doi.org/10.1162/neco.1997.9.8.1735" rel="noopener">Hochreiter y Schmidhuber (1997)</a></p></div>
+<div id="h-deep"><h3>2006 · Redes profundas otra vez</h3><p>Geoffrey Hinton y colegas preentrenan redes profundas capa por capa (deep belief networks) y el término «deep learning» se instala.</p><p class="tm">Tema 4: entrenar bien.</p><p class="src">Fuente: <a href="https://doi.org/10.1162/neco.2006.18.7.1527" rel="noopener">Hinton, Osindero y Teh (2006)</a></p></div>
+<div id="h-imagenet"><h3>2009 · ImageNet</h3><p>Fei-Fei Li y su equipo publican ImageNet, millones de imágenes etiquetadas en miles de categorías. Desde 2010, su competencia anual (ILSVRC) usa 1,2 millones de imágenes de entrenamiento en 1000 clases.</p><p class="tm">Tema 6: arquitecturas y transfer learning.</p><p class="src">Fuentes: <a href="https://doi.org/10.1109/CVPR.2009.5206848" rel="noopener">Deng et al. (2009)</a> · <a href="https://doi.org/10.1007/s11263-015-0816-y" rel="noopener">Russakovsky et al. (2015)</a></p></div>
+<div id="h-alexnet"><h3>2012 · AlexNet</h3><p>Krizhevsky, Sutskever y Hinton ganan ILSVRC con una CNN entrenada en dos GPU, ReLU y dropout: 15,3 % de error top-5 frente a 26,2 % del segundo lugar. Es el momento en que la industria adopta el deep learning.</p><p class="tm">Temas 5 y 6.</p><p class="src">Fuente: <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" rel="noopener">Krizhevsky, Sutskever y Hinton (2012)</a></p></div>
+<div id="h-resnet"><h3>2014 y 2015 · GAN y ResNet</h3><p>Goodfellow y colegas proponen las redes generativas adversarias. He y colegas entrenan redes de más de cien capas con conexiones residuales.</p><p class="tm">Temas 6 y 14.</p><p class="src">Fuentes: <a href="https://papers.nips.cc/paper_files/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html" rel="noopener">Goodfellow et al. (2014)</a> · <a href="https://doi.org/10.1109/CVPR.2016.90" rel="noopener">He et al. (2016)</a></p></div>
+<div id="h-transformer"><h3>2017 · Transformer</h3><p>«Attention Is All You Need» (Vaswani et al.) reemplaza la recurrencia por atención. Es la arquitectura de casi todos los modelos de lenguaje actuales y, desde 2020, también de visión (ViT).</p><p class="tm">Temas 11 y 12.</p><p class="src">Fuentes: <a href="https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" rel="noopener">Vaswani et al. (2017)</a> · <a href="https://arxiv.org/abs/2010.11929" rel="noopener">Dosovitskiy et al. (2020)</a></p></div>
+<div id="h-fund"><h3>2020 y 2021 · Modelos fundacionales</h3><p>GPT-3 tiene 175 000 millones de parámetros y resuelve tareas a partir de unos pocos ejemplos en el texto de entrada. En 2021, un grupo de Stanford propone el nombre «modelos fundacionales» para los modelos preentrenados a gran escala que se adaptan a muchas tareas.</p><p class="tm">Temas 12 y 15.</p><p class="src">Fuentes: <a href="https://papers.nips.cc/paper_files/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html" rel="noopener">Brown et al. (2020)</a> · <a href="https://arxiv.org/abs/2108.07258" rel="noopener">Bommasani et al. (2021)</a></p></div>
+<div id="h-hoy"><h3>2022–2026 · Hasta hoy</h3><p>En noviembre de 2022, ChatGPT pone un modelo de lenguaje ajustado con retroalimentación humana en manos del público. Desde entonces los modelos procesan texto, imagen y audio, y se usan como agentes que ejecutan tareas con herramientas. Debajo sigue la misma neurona: una suma ponderada, un sesgo y una activación.</p><p class="tm">Temas 12 a 16.</p><p class="src">Fuentes: <a href="https://openai.com/index/chatgpt/" rel="noopener">OpenAI (2022), anuncio</a> · <a href="https://arxiv.org/abs/2203.02155" rel="noopener">Ouyang et al. (2022)</a></p></div>
 </div>
 </div></section>
 
@@ -431,7 +443,55 @@ nav.top a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;bor
 </div>
 </div></section>
 
-<footer class="band sec alt"><div class="wrap">
+<style>
+.refs{margin:12px 0 0;padding-left:1.4em;display:grid;gap:8px;max-width:80ch}
+.refs li{font-size:15px;color:var(--mute);line-height:1.5;overflow-wrap:anywhere}
+.refs li:target{color:#fff}
+</style>
+<section class="band sec alt" id="referencias"><div class="wrap">
+<h2>Referencias</h2>
+<p>Los trabajos originales de cada hito, en orden cronológico. Los enlaces van al DOI, a arXiv, a las actas oficiales o a la página del autor. Cuando la fuente no es un artículo, se marca como libro, informe, tesis o anuncio.</p>
+<ol class="refs">
+<li id="ref-mcp">McCulloch, W. S. y Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity. <i>Bulletin of Mathematical Biophysics</i>, 5(4), 115–133. <a href="https://doi.org/10.1007/BF02478259" rel="noopener">DOI 10.1007/BF02478259</a></li>
+<li id="ref-hebb"><span class="kind">libro</span> Hebb, D. O. (1949). The Organization of Behavior: A Neuropsychological Theory. Nueva York: Wiley. Enlace a la reedición de Psychology Press (2005). <a href="https://doi.org/10.4324/9781410612403" rel="noopener">DOI 10.4324/9781410612403</a></li>
+<li id="ref-rosenblatt">Rosenblatt, F. (1958). The perceptron: A probabilistic model for information storage and organization in the brain. <i>Psychological Review</i>, 65(6), 386–408. <a href="https://doi.org/10.1037/h0042519" rel="noopener">DOI 10.1037/h0042519</a></li>
+<li id="ref-widrow">Widrow, B. y Hoff, M. E. (1960). Adaptive switching circuits. <i>1960 IRE WESCON Convention Record</i>, parte 4, 96–104. Enlace a la versión de informe técnico en DTIC. <a href="https://doi.org/10.21236/ad0241531" rel="noopener">DOI 10.21236/ad0241531</a></li>
+<li id="ref-moore">Moore, G. E. (1965). Cramming more components onto integrated circuits. <i>Electronics</i>, 38(8). Enlace a la reimpresión en <i>Proceedings of the IEEE</i>, 86(1), 82–85 (1998). <a href="https://doi.org/10.1109/jproc.1998.658762" rel="noopener">DOI 10.1109/JPROC.1998.658762</a></li>
+<li id="ref-minsky"><span class="kind">libro</span> Minsky, M. y Papert, S. (1969). Perceptrons: An Introduction to Computational Geometry. Cambridge, MA: MIT Press. Enlace a la reedición de 2017. <a href="https://doi.org/10.7551/mitpress/11301.001.0001" rel="noopener">DOI 10.7551/mitpress/11301.001.0001</a></li>
+<li id="ref-lighthill"><span class="kind">informe</span> Lighthill, J. (1973). Artificial Intelligence: A General Survey. En <i>Artificial Intelligence: a paper symposium</i>. Londres: Science Research Council. <span class="small">Sin enlace verificado.</span></li>
+<li id="ref-werbos"><span class="kind">tesis</span> Werbos, P. J. (1974). Beyond Regression: New Tools for Prediction and Analysis in the Behavioral Sciences. Tesis doctoral, Harvard University. <span class="small">Sin enlace verificado.</span></li>
+<li id="ref-oja">Oja, E. (1982). Simplified neuron model as a principal component analyzer. <i>Journal of Mathematical Biology</i>, 15(3), 267–273. <a href="https://doi.org/10.1007/BF00275687" rel="noopener">DOI 10.1007/BF00275687</a></li>
+<li id="ref-hopfield">Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. <i>Proceedings of the National Academy of Sciences</i>, 79(8), 2554–2558. <a href="https://doi.org/10.1073/pnas.79.8.2554" rel="noopener">DOI 10.1073/pnas.79.8.2554</a></li>
+<li id="ref-rumelhart">Rumelhart, D. E., Hinton, G. E. y Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>, 323(6088), 533–536. <a href="https://doi.org/10.1038/323533a0" rel="noopener">DOI 10.1038/323533a0</a></li>
+<li id="ref-lecun89">LeCun, Y., Boser, B., Denker, J. S. et al. (1989). Backpropagation applied to handwritten zip code recognition. <i>Neural Computation</i>, 1(4), 541–551. <a href="https://doi.org/10.1162/neco.1989.1.4.541" rel="noopener">DOI 10.1162/neco.1989.1.4.541</a></li>
+<li id="ref-cybenko">Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. <i>Mathematics of Control, Signals, and Systems</i>, 2(4), 303–314. <a href="https://doi.org/10.1007/BF02551274" rel="noopener">DOI 10.1007/BF02551274</a></li>
+<li id="ref-lstm">Hochreiter, S. y Schmidhuber, J. (1997). Long short-term memory. <i>Neural Computation</i>, 9(8), 1735–1780. <a href="https://doi.org/10.1162/neco.1997.9.8.1735" rel="noopener">DOI 10.1162/neco.1997.9.8.1735</a></li>
+<li id="ref-lecun98">LeCun, Y., Bottou, L., Bengio, Y. y Haffner, P. (1998). Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>, 86(11), 2278–2324. <a href="https://doi.org/10.1109/5.726791" rel="noopener">DOI 10.1109/5.726791</a></li>
+<li id="ref-hinton06">Hinton, G. E., Osindero, S. y Teh, Y.-W. (2006). A fast learning algorithm for deep belief nets. <i>Neural Computation</i>, 18(7), 1527–1554. <a href="https://doi.org/10.1162/neco.2006.18.7.1527" rel="noopener">DOI 10.1162/neco.2006.18.7.1527</a></li>
+<li id="ref-deng09">Deng, J., Dong, W., Socher, R. et al. (2009). ImageNet: A large-scale hierarchical image database. <i>IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 248–255. <a href="https://doi.org/10.1109/CVPR.2009.5206848" rel="noopener">DOI 10.1109/CVPR.2009.5206848</a></li>
+<li id="ref-nair10">Nair, V. y Hinton, G. E. (2010). Rectified linear units improve restricted Boltzmann machines. <i>Proceedings of the 27th International Conference on Machine Learning (ICML)</i>. <a href="https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf" rel="noopener">página de G. Hinton, Universidad de Toronto</a></li>
+<li id="ref-alexnet">Krizhevsky, A., Sutskever, I. y Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 25. <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-srivastava">Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I. y Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <i>Journal of Machine Learning Research</i>, 15. <a href="https://www.jmlr.org/papers/v15/srivastava14a.html" rel="noopener">JMLR</a></li>
+<li id="ref-gan">Goodfellow, I. J., Pouget-Abadie, J., Mirza, M. et al. (2014). Generative adversarial nets. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 27. <a href="https://papers.nips.cc/paper_files/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-adam">Kingma, D. P. y Ba, J. (2014). Adam: A method for stochastic optimization. <i>International Conference on Learning Representations (ICLR)</i>, 2015. <a href="https://arxiv.org/abs/1412.6980" rel="noopener">arXiv:1412.6980</a></li>
+<li id="ref-bahdanau">Bahdanau, D., Cho, K. y Bengio, Y. (2014). Neural machine translation by jointly learning to align and translate. <i>International Conference on Learning Representations (ICLR)</i>, 2015. <a href="https://arxiv.org/abs/1409.0473" rel="noopener">arXiv:1409.0473</a></li>
+<li id="ref-ioffe">Ioffe, S. y Szegedy, C. (2015). Batch normalization: Accelerating deep network training by reducing internal covariate shift. <i>Proceedings of the 32nd International Conference on Machine Learning (ICML)</i>, PMLR 37, 448–456. <a href="https://proceedings.mlr.press/v37/ioffe15.html" rel="noopener">PMLR</a></li>
+<li id="ref-russakovsky">Russakovsky, O., Deng, J., Su, H. et al. (2015). ImageNet large scale visual recognition challenge. <i>International Journal of Computer Vision</i>, 115, 211–252. <a href="https://doi.org/10.1007/s11263-015-0816-y" rel="noopener">DOI 10.1007/s11263-015-0816-y</a></li>
+<li id="ref-resnet">He, K., Zhang, X., Ren, S. y Sun, J. (2016). Deep residual learning for image recognition. <i>IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 770–778. <a href="https://doi.org/10.1109/CVPR.2016.90" rel="noopener">DOI 10.1109/CVPR.2016.90</a></li>
+<li id="ref-jouppi">Jouppi, N. P., Young, C., Patil, N. et al. (2017). In-datacenter performance analysis of a tensor processing unit. <i>Proceedings of the 44th Annual International Symposium on Computer Architecture (ISCA)</i>, 1–12. <a href="https://doi.org/10.1145/3079856.3080246" rel="noopener">DOI 10.1145/3079856.3080246</a></li>
+<li id="ref-vaswani">Vaswani, A., Shazeer, N., Parmar, N. et al. (2017). Attention is all you need. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 30. <a href="https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-bert">Devlin, J., Chang, M.-W., Lee, K. y Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. <i>Proceedings of NAACL-HLT 2019</i>, 4171–4186. <a href="https://doi.org/10.18653/v1/N19-1423" rel="noopener">DOI 10.18653/v1/N19-1423</a></li>
+<li id="ref-kaplan">Kaplan, J., McCandlish, S., Henighan, T. et al. (2020). Scaling laws for neural language models. Preprint de arXiv. <a href="https://arxiv.org/abs/2001.08361" rel="noopener">arXiv:2001.08361</a></li>
+<li id="ref-gpt3">Brown, T. B., Mann, B., Ryder, N. et al. (2020). Language models are few-shot learners. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 33. <a href="https://papers.nips.cc/paper_files/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-ddpm">Ho, J., Jain, A. y Abbeel, P. (2020). Denoising diffusion probabilistic models. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 33. <a href="https://papers.nips.cc/paper_files/paper/2020/hash/4c5bcfec8584af0d967f1ab10179ca4b-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-vit">Dosovitskiy, A., Beyer, L., Kolesnikov, A. et al. (2020). An image is worth 16x16 words: Transformers for image recognition at scale. Preprint de arXiv. <a href="https://arxiv.org/abs/2010.11929" rel="noopener">arXiv:2010.11929</a></li>
+<li id="ref-bommasani">Bommasani, R., Hudson, D. A., Adeli, E. et al. (2021). On the opportunities and risks of foundation models. Preprint de arXiv (Center for Research on Foundation Models, Stanford). <a href="https://arxiv.org/abs/2108.07258" rel="noopener">arXiv:2108.07258</a></li>
+<li id="ref-ouyang">Ouyang, L., Wu, J., Jiang, X. et al. (2022). Training language models to follow instructions with human feedback. Preprint de arXiv. <a href="https://arxiv.org/abs/2203.02155" rel="noopener">arXiv:2203.02155</a></li>
+<li id="ref-chatgpt"><span class="kind">anuncio</span> OpenAI (2022). Introducing ChatGPT. Anuncio en el sitio oficial de OpenAI, 30 de noviembre de 2022. <a href="https://openai.com/index/chatgpt/" rel="noopener">openai.com</a></li>
+</ol>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
 <p>Todos los cálculos de esta página están escritos en JavaScript sin bibliotecas y corren en tu navegador. Las fórmulas se muestran con KaTeX. Las fechas son las de publicación de cada trabajo.</p>
 </div></footer>
 
@@ -496,21 +556,22 @@ function pressGroup(host,items,cur,on){host.innerHTML=items.map(k=>`<button type
  host.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;host.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===bt));on(bt.dataset.k)})}
 
 /* ---------- línea de tiempo ---------- */
+const REFS={"mcp": ["McCulloch y Pitts (1943)", "https://doi.org/10.1007/BF02478259"], "hebb": ["Hebb (1949), libro", "https://doi.org/10.4324/9781410612403"], "rosenblatt": ["Rosenblatt (1958)", "https://doi.org/10.1037/h0042519"], "widrow": ["Widrow y Hoff (1960)", "https://doi.org/10.21236/ad0241531"], "moore": ["Moore (1965)", "https://doi.org/10.1109/jproc.1998.658762"], "minsky": ["Minsky y Papert (1969), libro", "https://doi.org/10.7551/mitpress/11301.001.0001"], "lighthill": ["Lighthill (1973), informe", "#ref-lighthill"], "werbos": ["Werbos (1974), tesis", "#ref-werbos"], "oja": ["Oja (1982)", "https://doi.org/10.1007/BF00275687"], "hopfield": ["Hopfield (1982)", "https://doi.org/10.1073/pnas.79.8.2554"], "rumelhart": ["Rumelhart, Hinton y Williams (1986)", "https://doi.org/10.1038/323533a0"], "lecun89": ["LeCun et al. (1989)", "https://doi.org/10.1162/neco.1989.1.4.541"], "cybenko": ["Cybenko (1989)", "https://doi.org/10.1007/BF02551274"], "lstm": ["Hochreiter y Schmidhuber (1997)", "https://doi.org/10.1162/neco.1997.9.8.1735"], "lecun98": ["LeCun et al. (1998)", "https://doi.org/10.1109/5.726791"], "hinton06": ["Hinton, Osindero y Teh (2006)", "https://doi.org/10.1162/neco.2006.18.7.1527"], "deng09": ["Deng et al. (2009)", "https://doi.org/10.1109/CVPR.2009.5206848"], "nair10": ["Nair y Hinton (2010)", "https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf"], "alexnet": ["Krizhevsky, Sutskever y Hinton (2012)", "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html"], "srivastava": ["Srivastava et al. (2014)", "https://www.jmlr.org/papers/v15/srivastava14a.html"], "gan": ["Goodfellow et al. (2014)", "https://papers.nips.cc/paper_files/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html"], "adam": ["Kingma y Ba (2014)", "https://arxiv.org/abs/1412.6980"], "bahdanau": ["Bahdanau, Cho y Bengio (2014)", "https://arxiv.org/abs/1409.0473"], "ioffe": ["Ioffe y Szegedy (2015)", "https://proceedings.mlr.press/v37/ioffe15.html"], "russakovsky": ["Russakovsky et al. (2015)", "https://doi.org/10.1007/s11263-015-0816-y"], "resnet": ["He et al. (2016)", "https://doi.org/10.1109/CVPR.2016.90"], "jouppi": ["Jouppi et al. (2017)", "https://doi.org/10.1145/3079856.3080246"], "vaswani": ["Vaswani et al. (2017)", "https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html"], "bert": ["Devlin et al. (2019)", "https://doi.org/10.18653/v1/N19-1423"], "kaplan": ["Kaplan et al. (2020)", "https://arxiv.org/abs/2001.08361"], "gpt3": ["Brown et al. (2020)", "https://papers.nips.cc/paper_files/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html"], "ddpm": ["Ho, Jain y Abbeel (2020)", "https://papers.nips.cc/paper_files/paper/2020/hash/4c5bcfec8584af0d967f1ab10179ca4b-Abstract.html"], "vit": ["Dosovitskiy et al. (2020)", "https://arxiv.org/abs/2010.11929"], "bommasani": ["Bommasani et al. (2021)", "https://arxiv.org/abs/2108.07258"], "ouyang": ["Ouyang et al. (2022)", "https://arxiv.org/abs/2203.02155"], "chatgpt": ["OpenAI (2022), anuncio", "https://openai.com/index/chatgpt/"]};
 const HITOS=[
- {y:1943,t:'Neurona de McCulloch y Pitts',d:'Primer modelo matemático de una neurona: entradas binarias y un umbral.',h:'#mp',lab:1},
- {y:1949,t:'Aprendizaje de Hebb',d:'Las conexiones que se usan juntas se refuerzan.',h:'#hebb',lab:2},
- {y:1958,t:'Neurona con pesos y sesgo',d:'Pesos reales, sesgo y activación: la neurona que se puede ajustar.',h:'#neurona',lab:3},
- {y:1958,t:'Compuertas y separabilidad',d:'Una neurona es una recta. AND y OR caben; XOR no.',h:'#compuertas',lab:4},
- {y:1960,t:'Perceptrón y ADALINE',d:'Rosenblatt (1958) y Widrow y Hoff (1960): aprender corrigiendo errores.',h:'#perc',lab:5},
- {y:1969,t:'Perceptrons y el primer invierno',d:'Minsky y Papert formalizan los límites de una capa.',h:'#invierno',lab:6},
- {y:1986,t:'Retropropagación',d:'Rumelhart, Hinton y Williams entrenan capas ocultas. XOR, resuelto.',h:'#xor',lab:7},
- {y:1989,t:'LeNet',d:'1989–1998: una CNN entrenada con retropropagación lee dígitos. Su red viva está en el tema 5.',h:'#h-lenet',go:'Contexto y red viva del tema 5'},
- {y:1997,t:'LSTM',d:'Memoria de largo plazo en redes recurrentes.',h:'#h-lstm'},
- {y:2009,t:'ImageNet',d:'Millones de imágenes etiquetadas en miles de categorías.',h:'#h-imagenet'},
- {y:2012,t:'AlexNet',d:'Una CNN en dos GPU gana ILSVRC por amplio margen.',h:'#h-alexnet'},
- {y:2017,t:'Transformer',d:'La atención reemplaza a la recurrencia.',h:'#h-transformer'},
- {y:2021,t:'Modelos fundacionales',d:'Modelos preentrenados a gran escala que se adaptan a muchas tareas.',h:'#h-fund'},
- {y:2022,t:'Asistentes conversacionales',d:'ChatGPT lleva los modelos de lenguaje al público general.',h:'#h-hoy'},
+ {y:1943,t:'Neurona de McCulloch y Pitts',d:'Primer modelo matemático de una neurona: entradas binarias y un umbral.',h:'#mp',lab:1,r:["mcp"]},
+ {y:1949,t:'Aprendizaje de Hebb',d:'Las conexiones que se usan juntas se refuerzan.',h:'#hebb',lab:2,r:["hebb"]},
+ {y:1958,t:'Neurona con pesos y sesgo',d:'Pesos reales, sesgo y activación: la neurona que se puede ajustar.',h:'#neurona',lab:3,r:["rosenblatt"]},
+ {y:1958,t:'Compuertas y separabilidad',d:'Una neurona es una recta. AND y OR caben; XOR no.',h:'#compuertas',lab:4,r:["rosenblatt"]},
+ {y:1960,t:'Perceptrón y ADALINE',d:'Rosenblatt (1958) y Widrow y Hoff (1960): aprender corrigiendo errores.',h:'#perc',lab:5,r:["rosenblatt", "widrow"]},
+ {y:1969,t:'Perceptrons y el primer invierno',d:'Minsky y Papert formalizan los límites de una capa.',h:'#invierno',lab:6,r:["minsky"]},
+ {y:1986,t:'Retropropagación',d:'Rumelhart, Hinton y Williams entrenan capas ocultas. XOR, resuelto.',h:'#xor',lab:7,r:["rumelhart"]},
+ {y:1989,t:'LeNet',d:'1989–1998: una CNN entrenada con retropropagación lee dígitos. Su red viva está en el tema 5.',h:'#h-lenet',r:["lecun89", "lecun98"],go:'Contexto y red viva del tema 5'},
+ {y:1997,t:'LSTM',d:'Memoria de largo plazo en redes recurrentes.',h:'#h-lstm',r:["lstm"]},
+ {y:2009,t:'ImageNet',d:'Millones de imágenes etiquetadas en miles de categorías.',h:'#h-imagenet',r:["deng09"]},
+ {y:2012,t:'AlexNet',d:'Una CNN en dos GPU gana ILSVRC por amplio margen.',h:'#h-alexnet',r:["alexnet"]},
+ {y:2017,t:'Transformer',d:'La atención reemplaza a la recurrencia.',h:'#h-transformer',r:["vaswani"]},
+ {y:2021,t:'Modelos fundacionales',d:'Modelos preentrenados a gran escala que se adaptan a muchas tareas.',h:'#h-fund',r:["bommasani"]},
+ {y:2022,t:'Asistentes conversacionales',r:["chatgpt"],d:'ChatGPT lleva los modelos de lenguaje al público general.',h:'#h-hoy'},
  {y:2026,t:'Hoy',d:'Modelos multimodales, agentes y el curso que estás empezando.',h:'#h-hoy'}];
 {const Y0=1940,Y1=2029,pc=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%';
  let s='<div class="rail"></div>';
@@ -519,7 +580,7 @@ const HITOS=[
  for(const y of [1950,1975,2000])s+=`<span class="tick num" style="left:${pc(y)}">${y}</span>`;
  s+=`<span class="tick num" style="left:${pc(2026)}">hoy</span>`;
  $('#axis').innerHTML=s;
- $('#hitos').innerHTML=HITOS.map((h,i)=>`<li class="${h.lab?'conlab':''}"><a href="${h.h}" data-i="${i}"><span class="y">${h.y}</span><span class="t">${h.t}</span><span class="d">${h.d}</span><span class="go">${h.lab?'Abrir laboratorio '+h.lab:h.go||'Ver en «Después del XOR»'}</span></a></li>`).join('');
+ $('#hitos').innerHTML=HITOS.map((h,i)=>`<li class="${h.lab?'conlab':''}"><a class="card-h" href="${h.h}" data-i="${i}"><span class="y">${h.y}</span><span class="t">${h.t}</span><span class="d">${h.d}</span><span class="go">${h.lab?'Abrir laboratorio '+h.lab:h.go||'Ver en «Después del XOR»'}</span></a>${h.r?`<span class="pp">Artículo${h.r.length>1?'s':''}: ${h.r.map(k=>`<a href="${REFS[k][1]}" rel="noopener" data-i="${i}">${REFS[k][0]}</a>`).join(' · ')}</span>`:''}</li>`).join('');
  const hl=i=>document.querySelectorAll('#axis .dot').forEach(d=>d.classList.toggle('on',+d.dataset.i===i));
  $('#hitos').addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a)hl(+a.dataset.i)});
  $('#hitos').addEventListener('focusin',e=>{const a=e.target.closest('a');if(a)hl(+a.dataset.i)});
@@ -749,16 +810,16 @@ $('#xrEta').onchange=e=>xr.eta=+e.target.value;
 
 /* ---------- capas: datos, cómputo y algoritmos ---------- */
 const LANES={
- 'Datos':[[1958,'El Mark I Perceptron ve imágenes de 20 × 20 a través de 400 fotoceldas.'],[1989,'Dígitos de códigos postales del servicio postal de EE. UU.: unos 7300 de entrenamiento.'],[1998,'MNIST: 60 000 dígitos de entrenamiento y 10 000 de prueba.'],[2009,'ImageNet: millones de imágenes etiquetadas a mano con trabajo colaborativo pagado.'],[2012,'ILSVRC: 1,2 millones de imágenes de entrenamiento en 1000 clases.'],[2018,'BERT se preentrena con libros y Wikipedia en inglés: unos 3300 millones de palabras.'],[2020,'GPT-3 se entrena con unos 300 000 millones de tokens.']],
- 'Cómputo':[[1946,'ENIAC, uno de los primeros computadores electrónicos de propósito general.'],[1958,'El Mark I Perceptron es hardware dedicado: los pesos son potenciómetros movidos por motores.'],[1965,'Gordon Moore observa que los transistores por chip se duplican con regularidad.'],[1999,'Primeras tarjetas comercializadas como GPU, pensadas para gráficos.'],[2007,'CUDA permite programar GPU de NVIDIA para cálculo general.'],[2012,'AlexNet se entrena en dos GPU GTX 580 durante unos seis días.'],[2016,'Google presenta su TPU, un chip diseñado para redes neuronales.'],[2020,'GPT-3 usa del orden de 3 × 10²³ operaciones de punto flotante para entrenarse.']],
- 'Algoritmos':[[1943,'Neurona de McCulloch y Pitts.'],[1949,'Regla de Hebb.'],[1958,'Perceptrón y su regla de aprendizaje.'],[1960,'ADALINE y la regla delta.'],[1969,'Perceptrons: los límites de una capa.'],[1986,'Retropropagación con activaciones derivables.'],[1989,'Redes convolucionales entrenadas con retropropagación; teorema de aproximación universal (Cybenko).'],[1997,'LSTM.'],[2006,'Preentrenamiento capa por capa.'],[2012,'ReLU, dropout y entrenamiento en GPU en un mismo modelo.'],[2014,'Adam, GAN y atención para traducción.'],[2015,'BatchNorm y ResNet.'],[2017,'Transformer.'],[2020,'Leyes de escala y modelos de difusión (DDPM).']]};
+ 'Datos':[[1958,'El Mark I Perceptron ve imágenes de 20 × 20 a través de 400 fotoceldas.'],[1989,'Dígitos de códigos postales del servicio postal de EE. UU.: unos 7300 de entrenamiento.','lecun89'],[1998,'MNIST: 60 000 dígitos de entrenamiento y 10 000 de prueba.','lecun98'],[2009,'ImageNet: millones de imágenes etiquetadas a mano con trabajo colaborativo pagado.','deng09'],[2012,'ILSVRC: 1,2 millones de imágenes de entrenamiento en 1000 clases.','russakovsky'],[2018,'BERT se preentrena con libros y Wikipedia en inglés: unos 3300 millones de palabras.','bert'],[2020,'GPT-3 se entrena con unos 300 000 millones de tokens.','gpt3']],
+ 'Cómputo':[[1946,'ENIAC, uno de los primeros computadores electrónicos de propósito general.'],[1958,'El Mark I Perceptron es hardware dedicado: los pesos son potenciómetros movidos por motores.'],[1965,'Gordon Moore observa que los transistores por chip se duplican con regularidad.','moore'],[1999,'Primeras tarjetas comercializadas como GPU, pensadas para gráficos.'],[2007,'CUDA permite programar GPU de NVIDIA para cálculo general.'],[2012,'AlexNet se entrena en dos GPU GTX 580 durante unos seis días.','alexnet'],[2016,'Google presenta su TPU, un chip diseñado para redes neuronales.','jouppi'],[2020,'GPT-3 usa del orden de 3 × 10²³ operaciones de punto flotante para entrenarse.','gpt3']],
+ 'Algoritmos':[[1943,'Neurona de McCulloch y Pitts.','mcp'],[1949,'Regla de Hebb.','hebb'],[1958,'Perceptrón y su regla de aprendizaje.','rosenblatt'],[1960,'ADALINE y la regla delta.','widrow'],[1969,'Perceptrons: los límites de una capa.','minsky'],[1986,'Retropropagación con activaciones derivables.','rumelhart'],[1989,'Redes convolucionales entrenadas con retropropagación; teorema de aproximación universal (Cybenko).','cybenko'],[1997,'LSTM.','lstm'],[2006,'Preentrenamiento capa por capa.','hinton06'],[2012,'ReLU, dropout y entrenamiento en GPU en un mismo modelo.','srivastava'],[2014,'Adam, GAN y atención para traducción.','adam'],[2015,'BatchNorm y ResNet.','ioffe'],[2017,'Transformer.','vaswani'],[2020,'Leyes de escala y modelos de difusión (DDPM).','kaplan']]};
 {const Y0=1940,Y1=2029,pc=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%';
  $('#lanes').innerHTML=Object.entries(LANES).map(([k,ev])=>`<div class="lane"><span>${k}</span><div class="track" aria-hidden="true">${ev.map(e=>`<i data-y="${e[0]}" style="left:${pc(e[0])}" title="${e[0]}: ${e[1]}"></i>`).join('')}<div class="cursor"></div></div></div>`).join('');
  const upd=()=>{const y=+$('#ly').value;$('#lyV').textContent=y;$('#ly').setAttribute('aria-valuetext',String(y));
   document.querySelectorAll('#lanes .cursor').forEach(c=>c.style.left=pc(y));
   document.querySelectorAll('#lanes .lane').forEach((ln,li)=>{const ev=Object.values(LANES)[li];let lastY=-1;for(const e of ev)if(e[0]<=y)lastY=e[0];
    ln.querySelectorAll('i').forEach(i=>{const iy=+i.dataset.y;i.classList.toggle('past',iy<=y);i.classList.toggle('now',iy===lastY)})});
-  $('#now3').innerHTML=Object.entries(LANES).map(([k,ev])=>{const e=ev.filter(e=>e[0]<=y).pop();return `<div><h3>${k}</h3>${e?`<span class="y">${e[0]}</span><p>${e[1]}</p>`:'<p class="small">Todavía nada en esta capa.</p>'}</div>`}).join('')};
+  $('#now3').innerHTML=Object.entries(LANES).map(([k,ev])=>{const e=ev.filter(e=>e[0]<=y).pop();return `<div><h3>${k}</h3>${e?`<span class="y">${e[0]}</span><p>${e[1]}</p>${e[2]?`<p class="src" style="margin:6px 0 0">Fuente: <a href="${REFS[e[2]][1]}" rel="noopener">${REFS[e[2]][0]}</a></p>`:''}`:'<p class="small">Todavía nada en esta capa.</p>'}</div>`}).join('')};
  $('#ly').addEventListener('input',upd);upd()}
 
 /* ---------- arranque ---------- */

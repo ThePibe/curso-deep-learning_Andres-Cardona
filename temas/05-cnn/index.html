@@ -22,6 +22,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#332
 button{cursor:pointer}button:hover,select:hover{border-color:var(--dusk)}button.pri{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
 :focus-visible{outline:2px solid var(--rose);outline-offset:2px}input[type=range]{padding:0;background:none;border:0;accent-color:var(--rose);width:100%}
 .scroll,pre{overflow-x:auto}.small{font-size:14px;color:var(--mute)}.num{font-variant-numeric:tabular-nums}.acc{color:var(--rose)}
+.src{font-size:14px;color:var(--mute);margin:-.2em 0 1em}.src a{text-underline-offset:3px}
 canvas.px{image-rendering:pixelated;display:block;width:100%;aspect-ratio:1}figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin:4px 0}
 .g{display:grid;gap:2px;--c:30px;width:max-content}.g span{height:var(--c);display:grid;place-items:center;font-size:13px;border-radius:3px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -36,7 +37,7 @@ nav a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;border-
 @media(max-width:900px){nav{position:static}}
 </style>
 <nav aria-label="Secciones"><div class="scroll">
-<a href="../../">← Curso</a><a href="#top">Red viva</a><a href="#tensor">Tensor</a><a href="#conv">Convolución</a><a href="#params">Canales y parámetros</a><a href="#act">Activación</a><a href="#pool">Pooling</a><a href="#rf">Campo receptivo</a><a href="#cls">Clasificación</a><a href="#bp">Retropropagación</a><a href="#train">Entrenamiento</a><a href="#mas">Más allá</a>
+<a href="../../">← Curso</a><a href="#top">Red viva</a><a href="#tensor">Tensor</a><a href="#conv">Convolución</a><a href="#params">Canales y parámetros</a><a href="#act">Activación</a><a href="#pool">Pooling</a><a href="#rf">Campo receptivo</a><a href="#cls">Clasificación</a><a href="#bp">Retropropagación</a><a href="#train">Entrenamiento</a><a href="#mas">Más allá</a><a href="#referencias">Referencias</a>
 </div></nav>
 
 <style>
@@ -55,6 +56,7 @@ nav a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;border-
 <header class="band hero" id="top"><div class="wrap">
 <h1>Simulador de redes convolucionales</h1>
 <p class="lead">Dibuja un trazo en la cuadrícula y sigue cómo una CNN pequeña lo transforma capa por capa hasta asignarle una clase. La red se escribió desde cero y se entrena en tu navegador mientras lees; cada sección de abajo abre una de sus piezas.</p>
+<p class="src">Fuentes: <a href="https://doi.org/10.1162/neco.1989.1.4.541" rel="noopener">LeCun et al. (1989)</a> · <a href="https://doi.org/10.1109/5.726791" rel="noopener">LeCun et al. (1998)</a></p>
 <div class="pipe">
  <div class="st"><div class="lb"><b>Entrada</b>1 × 16 × 16, dibuja aquí</div><canvas id="draw" class="px" width="16" height="16" aria-label="Lienzo de dibujo de 16 por 16 píxeles"></canvas>
   <div class="hb"><button id="hClear">Borrar</button><button data-ex="0">Horizontal</button><button data-ex="1">Vertical</button><button data-ex="2">Diagonal</button><button data-ex="3">Anillo</button></div></div>
@@ -117,6 +119,7 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <p>\(\tilde X\) es la entrada con <b>padding</b> \(P\) (ceros añadidos en el borde) y \(S\) es el <b>stride</b> o paso. El tamaño de salida en cada eje es:</p>
 <div class="eq">\[O=\left\lfloor\frac{W-K+2P}{S}\right\rfloor+1\]</div>
 <p>Con \(K=3,\;P=1,\;S=1\) el tamaño se conserva (padding «same»). Con \(S=2\) la resolución se reduce a la mitad, una alternativa al pooling que usan muchas arquitecturas modernas.</p>
+<p class="src">Fuente: <a href="https://arxiv.org/abs/1603.07285" rel="noopener">Dumoulin y Visin (2016)</a></p>
 <p>Lo que las bibliotecas llaman convolución es en rigor <b>correlación cruzada</b>: el kernel no se rota 180°. Como los pesos se aprenden, la red puede representar lo mismo con cualquiera de las dos definiciones.</p>
 <h3>Dos supuestos que definen la capa</h3>
 <p><b>Conectividad local:</b> cada salida depende sólo de una ventana pequeña. <b>Pesos compartidos:</b> el mismo kernel se aplica en todas las posiciones. Juntos dan <b>equivariancia a la traslación</b>: si el patrón se desplaza en la entrada, su respuesta se desplaza igual en el mapa, y un detector de bordes aprendido en una esquina funciona en todas.</p>
@@ -160,6 +163,7 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <h3>Variantes que cambian la cuenta</h3>
 <p><b>Dilatación \(d\):</b> deja huecos entre los elementos del kernel; el tamaño efectivo pasa a \(d(K-1)+1\) sin añadir pesos. <b>Convolución 1×1:</b> sólo mezcla canales en cada píxel; sirve para reducir o ampliar \(C\). <b>Separable en profundidad</b> (MobileNet): un filtro \(K\times K\) por canal seguido de una 1×1, con \(K^2C_{in}+C_{in}C_{out}\) pesos.</p>
 <div class="eq">\[H_{out}=\left\lfloor\frac{H+2P-d(K-1)-1}{S}\right\rfloor+1\]</div>
+<p class="src">Fuentes: <a href="https://arxiv.org/abs/1511.07122" rel="noopener">Yu y Koltun (2015)</a> · <a href="https://arxiv.org/abs/1312.4400" rel="noopener">Lin, Chen y Yan (2013)</a> · <a href="https://arxiv.org/abs/1704.04861" rel="noopener">Howard et al. (2017)</a></p>
 </div>
 <div class="lab">
 <div class="pg">
@@ -188,6 +192,7 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <div class="eq">\[\mathrm{ReLU}(x)=\max(0,x)\qquad \mathrm{Leaky}(x)=\max(\alpha x,x)\]</div>
 <div class="eq">\[\sigma(x)=\frac{1}{1+e^{-x}}\qquad \tanh(x)\qquad \mathrm{GELU}(x)=x\,\Phi(x)\]</div>
 <p>Lo que importa al entrenar es la <b>derivada</b>, porque multiplica al gradiente en cada capa. La sigmoide tiene \(\sigma'(x)\le 0.25\): tras muchas capas el producto se hace diminuto (<b>desvanecimiento del gradiente</b>). ReLU tiene derivada 1 en la parte positiva y deja pasar el gradiente sin atenuarlo, pero una unidad que queda siempre en la parte negativa deja de aprender («ReLU muerta»); Leaky ReLU y GELU evitan ese corte total.</p>
+<p class="src">Fuentes: <a href="https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf" rel="noopener">Nair y Hinton (2010)</a> · <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" rel="noopener">Krizhevsky, Sutskever y Hinton (2012)</a> · <a href="https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf" rel="noopener">Maas, Hannun y Ng (2013)</a> · <a href="https://arxiv.org/abs/1606.08415" rel="noopener">Hendrycks y Gimpel (2016)</a></p>
 <p>ReLU también produce mapas <b>dispersos</b>: muchas posiciones valen exactamente cero, como verás a la derecha.</p>
 </div>
 <div class="lab">
@@ -209,6 +214,7 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <div class="eq">\[Y[i,j]=\max_{(m,n)\in R_{ij}}X[m,n]\qquad Y[i,j]=\frac{1}{k^2}\sum_{(m,n)\in R_{ij}}X[m,n]\]</div>
 <p>No tiene parámetros. Su retropropagación es instructiva: en <b>max-pooling</b> el gradiente de cada salida vuelve sólo a la posición que ganó (el argmax) y el resto recibe cero; en <b>average-pooling</b> se reparte \(\delta/k^2\) entre toda la ventana. Si las ventanas se solapan (stride menor que \(k\)), las contribuciones se suman.</p>
 <p>Las redes modernas suelen sustituir el aplanado final por <b>global average pooling</b>: un promedio por canal que produce un vector de longitud \(C\) sin importar el tamaño de la imagen.</p>
+<p class="src">Fuente: <a href="https://arxiv.org/abs/1312.4400" rel="noopener">Lin, Chen y Yan (2013)</a></p>
 </div>
 <div class="lab">
 <div class="ctl">
@@ -238,7 +244,8 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <p>El <b>campo receptivo</b> de una unidad es la región de la entrada que puede influir en su valor. Una conv 3×3 ve 3 × 3 píxeles; la siguiente conv 3×3 ve 3 × 3 posiciones de la primera, es decir 5 × 5 píxeles. Cada pooling o stride multiplica el «salto» \(j\) entre unidades vecinas, y desde ahí cada capa crece más rápido.</p>
 <div class="eq">\[r_\ell=r_{\ell-1}+(k^{\text{ef}}_\ell-1)\,j_{\ell-1},\qquad j_\ell=j_{\ell-1}\,s_\ell,\qquad r_0=j_0=1\]</div>
 <p>con \(k^{\text{ef}}=d(k-1)+1\). Esto explica la jerarquía que se observa al visualizar redes entrenadas: las primeras capas responden a bordes y colores, las intermedias a texturas y motivos, las profundas a partes y objetos.</p>
-<p>Dos convs 3×3 seguidas cubren 5 × 5 con \(2\cdot 9C^2=18C^2\) pesos frente a \(25C^2\) de una 5×5, y añaden una no linealidad intermedia: el argumento de diseño de VGG. Ojo: el campo receptivo <b>efectivo</b> es menor que el teórico, porque la influencia se concentra en el centro con forma casi gaussiana (Luo et al., 2016).</p>
+<p>Dos convs 3×3 seguidas cubren 5 × 5 con \(2\cdot 9C^2=18C^2\) pesos frente a \(25C^2\) de una 5×5, y añaden una no linealidad intermedia: el argumento de diseño de VGG. Ojo: el campo receptivo <b>efectivo</b> es menor que el teórico, porque la influencia se concentra en el centro con forma casi gaussiana (<a href="https://papers.nips.cc/paper_files/paper/2016/hash/c8067ad1937f728f51288b3eb986afaa-Abstract.html" rel="noopener">Luo et al., 2016</a>).</p>
+<p class="src">Fuentes: <a href="https://doi.org/10.1109/5.726791" rel="noopener">LeCun et al. (1998)</a> · <a href="https://arxiv.org/abs/1409.1556" rel="noopener">Simonyan y Zisserman (2014)</a> · <a href="https://papers.nips.cc/paper_files/paper/2016/hash/c8067ad1937f728f51288b3eb986afaa-Abstract.html" rel="noopener">Luo et al. (2016)</a></p>
 </div>
 <div class="lab">
 <div class="ctl">
@@ -293,6 +300,7 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <p>Con los gradientes del lote, el descenso de gradiente con momento actualiza cada peso:</p>
 <div class="eq">\[v\leftarrow\mu v-\eta\,\nabla_\theta\mathcal L,\qquad \theta\leftarrow\theta+v\]</div>
 <p>Adam añade una escala por parámetro a partir de medias móviles del gradiente y de su cuadrado.</p>
+<p class="src">Fuentes: <a href="https://doi.org/10.1038/323533a0" rel="noopener">Rumelhart, Hinton y Williams (1986)</a> · <a href="https://proceedings.mlr.press/v28/sutskever13.html" rel="noopener">Sutskever et al. (2013)</a> · <a href="https://arxiv.org/abs/1412.6980" rel="noopener">Kingma y Ba (2014)</a></p>
 </div>
 <div class="lab">
 <div class="ctl"><button id="bpNew">Nuevos valores</button><span class="small">Haz clic en una celda de ∂L/∂K o de ∂L/∂X para ver su suma.</span></div>
@@ -326,7 +334,7 @@ label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 <div>
 <h2>Entrenamiento en vivo</h2>
 <p>El ciclo es siempre el mismo: tomar un lote de \(B\) ejemplos, propagar hacia delante, promediar la pérdida, retropropagar y actualizar. Aquí los datos son trazos sintéticos de 16 × 16 de cuatro clases con posición, grosor, intensidad y ruido al azar. Los de entrenamiento se generan nuevos en cada lote; los 240 de prueba están fijos y nunca se usan para actualizar pesos.</p>
-<p>Los pesos se inicializan con el esquema de He, \(W\sim\mathcal N(0,\,2/n_{in})\), que mantiene la varianza de las activaciones al pasar por ReLU. La red completa tiene <b>1 016 parámetros</b>: 60 en la primera conv, 440 en la segunda y 516 en la capa densa.</p>
+<p>Los pesos se inicializan con el esquema de He, \(W\sim\mathcal N(0,\,2/n_{in})\), que mantiene la varianza de las activaciones al pasar por ReLU (<a href="https://doi.org/10.1109/ICCV.2015.123" rel="noopener">He et al., 2015</a>). La red completa tiene <b>1 016 parámetros</b>: 60 en la primera conv, 440 en la segunda y 516 en la capa densa.</p>
 <p>Prueba a reiniciar con una tasa de aprendizaje de 0.3: la pérdida diverge. Con 0.001 apenas se mueve. Observa cómo los kernels de la primera capa pasan de ruido a detectores de bordes orientados.</p>
 </div>
 <div class="lab">
@@ -367,16 +375,49 @@ footer{color:var(--mute);font-size:14px}
 <h2>Más allá de la red mínima</h2>
 <p>Las CNN que se usan en la práctica añaden piezas que esta red de 1 016 parámetros no necesita, pero que aparecen en cualquier artículo del área.</p>
 <div class="dl">
-<div><h3>Normalización por lotes</h3><p>Normaliza cada canal con la media y varianza del lote y luego reescala con parámetros aprendidos. Permite tasas de aprendizaje más altas y redes más profundas (Ioffe y Szegedy, 2015). En inferencia usa medias móviles guardadas.</p><div class="eq">\[\hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\qquad y=\gamma\hat x+\beta\]</div></div>
-<div><h3>Conexiones residuales</h3><p>Cada bloque aprende una corrección sobre la identidad. El gradiente tiene un camino directo hacia atrás, lo que hizo entrenables redes de más de cien capas (He et al., 2016, ResNet).</p><div class="eq">\[\mathbf y=\mathcal F(\mathbf x;\theta)+\mathbf x\]</div></div>
-<div><h3>Regularización</h3><p><b>Weight decay</b> añade \(\lambda\lVert\theta\rVert^2\) a la pérdida. <b>Dropout</b> anula al azar una fracción \(p\) de activaciones en entrenamiento y escala el resto por \(1/(1-p)\). <b>Aumento de datos</b> (giros, recortes, cambios de color) incorpora invariancias que la arquitectura no garantiza: la convolución es equivariante a traslaciones, no a rotaciones ni a escalas.</p></div>
-<div><h3>Interpretabilidad con Grad-CAM</h3><p>Pondera cada mapa de la última capa conv por el promedio espacial de su gradiente respecto al logit de la clase \(c\) y produce un mapa de calor de dónde miró la red (Selvaraju et al., 2017).</p><div class="eq">\[\alpha^c_k=\frac{1}{Z}\sum_{i,j}\frac{\partial z_c}{\partial A^k_{ij}},\qquad L^c=\mathrm{ReLU}\Big(\sum_k\alpha^c_kA^k\Big)\]</div></div>
-<div><h3>Transferencia de aprendizaje</h3><p>Una CNN preentrenada en un conjunto grande ya trae filtros genéricos en sus primeras capas. Se congela esa parte y se reentrena la cabeza, o se ajusta toda la red con una tasa baja. Es la práctica habitual cuando hay pocos datos etiquetados, como en imagen médica.</p></div>
-<div><h3>De parches a imágenes enormes</h3><p>Una lámina de patología digital tiene miles de millones de píxeles. La CNN se aplica a parches, cada parche se resume en un vector y un modelo de agregación (por ejemplo, aprendizaje de múltiples instancias con atención) combina los vectores para decidir a nivel de lámina.</p></div>
+<div><h3>Normalización por lotes</h3><p>Normaliza cada canal con la media y varianza del lote y luego reescala con parámetros aprendidos. Permite tasas de aprendizaje más altas y redes más profundas (<a href="https://proceedings.mlr.press/v37/ioffe15.html" rel="noopener">Ioffe y Szegedy, 2015</a>). En inferencia usa medias móviles guardadas.</p><div class="eq">\[\hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\qquad y=\gamma\hat x+\beta\]</div></div>
+<div><h3>Conexiones residuales</h3><p>Cada bloque aprende una corrección sobre la identidad. El gradiente tiene un camino directo hacia atrás, lo que hizo entrenables redes de más de cien capas (<a href="https://doi.org/10.1109/CVPR.2016.90" rel="noopener">He et al., 2016</a>, ResNet).</p><div class="eq">\[\mathbf y=\mathcal F(\mathbf x;\theta)+\mathbf x\]</div></div>
+<div><h3>Regularización</h3><p><b>Weight decay</b> añade \(\lambda\lVert\theta\rVert^2\) a la pérdida. <b>Dropout</b> (<a href="https://www.jmlr.org/papers/v15/srivastava14a.html" rel="noopener">Srivastava et al., 2014</a>) anula al azar una fracción \(p\) de activaciones en entrenamiento y escala el resto por \(1/(1-p)\). <b>Aumento de datos</b> (giros, recortes, cambios de color) incorpora invariancias que la arquitectura no garantiza: la convolución es equivariante a traslaciones, no a rotaciones ni a escalas.</p></div>
+<div><h3>Interpretabilidad con Grad-CAM</h3><p>Pondera cada mapa de la última capa conv por el promedio espacial de su gradiente respecto al logit de la clase \(c\) y produce un mapa de calor de dónde miró la red (<a href="https://doi.org/10.1109/iccv.2017.74" rel="noopener">Selvaraju et al., 2017</a>).</p><div class="eq">\[\alpha^c_k=\frac{1}{Z}\sum_{i,j}\frac{\partial z_c}{\partial A^k_{ij}},\qquad L^c=\mathrm{ReLU}\Big(\sum_k\alpha^c_kA^k\Big)\]</div></div>
+<div><h3>Transferencia de aprendizaje</h3><p>Una CNN preentrenada en un conjunto grande ya trae filtros genéricos en sus primeras capas. Se congela esa parte y se reentrena la cabeza, o se ajusta toda la red con una tasa baja. Es la práctica habitual cuando hay pocos datos etiquetados, como en imagen médica (<a href="https://papers.nips.cc/paper_files/paper/2014/hash/532a2f85b6977104bc93f8580abbb330-Abstract.html" rel="noopener">Yosinski et al., 2014</a>).</p></div>
+<div><h3>De parches a imágenes enormes</h3><p>Una lámina de patología digital tiene miles de millones de píxeles. La CNN se aplica a parches, cada parche se resume en un vector y un modelo de agregación (por ejemplo, aprendizaje de múltiples instancias con atención, <a href="https://proceedings.mlr.press/v80/ilse18a.html" rel="noopener">Ilse et al., 2018</a>) combina los vectores para decidir a nivel de lámina.</p></div>
 </div>
 </div></section>
 
-<footer class="band sec alt"><div class="wrap">
+<style>
+.refs{margin:12px 0 0;padding-left:1.4em;display:grid;gap:8px;max-width:80ch}
+.refs li{font-size:15px;color:var(--mute);line-height:1.5;overflow-wrap:anywhere}
+</style>
+<section class="band sec alt" id="referencias"><div class="wrap">
+<h2>Referencias</h2>
+<p>Los trabajos originales detrás de cada sección, en orden cronológico. Los enlaces van al DOI, a arXiv, a las actas oficiales o a la página del autor.</p>
+<ol class="refs">
+<li id="ref-rumelhart">Rumelhart, D. E., Hinton, G. E. y Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>, 323(6088), 533–536. <a href="https://doi.org/10.1038/323533a0" rel="noopener">DOI 10.1038/323533a0</a></li>
+<li id="ref-lecun89">LeCun, Y., Boser, B., Denker, J. S. et al. (1989). Backpropagation applied to handwritten zip code recognition. <i>Neural Computation</i>, 1(4), 541–551. <a href="https://doi.org/10.1162/neco.1989.1.4.541" rel="noopener">DOI 10.1162/neco.1989.1.4.541</a></li>
+<li id="ref-lecun98">LeCun, Y., Bottou, L., Bengio, Y. y Haffner, P. (1998). Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>, 86(11), 2278–2324. <a href="https://doi.org/10.1109/5.726791" rel="noopener">DOI 10.1109/5.726791</a></li>
+<li id="ref-nair10">Nair, V. y Hinton, G. E. (2010). Rectified linear units improve restricted Boltzmann machines. <i>Proceedings of the 27th International Conference on Machine Learning (ICML)</i>. <a href="https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf" rel="noopener">página de G. Hinton, Universidad de Toronto</a></li>
+<li id="ref-alexnet">Krizhevsky, A., Sutskever, I. y Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 25. <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-maas13">Maas, A. L., Hannun, A. Y. y Ng, A. Y. (2013). Rectifier nonlinearities improve neural network acoustic models. <i>Proceedings of the 30th International Conference on Machine Learning (ICML)</i>. <a href="https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf" rel="noopener">página de A. Maas, Universidad de Stanford</a></li>
+<li id="ref-sutskever13">Sutskever, I., Martens, J., Dahl, G. y Hinton, G. (2013). On the importance of initialization and momentum in deep learning. <i>Proceedings of the 30th International Conference on Machine Learning (ICML)</i>, PMLR 28, 1139–1147. <a href="https://proceedings.mlr.press/v28/sutskever13.html" rel="noopener">PMLR</a></li>
+<li id="ref-nin">Lin, M., Chen, Q. y Yan, S. (2013). Network in network. <i>International Conference on Learning Representations (ICLR)</i>, 2014. <a href="https://arxiv.org/abs/1312.4400" rel="noopener">arXiv:1312.4400</a></li>
+<li id="ref-yosinski">Yosinski, J., Clune, J., Bengio, Y. y Lipson, H. (2014). How transferable are features in deep neural networks?. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 27. <a href="https://papers.nips.cc/paper_files/paper/2014/hash/532a2f85b6977104bc93f8580abbb330-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-srivastava">Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I. y Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <i>Journal of Machine Learning Research</i>, 15. <a href="https://www.jmlr.org/papers/v15/srivastava14a.html" rel="noopener">JMLR</a></li>
+<li id="ref-adam">Kingma, D. P. y Ba, J. (2014). Adam: A method for stochastic optimization. <i>International Conference on Learning Representations (ICLR)</i>, 2015. <a href="https://arxiv.org/abs/1412.6980" rel="noopener">arXiv:1412.6980</a></li>
+<li id="ref-vgg">Simonyan, K. y Zisserman, A. (2014). Very deep convolutional networks for large-scale image recognition. Preprint de arXiv. <a href="https://arxiv.org/abs/1409.1556" rel="noopener">arXiv:1409.1556</a></li>
+<li id="ref-ioffe">Ioffe, S. y Szegedy, C. (2015). Batch normalization: Accelerating deep network training by reducing internal covariate shift. <i>Proceedings of the 32nd International Conference on Machine Learning (ICML)</i>, PMLR 37, 448–456. <a href="https://proceedings.mlr.press/v37/ioffe15.html" rel="noopener">PMLR</a></li>
+<li id="ref-heinit">He, K., Zhang, X., Ren, S. y Sun, J. (2015). Delving deep into rectifiers: Surpassing human-level performance on ImageNet classification. <i>IEEE International Conference on Computer Vision (ICCV)</i>, 1026–1034. <a href="https://doi.org/10.1109/ICCV.2015.123" rel="noopener">DOI 10.1109/ICCV.2015.123</a></li>
+<li id="ref-yu">Yu, F. y Koltun, V. (2015). Multi-scale context aggregation by dilated convolutions. <i>International Conference on Learning Representations (ICLR)</i>, 2016. <a href="https://arxiv.org/abs/1511.07122" rel="noopener">arXiv:1511.07122</a></li>
+<li id="ref-resnet">He, K., Zhang, X., Ren, S. y Sun, J. (2016). Deep residual learning for image recognition. <i>IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 770–778. <a href="https://doi.org/10.1109/CVPR.2016.90" rel="noopener">DOI 10.1109/CVPR.2016.90</a></li>
+<li id="ref-luo">Luo, W., Li, Y., Urtasun, R. y Zemel, R. (2016). Understanding the effective receptive field in deep convolutional neural networks. <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 29. <a href="https://papers.nips.cc/paper_files/paper/2016/hash/c8067ad1937f728f51288b3eb986afaa-Abstract.html" rel="noopener">actas de NeurIPS</a></li>
+<li id="ref-dumoulin">Dumoulin, V. y Visin, F. (2016). A guide to convolution arithmetic for deep learning. Preprint de arXiv. <a href="https://arxiv.org/abs/1603.07285" rel="noopener">arXiv:1603.07285</a></li>
+<li id="ref-gelu">Hendrycks, D. y Gimpel, K. (2016). Gaussian error linear units (GELUs). Preprint de arXiv. <a href="https://arxiv.org/abs/1606.08415" rel="noopener">arXiv:1606.08415</a></li>
+<li id="ref-gradcam">Selvaraju, R. R., Cogswell, M., Das, A. et al. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. <i>IEEE International Conference on Computer Vision (ICCV)</i>, 618–626. <a href="https://doi.org/10.1109/iccv.2017.74" rel="noopener">DOI 10.1109/ICCV.2017.74</a></li>
+<li id="ref-mobilenet">Howard, A. G., Zhu, M., Chen, B. et al. (2017). MobileNets: Efficient convolutional neural networks for mobile vision applications. Preprint de arXiv. <a href="https://arxiv.org/abs/1704.04861" rel="noopener">arXiv:1704.04861</a></li>
+<li id="ref-ilse">Ilse, M., Tomczak, J. M. y Welling, M. (2018). Attention-based deep multiple instance learning. <i>Proceedings of the 35th International Conference on Machine Learning (ICML)</i>, PMLR 80, 2127–2136. <a href="https://proceedings.mlr.press/v80/ilse18a.html" rel="noopener">PMLR</a></li>
+</ol>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
 <p>La red, los datos sintéticos y todos los cálculos de esta página están escritos en JavaScript sin bibliotecas de aprendizaje profundo, y corren en tu navegador. Las fórmulas se muestran con KaTeX.</p>
 </div></footer>
 
