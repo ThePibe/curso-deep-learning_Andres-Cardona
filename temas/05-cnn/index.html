@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de redes convolucionales</title>
+<meta name="claude:search" content="Simulador académico interactivo que explica paso a paso cómo funciona una red neuronal convolucional (CNN): tensores, convolución con padding y stride, parámetros, activaciones, pooling, campo receptivo, capa densa con softmax, retropropagación y entrenamiento en vivo. Se dibujan trazos, se editan kernels y capas y se ven mapas de activación y cálculos numéricos. Fondo ciruela oscuro con acentos rosa, al estilo de un laboratorio de aprendizaje profundo o un explicador visual de deep learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#20132a;--panel:#2a1a33;--line:#3e2c49;--ink:#fff;--mute:#cbbfd5;--rose:#ff8fa3;--dusk:#8f7aa8;--lav:#b9a6d6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0 0 .5em}
+h2{font-weight:300;font-size:clamp(32px,4.4vw,48px)}h3{font-weight:600;font-size:19px;line-height:1.3;margin:1.4em 0 .5em}
+p{margin:0 0 .9em;max-width:68ch}a{color:var(--rose)}b{font-weight:600}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#33213d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--dusk)}button.pri{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}input[type=range]{padding:0;background:none;border:0;accent-color:var(--rose);width:100%}
+.scroll,pre{overflow-x:auto}.small{font-size:14px;color:var(--mute)}.num{font-variant-numeric:tabular-nums}.acc{color:var(--rose)}
+canvas.px{image-rendering:pixelated;display:block;width:100%;aspect-ratio:1}figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin:4px 0}
+.g{display:grid;gap:2px;--c:30px;width:max-content}.g span{height:var(--c);display:grid;place-items:center;font-size:13px;border-radius:3px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.95);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:2px;padding:6px max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+nav a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;border-radius:8px;font-size:15px}nav a:hover{color:#fff;background:#33213d}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav aria-label="Secciones"><div class="scroll">
+<a href="../../">← Curso</a><a href="#top">Red viva</a><a href="#tensor">Tensor</a><a href="#conv">Convolución</a><a href="#params">Canales y parámetros</a><a href="#act">Activación</a><a href="#pool">Pooling</a><a href="#rf">Campo receptivo</a><a href="#cls">Clasificación</a><a href="#bp">Retropropagación</a><a href="#train">Entrenamiento</a><a href="#mas">Más allá</a>
+</div></nav>
+
+<style>
+.hero h1{font-weight:300;font-size:clamp(34px,5vw,54px);max-width:18ch}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.pipe{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:clamp(10px,1.6vw,22px);margin-top:26px;align-items:start}
+.st{border-left:1px solid var(--line);padding-left:clamp(8px,1vw,14px)}.st:first-child{border:0;padding:0}
+.st .lb{font-size:14px;color:var(--mute);line-height:1.3;min-height:2.6em;margin-bottom:8px}.st .lb b{color:#fff;display:block}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#draw{border-radius:10px;cursor:crosshair;touch-action:none;outline:1px solid var(--line)}
+.hb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hb button{padding:0 10px;font-size:15px}
+.pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin-bottom:12px;font-size:15px}.pb i{grid-column:1/-1;height:10px;background:#33213d;border-radius:5px;overflow:hidden}
+.pb em{display:block;height:100%;background:var(--dusk);transition:width .15s}.pb em.top{background:var(--rose)}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.st{border:0;padding:0}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+<h1>Simulador de redes convolucionales</h1>
+<p class="lead">Dibuja un trazo en la cuadrícula y sigue cómo una CNN pequeña lo transforma capa por capa hasta asignarle una clase. La red se escribió desde cero y se entrena en tu navegador mientras lees; cada sección de abajo abre una de sus piezas.</p>
+<div class="pipe">
+ <div class="st"><div class="lb"><b>Entrada</b>1 × 16 × 16, dibuja aquí</div><canvas id="draw" class="px" width="16" height="16" aria-label="Lienzo de dibujo de 16 por 16 píxeles"></canvas>
+  <div class="hb"><button id="hClear">Borrar</button><button data-ex="0">Horizontal</button><button data-ex="1">Vertical</button><button data-ex="2">Diagonal</button><button data-ex="3">Anillo</button></div></div>
+ <div class="st"><div class="lb"><b>Conv 3×3 + ReLU</b>6 × 16 × 16</div><div class="maps" id="m1"></div></div>
+ <div class="st"><div class="lb"><b>Max-pool 2×2</b>6 × 8 × 8</div><div class="maps" id="m2"></div></div>
+ <div class="st"><div class="lb"><b>Conv 3×3 + ReLU</b>8 × 8 × 8</div><div class="maps" id="m3"></div></div>
+ <div class="st"><div class="lb"><b>Max-pool 2×2</b>8 × 4 × 4</div><div class="maps" id="m4"></div></div>
+ <div class="st"><div class="lb"><b>Densa + softmax</b>128 → 4 probabilidades</div><div id="probs"></div></div>
+</div>
+<p class="small num" id="hstat" style="margin-top:16px">Preparando la red…</p>
+</div></header>
+
+<style>
+.sec{border-top:1px solid var(--line)}.sec.alt{background:var(--bg2)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.lab{background:var(--panel);border-radius:14px;padding:clamp(14px,2vw,24px)}
+.eq{background:#2a1a33;border-radius:10px;padding:4px 14px;overflow-x:auto;margin:0 0 1em;max-width:68ch}.alt .eq{background:#2d1c37}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+label.f{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.calc{font-size:15px;background:#1f1226;border-radius:8px;padding:10px 12px;overflow-x:auto;font-variant-numeric:tabular-nums;max-width:none}
+.g span.win{outline:2px solid var(--rose);outline-offset:-1px}.g span.pick{box-shadow:inset 0 0 0 4px #fff}
+.g span.pad{opacity:.45;outline:1px dashed var(--dusk);outline-offset:-1px}.g span.pad.win{opacity:.8;outline:2px solid var(--rose)}
+.g span.hid{background:transparent!important;color:transparent!important;outline:1px dashed var(--line);outline-offset:-1px}
+.g span.hl{box-shadow:inset 0 0 0 3px #fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.kv{display:flex;flex-wrap:wrap;gap:18px 28px;margin:6px 0 14px}.kv div{font-size:14px;color:var(--mute)}.kv b{display:block;font:300 clamp(26px,3vw,36px)/1.1 "Inter Tight",Inter,sans-serif;color:#fff}
+</style>
+
+<section class="band sec alt" id="tensor"><div class="wrap cols">
+<div>
+<h2>La imagen es un tensor</h2>
+<p>Para la red, una imagen no tiene formas: tiene números. Una imagen en escala de grises de H × W píxeles es una matriz; una imagen en color añade una dimensión de canales (R, G, B) y un lote de imágenes añade una cuarta. PyTorch ordena el lote como N × C × H × W; TensorFlow, por defecto, como N × H × W × C.</p>
+<div class="eq">\[\mathbf{X}\in\mathbb{R}^{N\times C\times H\times W}\]</div>
+<p>Antes de entrar, los valores se escalan a [0, 1] y suelen estandarizarse por canal con la media y la desviación estándar del conjunto de entrenamiento. Así las entradas quedan centradas y la magnitud de los gradientes se parece entre canales, lo que permite usar una sola tasa de aprendizaje para todos los pesos.</p>
+<div class="eq">\[\hat{x}_{c,i,j}=\frac{x_{c,i,j}-\mu_c}{\sigma_c}\]</div>
+<p>Las estadísticas se calculan sólo en entrenamiento y se reutilizan tal cual en validación y prueba; calcularlas sobre todo el conjunto filtra información del conjunto de prueba.</p>
+</div>
+<div class="lab">
+<div class="ctl"><button id="tzNorm">Ver estandarizada</button><span class="small num" id="tzStat"></span></div>
+<div class="scroll"><div id="tzGrid"></div></div>
+<p class="small" style="margin-top:8px">Es la misma entrada que dibujaste arriba: 256 números. Dibuja otra cosa y la matriz cambia.</p>
+<h3>Una imagen en color: tres canales</h3>
+<div class="fig" id="rgbFig"></div>
+<p class="small" style="margin-top:10px">Tensor de 3 × 8 × 8 = 192 valores. La primera convolución recibe los tres canales a la vez y suma sobre ellos.</p>
+</div>
+</div></section>
+
+<style>
+.cvrow{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-start;margin-bottom:12px}
+.cvrow .g{--c:27px}
+.kin{display:grid;grid-template-columns:repeat(3,64px);gap:4px}.kin input{width:64px;padding:0 6px;text-align:center}
+</style>
+<section class="band sec" id="conv"><div class="wrap cols">
+<div>
+<h2>Convolución: un filtro que se desliza</h2>
+<p>Una capa convolucional recorre la entrada con un filtro pequeño, el <b>kernel</b>. En cada posición multiplica elemento a elemento la ventana por el kernel, suma los productos y añade un sesgo. El resultado es un <b>mapa de características</b>: un número por posición, alto donde la ventana se parece al patrón del kernel.</p>
+<div class="eq">\[Y[i,j]=b+\sum_{m=0}^{K-1}\sum_{n=0}^{K-1}\tilde X[iS+m,\;jS+n]\;K[m,n]\]</div>
+<p>\(\tilde X\) es la entrada con <b>padding</b> \(P\) (ceros añadidos en el borde) y \(S\) es el <b>stride</b> o paso. El tamaño de salida en cada eje es:</p>
+<div class="eq">\[O=\left\lfloor\frac{W-K+2P}{S}\right\rfloor+1\]</div>
+<p>Con \(K=3,\;P=1,\;S=1\) el tamaño se conserva (padding «same»). Con \(S=2\) la resolución se reduce a la mitad, una alternativa al pooling que usan muchas arquitecturas modernas.</p>
+<p>Lo que las bibliotecas llaman convolución es en rigor <b>correlación cruzada</b>: el kernel no se rota 180°. Como los pesos se aprenden, la red puede representar lo mismo con cualquiera de las dos definiciones.</p>
+<h3>Dos supuestos que definen la capa</h3>
+<p><b>Conectividad local:</b> cada salida depende sólo de una ventana pequeña. <b>Pesos compartidos:</b> el mismo kernel se aplica en todas las posiciones. Juntos dan <b>equivariancia a la traslación</b>: si el patrón se desplaza en la entrada, su respuesta se desplaza igual en el mapa, y un detector de bordes aprendido en una esquina funciona en todas.</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Kernel<select id="kPre"></select></label>
+ <label class="f">Stride S<select id="cvS"><option>1</option><option>2</option></select></label>
+ <label class="f">Padding P<select id="cvP"><option>0</option><option>1</option></select></label>
+ <label class="f">Sesgo b<input type="number" id="cvB" step="0.1" value="0" style="width:90px"></label>
+ <label class="f">Entrada<select id="xPre"><option value="cuadrado">Cuadrado</option><option value="diagonal">Diagonal</option><option value="cruz">Cruz</option><option value="azar">Al azar</option></select></label>
+</div>
+<div class="cvrow">
+ <figure><figcaption>Entrada (clic cambia un píxel)</figcaption><div id="cvIn"></div></figure>
+ <figure><figcaption>Kernel 3×3, editable</figcaption><div id="kIn" class="kin"></div></figure>
+ <figure><figcaption>Mapa de salida</figcaption><div id="cvOut"></div></figure>
+</div>
+<div class="ctl"><button id="cvPrev">Anterior</button><button id="cvNext" class="pri">Siguiente</button><button id="cvPlay">Reproducir</button><button id="cvAll">Completar</button><button id="cvRst">Reiniciar</button></div>
+<p class="calc" id="cvCalc"></p>
+<p class="small num" id="cvSize"></p>
+<h3>El mismo kernel sobre una escena de 64 × 64</h3>
+<div class="two"><figure><canvas id="scIn" class="px"></canvas><figcaption>Entrada</figcaption></figure><figure><canvas id="scOut" class="px"></canvas><figcaption>Salida: rosa positivo, lila negativo</figcaption></figure></div>
+</div>
+</div></section>
+
+<style>
+.bars .br{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:10px;font-size:15px}
+.bars .br i{height:22px;background:#1f1226;border-radius:4px;overflow:hidden}.bars .br em{display:block;height:100%;background:var(--dusk)}.bars .br em.c{background:var(--rose)}
+.bars .br span.v{grid-column:2;font-size:14px;color:var(--mute)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 14px;margin-bottom:14px}.pg input,.pg select{width:100%}
+@media(max-width:600px){.bars .br{grid-template-columns:minmax(0,1fr)}.bars .br span.v{grid-column:1}}
+</style>
+<section class="band sec alt" id="params"><div class="wrap cols">
+<div>
+<h2>Canales, filtros y parámetros</h2>
+<p>Con \(C_{in}\) canales de entrada, cada filtro es un bloque \(K\times K\times C_{in}\) que suma sobre todos los canales. Una capa con \(C_{out}\) filtros produce \(C_{out}\) mapas, que forman los canales de la capa siguiente.</p>
+<div class="eq">\[Y_o[i,j]=b_o+\sum_{c=1}^{C_{in}}\sum_{m,n}\tilde X_c[iS+m,\,jS+n]\;W_{o,c}[m,n]\]</div>
+<p>De ahí salen dos cuentas que conviene hacer de memoria al leer cualquier arquitectura:</p>
+<div class="eq">\[\#\theta=(K^2C_{in}+1)\,C_{out}\qquad \text{MACs}=H_{out}W_{out}\,K^2C_{in}C_{out}\]</div>
+<p>El número de parámetros no depende del tamaño de la imagen; el cómputo sí. Una capa densa que conectara las mismas entradas con las mismas salidas tendría \(HWC_{in}\cdot H_{out}W_{out}C_{out}\) pesos: el compartir pesos es lo que hace viable procesar imágenes.</p>
+<h3>Variantes que cambian la cuenta</h3>
+<p><b>Dilatación \(d\):</b> deja huecos entre los elementos del kernel; el tamaño efectivo pasa a \(d(K-1)+1\) sin añadir pesos. <b>Convolución 1×1:</b> sólo mezcla canales en cada píxel; sirve para reducir o ampliar \(C\). <b>Separable en profundidad</b> (MobileNet): un filtro \(K\times K\) por canal seguido de una 1×1, con \(K^2C_{in}+C_{in}C_{out}\) pesos.</p>
+<div class="eq">\[H_{out}=\left\lfloor\frac{H+2P-d(K-1)-1}{S}\right\rfloor+1\]</div>
+</div>
+<div class="lab">
+<div class="pg">
+ <label class="f">Alto y ancho H = W <span class="num" id="pHv"></span><input type="range" id="pH" min="4" max="256" value="56"></label>
+ <label class="f">Canales de entrada<input type="number" id="pCi" min="1" max="2048" value="64"></label>
+ <label class="f">Filtros (canales de salida)<input type="number" id="pCo" min="1" max="2048" value="128"></label>
+ <label class="f">Kernel K<select id="pK"><option>1</option><option selected>3</option><option>5</option><option>7</option></select></label>
+ <label class="f">Stride S<select id="pS"><option>1</option><option>2</option><option>3</option></select></label>
+ <label class="f">Padding P<select id="pP"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+ <label class="f">Dilatación d<select id="pD"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+</div>
+<div class="kv" id="pKv"></div>
+<p class="calc" id="pForm"></p>
+<h3>Parámetros para la misma transformación (escala logarítmica)</h3>
+<div class="bars" id="pBars"></div>
+</div>
+</div></section>
+
+<style>
+#actPlot{width:100%;height:240px;display:block}
+</style>
+<section class="band sec" id="act"><div class="wrap cols">
+<div>
+<h2>Activación: la no linealidad</h2>
+<p>La convolución es lineal. Sin una función no lineal entre capas, apilar diez convoluciones equivale a una sola (la composición de operadores lineales es lineal) y la profundidad no aporta nada. La activación se aplica elemento a elemento sobre cada mapa.</p>
+<div class="eq">\[\mathrm{ReLU}(x)=\max(0,x)\qquad \mathrm{Leaky}(x)=\max(\alpha x,x)\]</div>
+<div class="eq">\[\sigma(x)=\frac{1}{1+e^{-x}}\qquad \tanh(x)\qquad \mathrm{GELU}(x)=x\,\Phi(x)\]</div>
+<p>Lo que importa al entrenar es la <b>derivada</b>, porque multiplica al gradiente en cada capa. La sigmoide tiene \(\sigma'(x)\le 0.25\): tras muchas capas el producto se hace diminuto (<b>desvanecimiento del gradiente</b>). ReLU tiene derivada 1 en la parte positiva y deja pasar el gradiente sin atenuarlo, pero una unidad que queda siempre en la parte negativa deja de aprender («ReLU muerta»); Leaky ReLU y GELU evitan ese corte total.</p>
+<p>ReLU también produce mapas <b>dispersos</b>: muchas posiciones valen exactamente cero, como verás a la derecha.</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Función<select id="acF"><option value="relu">ReLU</option><option value="leaky">Leaky ReLU</option><option value="sig">Sigmoide</option><option value="tanh">Tanh</option><option value="gelu">GELU</option></select></label>
+ <label class="f" style="flex:1;min-width:180px">α de Leaky ReLU: <span class="num" id="acAv"></span><input type="range" id="acA" min="0.01" max="0.3" step="0.01" value="0.1"></label>
+</div>
+<svg id="actPlot" role="img" aria-label="Gráfica de la función de activación y su derivada"></svg>
+<h3>Sobre un mapa real (Sobel X aplicado a la escena)</h3>
+<div class="two"><figure><canvas id="acPre" class="px"></canvas><figcaption>Antes: valores con signo</figcaption></figure><figure><canvas id="acPost" class="px"></canvas><figcaption>Después de la activación</figcaption></figure></div>
+<p class="small num" id="acStat" style="margin-top:10px"></p>
+</div>
+</div></section>
+
+<section class="band sec alt" id="pool"><div class="wrap cols">
+<div>
+<h2>Pooling: resumir vecindarios</h2>
+<p>El pooling reduce la resolución espacial resumiendo cada ventana en un número. Baja el cómputo de las capas siguientes, amplía el campo receptivo y da cierta tolerancia a desplazamientos pequeños: si el máximo se mueve un píxel dentro de la ventana, la salida no cambia.</p>
+<div class="eq">\[Y[i,j]=\max_{(m,n)\in R_{ij}}X[m,n]\qquad Y[i,j]=\frac{1}{k^2}\sum_{(m,n)\in R_{ij}}X[m,n]\]</div>
+<p>No tiene parámetros. Su retropropagación es instructiva: en <b>max-pooling</b> el gradiente de cada salida vuelve sólo a la posición que ganó (el argmax) y el resto recibe cero; en <b>average-pooling</b> se reparte \(\delta/k^2\) entre toda la ventana. Si las ventanas se solapan (stride menor que \(k\)), las contribuciones se suman.</p>
+<p>Las redes modernas suelen sustituir el aplanado final por <b>global average pooling</b>: un promedio por canal que produce un vector de longitud \(C\) sin importar el tamaño de la imagen.</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Tipo<select id="plT"><option value="max">Máximo</option><option value="avg">Promedio</option></select></label>
+ <label class="f">Ventana k<select id="plK"><option>2</option><option>3</option></select></label>
+ <label class="f">Stride s<select id="plS"><option>1</option><option selected>2</option><option>3</option></select></label>
+ <button id="plNew">Nuevos valores</button>
+</div>
+<div class="fig">
+ <figure><figcaption>Entrada 6 × 6</figcaption><div id="plIn"></div></figure>
+ <figure><figcaption>Salida (clic en una celda)</figcaption><div id="plOut"></div></figure>
+ <figure><figcaption>Gradiente hacia la entrada, con δ = 1 en cada salida</figcaption><div id="plBack"></div></figure>
+</div>
+<p class="small num" id="plSize" style="margin-top:12px"></p>
+</div>
+</div></section>
+
+<style>
+#rf table{border-collapse:collapse;font-size:15px;width:100%}#rf th,#rf td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+#rf th{font-weight:500;color:var(--mute);font-size:14px}#rf td input{width:64px;padding:0 6px}#rf td select{padding:0 6px}
+#rf tr.sel td{background:#3a2444}#rf tr{cursor:pointer}#rf tfoot td{font-weight:600}
+#rfSvg{width:100%;max-width:340px;display:block}
+</style>
+<section class="band sec" id="rf"><div class="wrap cols">
+<div>
+<h2>Campo receptivo y jerarquía</h2>
+<p>El <b>campo receptivo</b> de una unidad es la región de la entrada que puede influir en su valor. Una conv 3×3 ve 3 × 3 píxeles; la siguiente conv 3×3 ve 3 × 3 posiciones de la primera, es decir 5 × 5 píxeles. Cada pooling o stride multiplica el «salto» \(j\) entre unidades vecinas, y desde ahí cada capa crece más rápido.</p>
+<div class="eq">\[r_\ell=r_{\ell-1}+(k^{\text{ef}}_\ell-1)\,j_{\ell-1},\qquad j_\ell=j_{\ell-1}\,s_\ell,\qquad r_0=j_0=1\]</div>
+<p>con \(k^{\text{ef}}=d(k-1)+1\). Esto explica la jerarquía que se observa al visualizar redes entrenadas: las primeras capas responden a bordes y colores, las intermedias a texturas y motivos, las profundas a partes y objetos.</p>
+<p>Dos convs 3×3 seguidas cubren 5 × 5 con \(2\cdot 9C^2=18C^2\) pesos frente a \(25C^2\) de una 5×5, y añaden una no linealidad intermedia: el argumento de diseño de VGG. Ojo: el campo receptivo <b>efectivo</b> es menor que el teórico, porque la influencia se concentra en el centro con forma casi gaussiana (Luo et al., 2016).</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Arquitectura<select id="rfPre"><option value="sim">La red de este simulador</option><option value="lenet">LeNet-5 (conexión completa)</option><option value="vgg">VGG-16, primeros tres bloques</option><option value="dil">Convs dilatadas 1-2-4-8</option></select></label>
+ <label class="f">Entrada H<input type="number" id="rfH" min="1" max="1024" style="width:96px"></label>
+ <label class="f">Canales<input type="number" id="rfC" min="1" max="64" style="width:84px"></label>
+ <button id="rfAddC">Añadir conv</button><button id="rfAddP">Añadir pool</button>
+</div>
+<div class="scroll"><table><thead><tr><th>Tipo</th><th>k</th><th>s</th><th>p</th><th>d</th><th>Filtros</th><th>Salida</th><th>Parámetros</th><th>Campo r.</th><th>Salto</th><th></th></tr></thead><tbody id="rfBody"></tbody><tfoot><tr><td colspan="7">Total</td><td class="num" id="rfTot"></td><td colspan="3" class="num" id="rfTotM"></td></tr></tfoot></table></div>
+<div class="fig" style="margin-top:16px"><svg id="rfSvg" role="img" aria-label="Campo receptivo de cada capa sobre la entrada"></svg><p id="rfTxt" style="flex:1;min-width:200px"></p></div>
+</div>
+</div></section>
+
+<style>
+.smr{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:2px 12px;align-items:center;margin-bottom:12px;font-size:15px}
+.smr i{grid-column:2/4;height:12px;background:#1f1226;border-radius:6px;overflow:hidden}.smr em{display:block;height:100%;background:var(--dusk)}.smr em.y{background:var(--rose)}
+.smr .gz{grid-column:1/-1;font-size:14px;color:var(--mute)}
+</style>
+<section class="band sec alt" id="cls"><div class="wrap cols">
+<div>
+<h2>Del mapa a la decisión</h2>
+<p>Tras la última capa convolucional, el tensor \(C\times H\times W\) se <b>aplana</b> a un vector (aquí 8 × 4 × 4 = 128 valores) o se reduce con global average pooling. Una capa densa lo convierte en un <b>logit</b> por clase:</p>
+<div class="eq">\[\mathbf z=W\mathbf f+\mathbf b,\qquad p_k=\frac{e^{z_k/T}}{\sum_{j}e^{z_j/T}}\]</div>
+<p>Softmax convierte los logits en probabilidades positivas que suman 1. La temperatura \(T\) controla lo concentrada que queda la distribución: \(T<1\) la afila, \(T>1\) la aplana (se usa en calibración y destilación). Sumar una constante a todos los logits no cambia nada.</p>
+<p>La pérdida de <b>entropía cruzada</b> castiga la probabilidad asignada a la clase correcta \(y\), y su gradiente respecto a los logits es sorprendentemente simple:</p>
+<div class="eq">\[\mathcal L=-\log p_y,\qquad \frac{\partial\mathcal L}{\partial z_k}=\frac{p_k-\mathbb 1[k=y]}{T}\]</div>
+<p>Ese vector «predicción menos verdad» es la señal de error que se propaga hacia atrás por toda la red.</p>
+</div>
+<div class="lab">
+<div class="ctl">
+ <label class="f">Clase verdadera y<select id="smY"></select></label>
+ <label class="f" style="flex:1;min-width:180px">Temperatura T: <span class="num" id="smTv"></span><input type="range" id="smT" min="0.1" max="5" step="0.1" value="1"></label>
+ <button id="smNet">Usar logits de la red</button>
+</div>
+<div id="smSl" class="pg"></div>
+<div id="smOut"></div>
+<div class="kv" id="smKv"></div>
+</div>
+</div></section>
+
+<style>
+#bp .fig{gap:14px 20px}#bp .g{--c:34px}
+</style>
+<section class="band sec" id="bp"><div class="wrap cols">
+<div>
+<h2>Retropropagación en la convolución</h2>
+<p>El entrenamiento necesita \(\partial\mathcal L/\partial\theta\) para cada peso. La regla de la cadena lo resuelve capa por capa, de la salida a la entrada. Si \(\delta=\partial\mathcal L/\partial Y\) llega desde arriba a una convolución (stride 1, sin padding):</p>
+<div class="eq">\[\frac{\partial\mathcal L}{\partial K[m,n]}=\sum_{i,j}\delta[i,j]\;X[i+m,\,j+n]\]</div>
+<p>es decir, el gradiente del kernel es la <b>correlación de la entrada con δ</b>: cada peso acumula lo que vio en todas las posiciones, ponderado por el error que causó allí. Hacia la entrada:</p>
+<div class="eq">\[\frac{\partial\mathcal L}{\partial X[a,b]}=\sum_{i,j}\delta[i,j]\;K[a-i,\,b-j]\]</div>
+<p>que es una <b>convolución completa de δ con el kernel rotado 180°</b>. El sesgo recibe \(\sum_{i,j}\delta[i,j]\). Antes de llegar aquí, δ pasó por la activación (se multiplica por \(f'(z)\); en ReLU, se anula donde \(z\le 0\)) y por el pooling (enrutado al argmax).</p>
+<p>Con los gradientes del lote, el descenso de gradiente con momento actualiza cada peso:</p>
+<div class="eq">\[v\leftarrow\mu v-\eta\,\nabla_\theta\mathcal L,\qquad \theta\leftarrow\theta+v\]</div>
+<p>Adam añade una escala por parámetro a partir de medias móviles del gradiente y de su cuadrado.</p>
+</div>
+<div class="lab">
+<div class="ctl"><button id="bpNew">Nuevos valores</button><span class="small">Haz clic en una celda de ∂L/∂K o de ∂L/∂X para ver su suma.</span></div>
+<div class="fig">
+ <figure><figcaption>Entrada X (4 × 4)</figcaption><div id="bpX"></div></figure>
+ <figure><figcaption>Kernel K</figcaption><div id="bpK"></div></figure>
+ <figure><figcaption>Salida Y = X ⋆ K</figcaption><div id="bpY"></div></figure>
+ <figure><figcaption>δ = ∂L/∂Y (llega de arriba)</figcaption><div id="bpD"></div></figure>
+</div>
+<p class="calc" id="bpCalc" style="margin-top:14px"></p>
+<div class="fig">
+ <figure><figcaption>∂L/∂K</figcaption><div id="bpdK"></div></figure>
+ <figure><figcaption>∂L/∂X</figcaption><div id="bpdX"></div></figure>
+ <figure><figcaption>K rotado 180°</figcaption><div id="bpKr"></div></figure>
+ <figure><figcaption>K tras un paso, η = 0.1</figcaption><div id="bpKn"></div></figure>
+</div>
+<p class="small num" id="bpB" style="margin-top:10px"></p>
+</div>
+</div></section>
+
+<style>
+#train .wide{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);margin-top:22px}
+@media(max-width:980px){#train .wide{grid-template-columns:minmax(0,1fr)}}
+#tChart{width:100%;height:240px;display:block}
+.kers{display:flex;flex-wrap:wrap;gap:12px}.kers .g{--c:32px}
+#tConf{border-collapse:collapse;font-size:14px}#tConf td,#tConf th{padding:0;text-align:center;font-weight:500}#tConf td{width:46px;height:38px;border:2px solid var(--panel)}#tConf th{color:var(--mute);padding:4px 6px;font-size:13px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}.gal figcaption{font-size:13px;line-height:1.25}.gal .bad{color:var(--rose);font-weight:600}
+</style>
+<section class="band sec alt" id="train"><div class="wrap">
+<div class="cols">
+<div>
+<h2>Entrenamiento en vivo</h2>
+<p>El ciclo es siempre el mismo: tomar un lote de \(B\) ejemplos, propagar hacia delante, promediar la pérdida, retropropagar y actualizar. Aquí los datos son trazos sintéticos de 16 × 16 de cuatro clases con posición, grosor, intensidad y ruido al azar. Los de entrenamiento se generan nuevos en cada lote; los 240 de prueba están fijos y nunca se usan para actualizar pesos.</p>
+<p>Los pesos se inicializan con el esquema de He, \(W\sim\mathcal N(0,\,2/n_{in})\), que mantiene la varianza de las activaciones al pasar por ReLU. La red completa tiene <b>1 016 parámetros</b>: 60 en la primera conv, 440 en la segunda y 516 en la capa densa.</p>
+<p>Prueba a reiniciar con una tasa de aprendizaje de 0.3: la pérdida diverge. Con 0.001 apenas se mueve. Observa cómo los kernels de la primera capa pasan de ruido a detectores de bordes orientados.</p>
+</div>
+<div class="lab">
+<div class="pg">
+ <label class="f">Tasa de aprendizaje η<select id="tLr"><option>0.001</option><option>0.003</option><option>0.01</option><option selected>0.03</option><option>0.1</option><option>0.3</option></select></label>
+ <label class="f">Momento μ: <span class="num" id="tMuV"></span><input type="range" id="tMu" min="0" max="0.95" step="0.05" value="0.9"></label>
+ <label class="f">Tamaño de lote B<select id="tB"><option>1</option><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+ <label class="f">Ruido en entrenamiento: <span class="num" id="tNV"></span><input type="range" id="tN" min="0" max="0.5" step="0.05" value="0.1"></label>
+</div>
+<div class="ctl"><button id="tRun" class="pri">Pausar</button><button id="tStep">Un paso</button><button id="tReset">Reiniciar pesos</button></div>
+<div class="kv" id="tKv"></div>
+<p class="small" id="tMsg"></p>
+</div>
+</div>
+<div class="wide">
+ <div>
+  <h3>Pérdida y exactitud</h3>
+  <svg id="tChart" role="img" aria-label="Curva de pérdida y exactitud durante el entrenamiento"></svg>
+  <h3>Kernels de la primera capa</h3>
+  <div class="kers" id="tKer"></div>
+ </div>
+ <div>
+  <h3>Matriz de confusión en prueba</h3>
+  <div class="scroll"><table id="tConf"></table></div>
+  <h3>Ejemplos de prueba</h3>
+  <div class="gal" id="tGal"></div>
+ </div>
+</div>
+</div></section>
+
+<style>
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,4vw,56px);margin-top:10px}
+.dl div{padding:14px 0;border-top:1px solid var(--line)}.dl h3{margin:0 0 .4em}.dl p{font-size:15.5px;margin:0 0 .5em}
+@media(max-width:800px){.dl{grid-template-columns:minmax(0,1fr)}}
+footer{color:var(--mute);font-size:14px}
+</style>
+<section class="band sec" id="mas"><div class="wrap">
+<h2>Más allá de la red mínima</h2>
+<p>Las CNN que se usan en la práctica añaden piezas que esta red de 1 016 parámetros no necesita, pero que aparecen en cualquier artículo del área.</p>
+<div class="dl">
+<div><h3>Normalización por lotes</h3><p>Normaliza cada canal con la media y varianza del lote y luego reescala con parámetros aprendidos. Permite tasas de aprendizaje más altas y redes más profundas (Ioffe y Szegedy, 2015). En inferencia usa medias móviles guardadas.</p><div class="eq">\[\hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\qquad y=\gamma\hat x+\beta\]</div></div>
+<div><h3>Conexiones residuales</h3><p>Cada bloque aprende una corrección sobre la identidad. El gradiente tiene un camino directo hacia atrás, lo que hizo entrenables redes de más de cien capas (He et al., 2016, ResNet).</p><div class="eq">\[\mathbf y=\mathcal F(\mathbf x;\theta)+\mathbf x\]</div></div>
+<div><h3>Regularización</h3><p><b>Weight decay</b> añade \(\lambda\lVert\theta\rVert^2\) a la pérdida. <b>Dropout</b> anula al azar una fracción \(p\) de activaciones en entrenamiento y escala el resto por \(1/(1-p)\). <b>Aumento de datos</b> (giros, recortes, cambios de color) incorpora invariancias que la arquitectura no garantiza: la convolución es equivariante a traslaciones, no a rotaciones ni a escalas.</p></div>
+<div><h3>Interpretabilidad con Grad-CAM</h3><p>Pondera cada mapa de la última capa conv por el promedio espacial de su gradiente respecto al logit de la clase \(c\) y produce un mapa de calor de dónde miró la red (Selvaraju et al., 2017).</p><div class="eq">\[\alpha^c_k=\frac{1}{Z}\sum_{i,j}\frac{\partial z_c}{\partial A^k_{ij}},\qquad L^c=\mathrm{ReLU}\Big(\sum_k\alpha^c_kA^k\Big)\]</div></div>
+<div><h3>Transferencia de aprendizaje</h3><p>Una CNN preentrenada en un conjunto grande ya trae filtros genéricos en sus primeras capas. Se congela esa parte y se reentrena la cabeza, o se ajusta toda la red con una tasa baja. Es la práctica habitual cuando hay pocos datos etiquetados, como en imagen médica.</p></div>
+<div><h3>De parches a imágenes enormes</h3><p>Una lámina de patología digital tiene miles de millones de píxeles. La CNN se aplica a parches, cada parche se resume en un vector y un modelo de agregación (por ejemplo, aprendizaje de múltiples instancias con atención) combina los vectores para decidir a nivel de lámina.</p></div>
+</div>
+</div></section>
+
+<footer class="band sec alt"><div class="wrap">
+<p>La red, los datos sintéticos y todos los cálculos de esta página están escritos en JavaScript sin bibliotecas de aprendizaje profundo, y corren en tu navegador. Las fórmulas se muestran con KaTeX.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const CL=['Horizontal','Vertical','Diagonal','Anillo'];
+const BG=[26,15,31],ROSE=[255,143,163],LAV=[185,166,214],WH=[255,255,255];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const gray=v=>mix(BG,WH,clamp(v,0,1));
+const heat=v=>{v=clamp(v,0,1);return v<.6?mix(BG,ROSE,v/.6):mix(ROSE,WH,(v-.6)/.4)};
+const dvg=v=>{v=clamp(v,-1,1);return v>=0?mix(BG,ROSE,v):mix(BG,LAV,-v)};
+const ink=c=>(c[0]*.299+c[1]*.587+c[2]*.114)>140?'#1a0f1f':'#fff';
+const fmt=(v,d=1)=>v.toFixed(d).replace(/^-(0(\.0+)?)$/,'$1');
+const big=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ');
+const sci=n=>n>=1e9?(n/1e9).toFixed(2)+' G':n>=1e6?(n/1e6).toFixed(2)+' M':n>=1e3?(n/1e3).toFixed(1)+' k':String(Math.round(n));
+const mabs=a=>{let m=1e-9;for(let i=0;i<a.length;i++){const t=Math.abs(a[i]);if(t>m)m=t}return m};
+function paint(cv,arr,h,w,f){if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h);
+ for(let i=0;i<h*w;i++){const c=f(arr[i]);im.data[4*i]=c[0];im.data[4*i+1]=c[1];im.data[4*i+2]=c[2];im.data[4*i+3]=255}ctx.putImageData(im,0,0)}
+function grid(arr,h,w,col,dec,cls){let s=`<div class="g" style="grid-template-columns:repeat(${w},var(--c))">`;
+ for(let i=0;i<h;i++)for(let j=0;j<w;j++){const v=arr[i*w+j],c=col(v);s+=`<span class="${cls?cls(i,j):''}" data-i="${i}" data-j="${j}" style="background:${css(c)};color:${ink(c)}">${dec==null?'':fmt(v,dec)}</span>`}
+ return s+'</div>'}
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function conv2(X,H,W,K,k,S,P,b){const O1=Math.floor((H-k+2*P)/S)+1,O2=Math.floor((W-k+2*P)/S)+1,Y=new Float32Array(O1*O2);
+ for(let i=0;i<O1;i++)for(let j=0;j<O2;j++){let s=b;for(let m=0;m<k;m++){const ii=i*S+m-P;if(ii<0||ii>=H)continue;for(let n=0;n<k;n++){const jj=j*S+n-P;if(jj<0||jj>=W)continue;s+=X[ii*W+jj]*K[m*k+n]}}Y[i*O2+j]=s}
+ return {Y,O1,O2}}
+
+/* ---------- datos sintéticos ---------- */
+function gen(cls,noise){const a=new Float32Array(256),r=(lo,hi)=>lo+Math.random()*(hi-lo);const I=r(.75,1),th=r(.55,1.05);
+ const stamp=(x,y)=>{for(let i=Math.max(0,Math.floor(y-2));i<=Math.min(15,Math.ceil(y+2));i++)for(let j=Math.max(0,Math.floor(x-2));j<=Math.min(15,Math.ceil(x+2));j++){const v=I*clamp(th+.5-Math.hypot(i-y,j-x),0,1);if(v>a[i*16+j])a[i*16+j]=v}};
+ const line=(x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*3)+1;for(let t=0;t<=n;t++)stamp(x0+(x1-x0)*t/n,y0+(y1-y0)*t/n)};
+ if(cls===0){const y=r(2,13);line(r(1,5),y,r(10,14.5),y+r(-.8,.8))}
+ else if(cls===1){const x=r(2,13);line(x,r(1,5),x+r(-.8,.8),r(10,14.5))}
+ else if(cls===2){const L=r(7,12),x0=r(1,14-L),s=Math.random()<.5,y0=s?r(1,14-L):r(1+L,14);line(x0,y0,x0+L,s?y0+L:y0-L)}
+ else{const R=r(2.6,5),cx=r(1.5+R,13.5-R),cy=r(1.5+R,13.5-R),n=Math.ceil(R*20);for(let t=0;t<n;t++){const q=t/n*2*Math.PI;stamp(cx+R*Math.cos(q),cy+R*Math.sin(q))}}
+ if(noise>0)for(let i=0;i<256;i++)a[i]=clamp(a[i]+noise*.5*randn(),0,1);
+ return a}
+
+/* ---------- red: conv(1→6) relu pool conv(6→8) relu pool dense(128→4) ---------- */
+let net;
+function newNet(){const he=(n,fan)=>Float32Array.from({length:n},()=>randn()*Math.sqrt(2/fan));
+ const P={W1:he(54,9),b1:new Float32Array(6),W2:he(432,54),b2:new Float32Array(8),W3:Float32Array.from({length:512},()=>randn()*Math.sqrt(1/128)),b3:new Float32Array(4)};
+ const V={},G={};for(const k in P){V[k]=new Float32Array(P[k].length);G[k]=new Float32Array(P[k].length)}
+ return {P,V,G,step:0,seen:0,hist:[],acch:[],ema:null,acc:0,conf:null,pred:null,dead:false}}
+function convF(x,ci,H,W,w,b,co){const y=new Float32Array(co*H*W);
+ for(let o=0;o<co;o++)for(let i=0;i<H;i++)for(let j=0;j<W;j++){let s=b[o];
+  for(let c=0;c<ci;c++)for(let m=0;m<3;m++){const ii=i+m-1;if(ii<0||ii>=H)continue;for(let n=0;n<3;n++){const jj=j+n-1;if(jj<0||jj>=W)continue;s+=x[(c*H+ii)*W+jj]*w[((o*ci+c)*3+m)*3+n]}}
+  y[(o*H+i)*W+j]=s}
+ return y}
+function convB(x,ci,H,W,w,co,dy,dw,db,needDx){const dx=needDx?new Float32Array(ci*H*W):null;
+ for(let o=0;o<co;o++)for(let i=0;i<H;i++)for(let j=0;j<W;j++){const g=dy[(o*H+i)*W+j];if(g===0)continue;db[o]+=g;
+  for(let c=0;c<ci;c++)for(let m=0;m<3;m++){const ii=i+m-1;if(ii<0||ii>=H)continue;for(let n=0;n<3;n++){const jj=j+n-1;if(jj<0||jj>=W)continue;const wi=((o*ci+c)*3+m)*3+n,xi=(c*H+ii)*W+jj;dw[wi]+=g*x[xi];if(dx)dx[xi]+=g*w[wi]}}}
+ return dx}
+const relu=a=>{const r=new Float32Array(a.length);for(let i=0;i<a.length;i++)r[i]=a[i]>0?a[i]:0;return r};
+function poolF(x,c,H,W){const h=H/2,w=W/2,y=new Float32Array(c*h*w),idx=new Int32Array(c*h*w);
+ for(let ch=0;ch<c;ch++)for(let i=0;i<h;i++)for(let j=0;j<w;j++){let best=-Infinity,bi=0;for(let di=0;di<2;di++)for(let dj=0;dj<2;dj++){const k=(ch*H+2*i+di)*W+2*j+dj;if(x[k]>best){best=x[k];bi=k}}const t=(ch*h+i)*w+j;y[t]=best;idx[t]=bi}
+ return {y,idx}}
+function softmax(z,T=1){let m=-Infinity;for(const v of z)if(v>m)m=v;const e=Array.from(z,v=>Math.exp((v-m)/T));const s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
+function forward(x){const P=net.P;
+ const z1=convF(x,1,16,16,P.W1,P.b1,6),a1=relu(z1),p1=poolF(a1,6,16,16);
+ const z2=convF(p1.y,6,8,8,P.W2,P.b2,8),a2=relu(z2),p2=poolF(a2,8,8,8);
+ const lg=new Float32Array(4);for(let k=0;k<4;k++){let s=P.b3[k];for(let i=0;i<128;i++)s+=P.W3[k*128+i]*p2.y[i];lg[k]=s}
+ return {x,z1,a1,p1,z2,a2,p2,lg,pr:softmax(lg)}}
+function backward(c,y){const P=net.P,G=net.G;const dz=c.pr.slice();dz[y]-=1;const df=new Float32Array(128);
+ for(let k=0;k<4;k++){G.b3[k]+=dz[k];for(let i=0;i<128;i++){G.W3[k*128+i]+=dz[k]*c.p2.y[i];df[i]+=dz[k]*P.W3[k*128+i]}}
+ const da2=new Float32Array(512);for(let t=0;t<128;t++)da2[c.p2.idx[t]]+=df[t];for(let i=0;i<512;i++)if(c.z2[i]<=0)da2[i]=0;
+ const dp1=convB(c.p1.y,6,8,8,P.W2,8,da2,G.W2,G.b2,true);
+ const da1=new Float32Array(1536);for(let t=0;t<384;t++)da1[c.p1.idx[t]]+=dp1[t];for(let i=0;i<1536;i++)if(c.z1[i]<=0)da1[i]=0;
+ convB(c.x,1,16,16,P.W1,6,da1,G.W1,G.b1,false);
+ return -Math.log(Math.max(c.pr[y],1e-12))}
+function trainStep(B,lr,mu,noise){const {P,V,G}=net;for(const k in G)G[k].fill(0);let L=0;
+ for(let b=0;b<B;b++){const y=Math.floor(Math.random()*4);L+=backward(forward(gen(y,noise)),y)}
+ for(const k in P){const p=P[k],v=V[k],g=G[k];for(let i=0;i<p.length;i++){v[i]=mu*v[i]-lr*g[i]/B;p[i]+=v[i]}}
+ net.step++;net.seen+=B;return L/B}
+const TEST=[];for(let c=0;c<4;c++)for(let i=0;i<60;i++)TEST.push({x:gen(c,.1),y:c});
+function evalTest(){const conf=Array.from({length:4},()=>[0,0,0,0]),pred=[];let ok=0;
+ for(const t of TEST){const pr=forward(t.x).pr;let b=0;for(let k=1;k<4;k++)if(pr[k]>pr[b])b=k;conf[t.y][b]++;pred.push(b);if(b===t.y)ok++}
+ net.conf=conf;net.pred=pred;net.acc=ok/TEST.length;net.acch.push({s:net.step,a:net.acc})}
+
+/* ---------- red viva (cabecera) ---------- */
+let inp=gen(3,.02),heroC=null;
+const dc=$('#draw');
+const mk=(host,n)=>{host.innerHTML=Array.from({length:n},()=>'<canvas class="px"></canvas>').join('');return [...host.children]};
+const cv1=mk($('#m1'),6),cv2=mk($('#m2'),6),cv3=mk($('#m3'),8),cv4=mk($('#m4'),8);
+const stage=(cvs,arr,h,w)=>{const m=mabs(arr);cvs.forEach((cv,k)=>paint(cv,arr.subarray(k*h*w,(k+1)*h*w),h,w,v=>heat(v/m)))};
+$('#probs').innerHTML=CL.map((n,k)=>`<div class="pb"><span>${n}</span><b class="num" id="pp${k}"></b><i><em id="pw${k}"></em></i></div>`).join('');
+function refreshHero(){const c=forward(inp);heroC=c;paint(dc,inp,16,16,gray);
+ stage(cv1,c.a1,16,16);stage(cv2,c.p1.y,8,8);stage(cv3,c.a2,8,8);stage(cv4,c.p2.y,4,4);
+ let best=0;for(let k=1;k<4;k++)if(c.pr[k]>c.pr[best])best=k;
+ c.pr.forEach((p,k)=>{$('#pp'+k).textContent=(p*100).toFixed(1)+' %';const e=$('#pw'+k);e.style.width=(p*100)+'%';e.className=k===best?'top':''})}
+let pend=false;const schedule=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;refreshHero();refreshTensor()})};
+let drawing=false,last=null;
+function brush(x,y){for(let i=Math.max(0,Math.floor(y-2));i<=Math.min(15,Math.ceil(y+2));i++)for(let j=Math.max(0,Math.floor(x-2));j<=Math.min(15,Math.ceil(x+2));j++){const v=clamp(1.35-Math.hypot(i-y,j-x),0,1);if(v>inp[i*16+j])inp[i*16+j]=v}}
+function drawAt(e){const r=dc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*16-.5,y=(e.clientY-r.top)/r.height*16-.5;
+ if(last){const n=Math.ceil(Math.hypot(x-last[0],y-last[1])*3)+1;for(let t=1;t<=n;t++)brush(last[0]+(x-last[0])*t/n,last[1]+(y-last[1])*t/n)}else brush(x,y);
+ last=[x,y];schedule()}
+dc.addEventListener('pointerdown',e=>{drawing=true;dc.setPointerCapture(e.pointerId);last=null;drawAt(e)});
+dc.addEventListener('pointermove',e=>{if(drawing)drawAt(e)});
+['pointerup','pointercancel'].forEach(t=>dc.addEventListener(t,()=>{drawing=false;last=null}));
+$('#hClear').onclick=()=>{inp=new Float32Array(256);schedule()};
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{inp=gen(+b.dataset.ex,.03);schedule()});
+
+/* ---------- tensor ---------- */
+let tzN=false;
+function refreshTensor(){let mu=0;for(const v of inp)mu+=v;mu/=256;let sd=0;for(const v of inp)sd+=(v-mu)**2;sd=Math.sqrt(sd/256)||1;
+ $('#tzStat').textContent=`μ = ${mu.toFixed(3)}   σ = ${sd.toFixed(3)}`;
+ if(tzN){const z=inp.map(v=>(v-mu)/sd),m=mabs(z);$('#tzGrid').innerHTML=grid(z,16,16,v=>dvg(v/m),1)}
+ else $('#tzGrid').innerHTML=grid(inp,16,16,gray,1)}
+$('#tzNorm').onclick=()=>{tzN=!tzN;$('#tzNorm').textContent=tzN?'Ver valores en [0, 1]':'Ver estandarizada';refreshTensor()};
+{const R=new Float32Array(64),G=new Float32Array(64),B=new Float32Array(64);
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){const k=i*8+j;let r=.25+.05*i,g=.45+.05*i,b=.95-.04*i;
+  if(Math.hypot(i-2.2,j-5.3)<1.7){r=1;g=.85;b=.3}if(i>=6){r=.2;g=.62;b=.25}if(i===5&&(j<2||j>5)){r=.25;g=.55;b=.3}R[k]=r;G[k]=g;B[k]=b}
+ const cvs=[['Imagen RGB',null],['Canal R',[255,70,70]],['Canal G',[70,230,110]],['Canal B',[90,140,255]]];
+ $('#rgbFig').innerHTML=cvs.map(c=>`<figure style="width:min(120px,22%)"><canvas class="px"></canvas><figcaption>${c[0]}</figcaption></figure>`).join('');
+ const cs=[...$('#rgbFig').querySelectorAll('canvas')];
+ {cs[0].width=8;cs[0].height=8;const ctx=cs[0].getContext('2d'),im=ctx.createImageData(8,8);for(let k=0;k<64;k++){im.data[4*k]=R[k]*255;im.data[4*k+1]=G[k]*255;im.data[4*k+2]=B[k]*255;im.data[4*k+3]=255}ctx.putImageData(im,0,0)}
+ [R,G,B].forEach((A,q)=>paint(cs[q+1],A,8,8,v=>mix([0,0,0],cvs[q+1][1],v)))}
+
+/* ---------- convolución paso a paso ---------- */
+const KP={'Sobel X (bordes verticales)':[-1,0,1,-2,0,2,-1,0,1],'Sobel Y (bordes horizontales)':[-1,-2,-1,0,0,0,1,2,1],'Laplaciano':[0,1,0,1,-4,1,0,1,0],'Desenfoque (media)':Array(9).fill(1/9),'Enfoque (sharpen)':[0,-1,0,-1,5,-1,0,-1,0],'Diagonal':[2,-1,-1,-1,2,-1,-1,-1,2],'Identidad':[0,0,0,0,1,0,0,0,0]};
+$('#kPre').innerHTML=Object.keys(KP).map(k=>`<option>${k}</option>`).join('')+'<option value="custom">Personalizado</option>';
+const cs={X:new Float32Array(64),K:KP['Sobel X (bordes verticales)'].slice(),S:1,P:0,b:0,t:0,timer:null};
+function xPreset(n){for(let i=0;i<8;i++)for(let j=0;j<8;j++){let v;
+ if(n==='cuadrado')v=i>=2&&i<=5&&j>=2&&j<=5;else if(n==='diagonal')v=i===j||i===j+1;else if(n==='cruz')v=i===3||j===4;else v=Math.random()<.35;cs.X[i*8+j]=v?1:0}}
+xPreset('cuadrado');
+$('#kIn').innerHTML=Array.from({length:9},(_,i)=>`<input type="number" step="0.1" id="k${i}" aria-label="Peso fila ${Math.floor(i/3)+1}, columna ${i%3+1}">`).join('');
+const setK=()=>{for(let i=0;i<9;i++)$('#k'+i).value=+cs.K[i].toFixed(3)};
+function renderConv(){const P=cs.P,S=cs.S,Hp=8+2*P,O=Math.floor((8-3+2*P)/S)+1;
+ const Xp=new Float32Array(Hp*Hp);for(let i=0;i<8;i++)for(let j=0;j<8;j++)Xp[(i+P)*Hp+j+P]=cs.X[i*8+j];
+ const {Y}=conv2(cs.X,8,8,cs.K,3,S,P,cs.b),m=mabs(Y);
+ cs.t=clamp(cs.t,0,O*O-1);const ti=Math.floor(cs.t/O),tj=cs.t%O;
+ const pad=(i,j)=>i<P||j<P||i>=Hp-P||j>=Hp-P,win=(i,j)=>i>=ti*S&&i<ti*S+3&&j>=tj*S&&j<tj*S+3;
+ $('#cvIn').innerHTML=grid(Xp,Hp,Hp,gray,0,(i,j)=>(pad(i,j)?'pad ':'')+(win(i,j)?'win':''));
+ $('#cvOut').innerHTML=grid(Y,O,O,v=>dvg(v/m),1,(i,j)=>i*O+j>cs.t?'hid':i*O+j===cs.t?'win':'');
+ const terms=[];let s=cs.b;
+ for(let a=0;a<3;a++)for(let n=0;n<3;n++){const xv=Xp[(ti*S+a)*Hp+tj*S+n],kv=cs.K[a*3+n];s+=xv*kv;terms.push(`${fmt(xv,0)}·${kv<0?'('+fmt(kv,2)+')':fmt(kv,2)}`)}
+ $('#cvCalc').innerHTML=`<b>Y[${ti},${tj}]</b> = ${terms.join(' + ')} + ${fmt(cs.b,2)} = <b class="acc">${fmt(s,2)}</b>`;
+ $('#cvSize').textContent=`O = ⌊(8 − 3 + 2·${P}) / ${S}⌋ + 1 = ${O}, salida ${O} × ${O}. Posición ${cs.t+1} de ${O*O}.`}
+function renderScene(){const {Y}=conv2(SC,64,64,cs.K,3,1,1,0),m=mabs(Y);paint($('#scOut'),Y,64,64,v=>dvg(v/m))}
+const SC=new Float32Array(4096);
+for(let i=0;i<64;i++)for(let j=0;j<64;j++){let v=.12+.12*j/63;if(i>=10&&i<=30&&j>=6&&j<=28)v=.9;if(Math.hypot(i-20,j-46)<10)v=.62;
+ const d=Math.abs(-16*j-48*i+48*56+16*8)/Math.hypot(16,48);if(d<1.7&&j>=8&&j<=56)v=1;if(i>=44&&i<=58&&j>=40&&j<=58&&(i+j)%6<3)v=.75;SC[i*64+j]=v}
+paint($('#scIn'),SC,64,64,gray);
+const stopPlay=()=>{clearInterval(cs.timer);cs.timer=null;$('#cvPlay').textContent='Reproducir'};
+const nOut=()=>{const O=Math.floor((8-3+2*cs.P)/cs.S)+1;return O*O};
+$('#cvNext').onclick=()=>{cs.t=Math.min(cs.t+1,nOut()-1);renderConv()};
+$('#cvPrev').onclick=()=>{cs.t=Math.max(cs.t-1,0);renderConv()};
+$('#cvAll').onclick=()=>{stopPlay();cs.t=nOut()-1;renderConv()};
+$('#cvRst').onclick=()=>{stopPlay();cs.t=0;renderConv()};
+$('#cvPlay').onclick=()=>{if(cs.timer){stopPlay();return}if(cs.t>=nOut()-1)cs.t=-1;$('#cvPlay').textContent='Pausar';
+ cs.timer=setInterval(()=>{cs.t++;renderConv();if(cs.t>=nOut()-1)stopPlay()},520)};
+$('#kPre').onchange=e=>{if(KP[e.target.value]){cs.K=KP[e.target.value].slice();setK();renderConv();renderScene()}};
+$('#kIn').addEventListener('input',e=>{const i=+e.target.id.slice(1),v=parseFloat(e.target.value);if(isFinite(v)){cs.K[i]=v;$('#kPre').value='custom';renderConv();renderScene()}});
+$('#cvS').onchange=e=>{cs.S=+e.target.value;cs.t=0;renderConv()};
+$('#cvP').onchange=e=>{cs.P=+e.target.value;cs.t=0;renderConv()};
+$('#cvB').oninput=e=>{const v=parseFloat(e.target.value);cs.b=isFinite(v)?v:0;renderConv()};
+$('#xPre').onchange=e=>{xPreset(e.target.value);renderConv()};
+$('#cvIn').addEventListener('click',e=>{const sp=e.target.closest('span');if(!sp)return;const i=+sp.dataset.i-cs.P,j=+sp.dataset.j-cs.P;if(i<0||j<0||i>=8||j>=8)return;cs.X[i*8+j]=cs.X[i*8+j]>0?0:1;renderConv()});
+
+/* ---------- parámetros ---------- */
+function calcP(){const v=id=>Math.max(1,parseInt($(id).value)||1);const H=v('#pH'),Ci=v('#pCi'),Co=v('#pCo'),K=+$('#pK').value,S=+$('#pS').value,P=+$('#pP').value,D=+$('#pD').value;
+ $('#pHv').textContent=H;const ke=D*(K-1)+1,O=Math.floor((H+2*P-ke)/S)+1;
+ if(O<1){$('#pKv').innerHTML='';$('#pForm').textContent=`El kernel efectivo (${ke}) no cabe en una entrada de ${H} con padding ${P}.`;$('#pBars').innerHTML='';return}
+ const pc=(K*K*Ci+1)*Co,mac=O*O*K*K*Ci*Co,pd=H*H*Ci*O*O*Co+O*O*Co,ps=K*K*Ci+Ci+Ci*Co+Co;
+ $('#pKv').innerHTML=`<div><b class="num">${O} × ${O} × ${Co}</b>salida</div><div><b class="num">${big(pc)}</b>parámetros</div><div><b class="num">${sci(mac)}</b>MACs por imagen</div>`;
+ $('#pForm').innerHTML=`H<sub>out</sub> = ⌊(${H} + 2·${P} − ${D}·(${K} − 1) − 1) / ${S}⌋ + 1 = ${O}<br>#θ = (${K}²·${Ci} + 1)·${Co} = ${big(pc)}<br>MACs = ${O}·${O}·${K}²·${Ci}·${Co} = ${big(mac)}`;
+ const rows=[['Capa densa equivalente',pd,''],['Convolución estándar',pc,'c'],['Separable en profundidad',ps,'']],mx=Math.log10(pd+1);
+ $('#pBars').innerHTML=rows.map(r=>`<div class="br"><span>${r[0]}</span><i><em class="${r[2]}" style="width:${Math.max(1,Math.log10(r[1]+1)/mx*100)}%"></em></i><span class="v num">${big(r[1])} pesos</span></div>`).join('')+
+  `<p class="small">La densa necesita ${sci(pd/pc)}× más pesos que la convolución${ps<pc?`; la separable, ${(pc/ps).toFixed(1)}× menos que la estándar`:''}.</p>`}
+['#pH','#pCi','#pCo','#pK','#pS','#pP','#pD'].forEach(id=>$(id).addEventListener('input',calcP));
+
+/* ---------- activaciones ---------- */
+const ac={k:'relu',al:.1};
+const gl=x=>.5*x*(1+Math.tanh(.7978845608*(x+.044715*x**3)));
+const ACT={relu:{f:x=>x>0?x:0,d:x=>x>0?1:0},leaky:{f:x=>x>0?x:ac.al*x,d:x=>x>0?1:ac.al},sig:{f:x=>1/(1+Math.exp(-x)),d:x=>{const s=1/(1+Math.exp(-x));return s*(1-s)}},tanh:{f:Math.tanh,d:x=>1-Math.tanh(x)**2},gelu:{f:gl,d:x=>(gl(x+1e-4)-gl(x-1e-4))/2e-4}};
+const PRE=(()=>{const {Y}=conv2(SC,64,64,KP['Sobel X (bordes verticales)'],3,1,1,0),m=mabs(Y);return Y.map(v=>v/m*3)})();
+paint($('#acPre'),PRE,64,64,v=>dvg(v/3));
+function plotAct(){const sv=$('#actPlot'),W=sv.clientWidth||600,H=240,fn=ACT[ac.k],xs=Array.from({length:161},(_,i)=>-4+i*.05);
+ let lo=-.2,hi=1.2;for(const x of xs)for(const v of [fn.f(x),fn.d(x)]){if(v<lo)lo=v;if(v>hi)hi=v}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
+ const X=x=>34+(x+4)/8*(W-46),Y=y=>10+(hi-y)/(hi-lo)*(H-38);
+ const path=f=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)).join('');
+ let s=`<line x1="${X(-4)}" x2="${X(4)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#6b5878"/><line x1="${X(0)}" x2="${X(0)}" y1="${Y(hi)}" y2="${Y(lo)}" stroke="#6b5878"/>`;
+ for(const t of [-4,-2,2,4])s+=`<text x="${X(t)}" y="${H-10}" fill="#cbbfd5" font-size="13" text-anchor="middle">${t}</text>`;
+ for(const t of [0,1])s+=`<line x1="${X(-4)}" x2="${X(4)}" y1="${Y(t)}" y2="${Y(t)}" stroke="#3e2c49" stroke-dasharray="2 4"/><text x="28" y="${Y(t)+4}" fill="#cbbfd5" font-size="13" text-anchor="end">${t}</text>`;
+ s+=`<path d="${path(fn.d)}" fill="none" stroke="#b9a6d6" stroke-width="2" stroke-dasharray="6 4"/><path d="${path(fn.f)}" fill="none" stroke="#ff8fa3" stroke-width="3"/>`;
+ const yf=Y(fn.f(3.2)),yd=Y(fn.d(3.2)),sep=Math.abs(yf-yd)<20;
+ s+=`<text x="${X(3.2)}" y="${yf-8}" fill="#ff8fa3" font-size="14" text-anchor="end">f(x)</text><text x="${X(3.2)}" y="${yd+(sep?22:-8)}" fill="#b9a6d6" font-size="14" text-anchor="end">f′(x)</text>`;
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=s}
+function renderAct(){const fn=ACT[ac.k],post=PRE.map(fn.f),m=mabs(post);paint($('#acPost'),post,64,64,v=>dvg(v/m));
+ let z=0,dm=0;for(let i=0;i<PRE.length;i++){if(post[i]===0)z++;dm+=fn.d(PRE[i])}
+ $('#acStat').textContent=`Valores exactamente en cero: ${(z/PRE.length*100).toFixed(1)} %. Derivada media sobre el mapa: ${(dm/PRE.length).toFixed(3)}.`;
+ $('#acAv').textContent=ac.al.toFixed(2);plotAct()}
+$('#acF').onchange=e=>{ac.k=e.target.value;renderAct()};$('#acA').oninput=e=>{ac.al=+e.target.value;renderAct()};
+const roAct=new ResizeObserver(plotAct);roAct.observe($('#actPlot'));
+
+/* ---------- pooling ---------- */
+const pl={X:new Float32Array(36),k:2,s:2,type:'max',sel:0};
+const newPool=()=>{for(let i=0;i<36;i++)pl.X[i]=Math.floor(Math.random()*10)};newPool();
+function renderPool(){const {k,s}=pl,O=Math.floor((6-k)/s)+1,Y=new Float32Array(O*O),arg=new Int32Array(O*O),dX=new Float32Array(36);
+ for(let i=0;i<O;i++)for(let j=0;j<O;j++){let best=-1,bi=0,sum=0;for(let m=0;m<k;m++)for(let n=0;n<k;n++){const id=(i*s+m)*6+j*s+n,v=pl.X[id];sum+=v;if(v>best){best=v;bi=id}}
+  Y[i*O+j]=pl.type==='max'?best:sum/(k*k);arg[i*O+j]=bi;if(pl.type==='max')dX[bi]+=1;else for(let m=0;m<k;m++)for(let n=0;n<k;n++)dX[(i*s+m)*6+j*s+n]+=1/(k*k)}
+ pl.sel=clamp(pl.sel,0,O*O-1);const si=Math.floor(pl.sel/O),sj=pl.sel%O,inW=(i,j)=>i>=si*s&&i<si*s+k&&j>=sj*s&&j<sj*s+k,dm=mabs(dX);
+ $('#plIn').innerHTML=grid(pl.X,6,6,v=>heat(v/9),0,(i,j)=>(inW(i,j)?'win ':'')+(pl.type==='max'&&i*6+j===arg[pl.sel]?'pick':''));
+ $('#plOut').innerHTML=grid(Y,O,O,v=>heat(v/9),pl.type==='max'?0:1,(i,j)=>i*O+j===pl.sel?'win':'');
+ $('#plBack').innerHTML=grid(dX,6,6,v=>heat(v/dm),2,(i,j)=>inW(i,j)?'win':'');
+ $('#plSize').textContent=`O = ⌊(6 − ${k}) / ${s}⌋ + 1 = ${O}. ${s<k?'Las ventanas se solapan: varias salidas devuelven gradiente a la misma celda.':s>k?'Con stride mayor que k algunas celdas no entran en ninguna ventana y reciben gradiente cero.':'Ventanas contiguas sin solape.'}`}
+$('#plT').onchange=e=>{pl.type=e.target.value;renderPool()};$('#plK').onchange=e=>{pl.k=+e.target.value;renderPool()};$('#plS').onchange=e=>{pl.s=+e.target.value;renderPool()};
+$('#plNew').onclick=()=>{newPool();renderPool()};
+$('#plOut').addEventListener('click',e=>{const sp=e.target.closest('span');if(!sp)return;const O=Math.floor((6-pl.k)/pl.s)+1;pl.sel=+sp.dataset.i*O+ +sp.dataset.j;renderPool()});
+
+/* ---------- campo receptivo ---------- */
+const cL=(k,s,p,d,c)=>({t:'conv',k,s,p,d,c}),pL=(k,s)=>({t:'pool',k,s,p:0,d:1,c:0});
+const RFP={sim:{H:16,C:1,L:[cL(3,1,1,1,6),pL(2,2),cL(3,1,1,1,8),pL(2,2)]},lenet:{H:32,C:1,L:[cL(5,1,0,1,6),pL(2,2),cL(5,1,0,1,16),pL(2,2)]},
+ vgg:{H:224,C:3,L:[cL(3,1,1,1,64),cL(3,1,1,1,64),pL(2,2),cL(3,1,1,1,128),cL(3,1,1,1,128),pL(2,2),cL(3,1,1,1,256),cL(3,1,1,1,256),cL(3,1,1,1,256),pL(2,2)]},
+ dil:{H:64,C:1,L:[cL(3,1,1,1,32),cL(3,1,2,2,32),cL(3,1,4,4,32),cL(3,1,8,8,32)]}};
+const rf={H:16,C:1,L:[],sel:3};
+function rfLoad(k){const p=RFP[k];rf.H=p.H;rf.C=p.C;rf.L=p.L.map(l=>({...l}));rf.sel=rf.L.length-1;$('#rfH').value=rf.H;$('#rfC').value=rf.C;rfRows()}
+const opt=(v,cur,t)=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`;
+function rfRows(){$('#rfBody').innerHTML=rf.L.map((L,i)=>{const pool=L.t==='pool';return `<tr data-r="${i}" class="${i===rf.sel?'sel':''}">
+<td><select data-f="t" aria-label="Tipo de capa ${i+1}">${opt('conv',L.t,'Conv')}${opt('pool',L.t,'Pool')}</select></td>
+<td><input type="number" min="1" max="15" data-f="k" value="${L.k}" aria-label="Kernel"></td><td><input type="number" min="1" max="8" data-f="s" value="${L.s}" aria-label="Stride"></td>
+<td><input type="number" min="0" max="16" data-f="p" value="${L.p}" aria-label="Padding"></td><td><input type="number" min="1" max="32" data-f="d" value="${L.d}" aria-label="Dilatación"${pool?' disabled':''}></td>
+<td><input type="number" min="1" max="4096" data-f="c" value="${pool?'':L.c}" aria-label="Filtros"${pool?' disabled':''}></td>
+<td class="num" id="rfo${i}"></td><td class="num" id="rfq${i}"></td><td class="num" id="rfr${i}"></td><td class="num" id="rfj${i}"></td><td><button data-del="${i}" aria-label="Quitar capa ${i+1}">Quitar</button></td></tr>`}).join('');rfCalc()}
+function rfCalc(){let H=rf.H,C=rf.C,r=1,j=1,tp=0,tm=0;const out=[];
+ rf.L.forEach((L,i)=>{const ke=L.d*(L.k-1)+1,Ho=Math.floor((H+2*L.p-ke)/L.s)+1,conv=L.t==='conv',Cn=conv?L.c:C,par=conv?(L.k*L.k*C+1)*L.c:0,mac=conv&&Ho>0?Ho*Ho*L.k*L.k*C*L.c:0;
+  r=r+(ke-1)*j;j=j*L.s;tp+=par;tm+=mac;out.push({Ho,Cn,r,j});
+  $('#rfo'+i).innerHTML=Ho<1?'<span class="acc">no cabe</span>':`${Ho}×${Ho}×${Cn}`;$('#rfq'+i).textContent=big(par);$('#rfr'+i).textContent=`${r}×${r}`;$('#rfj'+i).textContent=j;H=Math.max(Ho,0);C=Cn});
+ $('#rfTot').textContent=big(tp);$('#rfTotM').textContent=sci(tm)+' MACs';
+ const sv=$('#rfSvg'),Sz=Math.min(sv.clientWidth||320,340),pd=6,side=Sz-2*pd,u=side/rf.H;
+ let s=`<rect x="${pd}" y="${pd}" width="${side}" height="${side}" fill="#1a0f1f" stroke="#6b5878"/>`;
+ if(rf.H<=40)for(let k=1;k<rf.H;k++)s+=`<line x1="${pd+k*u}" x2="${pd+k*u}" y1="${pd}" y2="${pd+side}" stroke="#2e1f37"/><line y1="${pd+k*u}" y2="${pd+k*u}" x1="${pd}" x2="${pd+side}" stroke="#2e1f37"/>`;
+ out.forEach((o,i)=>{const w=Math.min(o.r,rf.H)*u,x=pd+(side-w)/2,on=i===rf.sel;s+=`<rect x="${x}" y="${x}" width="${w}" height="${w}" fill="${on?'rgba(255,143,163,.22)':'none'}" stroke="${on?'#ff8fa3':'#8f7aa8'}" stroke-width="${on?2.5:1}"/>`});
+ sv.setAttribute('viewBox',`0 0 ${Sz} ${Sz}`);sv.style.height=Sz+'px';sv.innerHTML=s;
+ const o=out[rf.sel];$('#rfTxt').innerHTML=o?`Cada unidad de la capa ${rf.sel+1} ve una región de <b class="acc">${o.r} × ${o.r}</b> píxeles de una entrada de ${rf.H} × ${rf.H}${o.r>rf.H?' (más que la imagen: la parte que sobra cae en el padding)':''}. Unidades vecinas en esa capa están separadas por ${o.j} píxel${o.j>1?'es':''} en la entrada. Los cuadros lila son las capas anteriores; haz clic en una fila para marcarla.`:'Añade una capa.'}
+$('#rfBody').addEventListener('input',e=>{const tr=e.target.closest('tr'),i=+tr.dataset.r,f=e.target.dataset.f,L=rf.L[i];
+ if(f==='t'){L.t=e.target.value;if(L.t==='pool'){L.d=1;L.p=0;L.c=0;L.k=2;L.s=2}else{L.c=L.c||16;L.k=3;L.s=1;L.p=1}rfRows();return}
+ const v=parseInt(e.target.value);if(!isFinite(v))return;L[f]=f==='p'?Math.max(0,v):Math.max(1,v);rfCalc()});
+$('#rfBody').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){rf.L.splice(+d.dataset.del,1);rf.sel=Math.min(rf.sel,rf.L.length-1);rfRows();return}
+ const tr=e.target.closest('tr');if(tr&&!e.target.closest('input,select')){rf.sel=+tr.dataset.r;document.querySelectorAll('#rfBody tr').forEach(t=>t.classList.toggle('sel',+t.dataset.r===rf.sel));rfCalc()}});
+$('#rfBody').addEventListener('focusin',e=>{const tr=e.target.closest('tr');if(tr&&+tr.dataset.r!==rf.sel){rf.sel=+tr.dataset.r;document.querySelectorAll('#rfBody tr').forEach(t=>t.classList.toggle('sel',+t.dataset.r===rf.sel));rfCalc()}});
+$('#rfPre').onchange=e=>rfLoad(e.target.value);
+$('#rfH').oninput=e=>{const v=parseInt(e.target.value);if(v>0){rf.H=v;rfCalc()}};$('#rfC').oninput=e=>{const v=parseInt(e.target.value);if(v>0){rf.C=v;rfCalc()}};
+$('#rfAddC').onclick=()=>{rf.L.push(cL(3,1,1,1,32));rf.sel=rf.L.length-1;rfRows()};$('#rfAddP').onclick=()=>{rf.L.push(pL(2,2));rf.sel=rf.L.length-1;rfRows()};
+const roRf=new ResizeObserver(rfCalc);roRf.observe($('#rfSvg'));
+
+/* ---------- softmax ---------- */
+const sm={z:[2,1,.2,-1],T:1,y:0};
+$('#smY').innerHTML=CL.map((c,k)=>`<option value="${k}">${c}</option>`).join('');
+$('#smSl').innerHTML=CL.map((c,k)=>`<label class="f">Logit z: ${c} <span class="num" id="zv${k}"></span><input type="range" id="z${k}" min="-10" max="10" step="0.1"></label>`).join('');
+function renderSm(){const p=softmax(sm.z,sm.T),L=-Math.log(Math.max(p[sm.y],1e-12));
+ CL.forEach((c,k)=>{$('#z'+k).value=sm.z[k];$('#zv'+k).textContent=fmt(sm.z[k],2)});$('#smTv').textContent=sm.T.toFixed(1);
+ $('#smOut').innerHTML=CL.map((c,k)=>{const g=(p[k]-(k===sm.y?1:0))/sm.T;return `<div class="smr"><span>${c}</span><span class="num">p = ${(p[k]*100).toFixed(1)} %</span><span class="num" style="text-align:right">z = ${fmt(sm.z[k],2)}</span><i><em class="${k===sm.y?'y':''}" style="width:${p[k]*100}%"></em></i><span class="gz num">∂L/∂z = ${g>=0?'+':''}${fmt(g,3)}</span></div>`}).join('');
+ $('#smKv').innerHTML=`<div><b class="num">${L.toFixed(3)}</b>pérdida −log p<sub>y</sub></div><div><b class="num">${(p[sm.y]*100).toFixed(1)} %</b>probabilidad de la clase verdadera</div>`}
+$('#smSl').addEventListener('input',e=>{const k=+e.target.id.slice(1);sm.z[k]=+e.target.value;renderSm()});
+$('#smT').oninput=e=>{sm.T=+e.target.value;renderSm()};$('#smY').onchange=e=>{sm.y=+e.target.value;renderSm()};
+$('#smNet').onclick=()=>{if(!heroC)return;sm.z=Array.from(heroC.lg,v=>+v.toFixed(2));renderSm()};
+
+/* ---------- retropropagación numérica ---------- */
+const bp={X:null,K:null,D:null,sel:{w:'dK',i:0,j:0}};
+function newBP(){bp.X=Float32Array.from({length:16},()=>Math.floor(Math.random()*4));bp.K=Float32Array.from({length:9},()=>Math.floor(Math.random()*3)-1);bp.D=Float32Array.from({length:4},()=>(Math.floor(Math.random()*7)-3)/2)}
+function renderBP(){const {X,K,D}=bp,Y=new Float32Array(4),dK=new Float32Array(9),dX=new Float32Array(16);let db=0;
+ for(let i=0;i<2;i++)for(let j=0;j<2;j++){let s=0;const d=D[i*2+j];db+=d;for(let m=0;m<3;m++)for(let n=0;n<3;n++){s+=X[(i+m)*4+j+n]*K[m*3+n];dK[m*3+n]+=d*X[(i+m)*4+j+n];dX[(i+m)*4+j+n]+=d*K[m*3+n]}Y[i*2+j]=s}
+ const hX=new Set,hK=new Set,hD=new Set,terms=[],sl=bp.sel;let label,val;
+ if(sl.w==='dK'){for(let i=0;i<2;i++)for(let j=0;j<2;j++){hX.add((i+sl.i)*4+j+sl.j);hD.add(i*2+j);terms.push(`δ[${i},${j}]·X[${i+sl.i},${j+sl.j}] = ${fmt(D[i*2+j],1)}·${fmt(X[(i+sl.i)*4+j+sl.j],0)}`)}label=`∂L/∂K[${sl.i},${sl.j}]`;val=dK[sl.i*3+sl.j]}
+ else{for(let i=0;i<2;i++)for(let j=0;j<2;j++){const m=sl.i-i,n=sl.j-j;if(m<0||m>2||n<0||n>2)continue;hD.add(i*2+j);hK.add(m*3+n);terms.push(`δ[${i},${j}]·K[${m},${n}] = ${fmt(D[i*2+j],1)}·${fmt(K[m*3+n],0)}`)}label=`∂L/∂X[${sl.i},${sl.j}]`;val=dX[sl.i*4+sl.j]}
+ const sc=(a,dec,w,h,set,own)=>grid(a,h,w,v=>dvg(v/mabs(a)),dec,(i,j)=>(set&&set.has(i*w+j)?'hl ':'')+(own&&sl.w===own&&sl.i===i&&sl.j===j?'win':''));
+ $('#bpX').innerHTML=sc(X,0,4,4,hX);$('#bpK').innerHTML=sc(K,0,3,3,hK);$('#bpY').innerHTML=sc(Y,0,2,2);$('#bpD').innerHTML=sc(D,1,2,2,hD);
+ $('#bpdK').innerHTML=sc(dK,1,3,3,null,'dK');$('#bpdX').innerHTML=sc(dX,1,4,4,null,'dX');
+ const Kr=Float32Array.from({length:9},(_,i)=>K[8-i]),Kn=K.map((v,i)=>v-.1*dK[i]);$('#bpKr').innerHTML=sc(Kr,0,3,3);$('#bpKn').innerHTML=sc(Kn,2,3,3);
+ $('#bpCalc').innerHTML=`<b>${label}</b> = ${terms.join('  +  ')} = <b class="acc">${fmt(val,2)}</b>`;
+ $('#bpB').textContent=`∂L/∂b = Σ δ = ${fmt(db,2)}. Las celdas con borde blanco son las que entran en la suma.`}
+$('#bpNew').onclick=()=>{newBP();renderBP()};
+$('#bpdK').addEventListener('click',e=>{const sp=e.target.closest('span');if(sp){bp.sel={w:'dK',i:+sp.dataset.i,j:+sp.dataset.j};renderBP()}});
+$('#bpdX').addEventListener('click',e=>{const sp=e.target.closest('span');if(sp){bp.sel={w:'dX',i:+sp.dataset.i,j:+sp.dataset.j};renderBP()}});
+
+/* ---------- entrenamiento ---------- */
+const cfg={lr:.03,mu:.9,B:16,noise:.1};let running=false,autoStop=600;
+const galIdx=[0,1,2,60,61,62,120,121,122,180,181,182];
+$('#tGal').innerHTML=galIdx.map(()=>'<figure><canvas class="px"></canvas><figcaption></figcaption></figure>').join('');
+galIdx.forEach((t,q)=>paint($('#tGal').children[q].querySelector('canvas'),TEST[t].x,16,16,gray));
+function drawChart(){const sv=$('#tChart'),W=sv.clientWidth||600,H=240,h=net.hist,a=net.acch;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(h.length<2){sv.innerHTML='<text x="12" y="28" fill="#cbbfd5" font-size="14">La curva aparece al entrenar.</text>';return}
+ const sMax=Math.max(h[h.length-1].s,1),lMax=Math.max(...h.map(p=>p.l),.1),l=44,r=W-48,t=14,b=H-30;
+ const X=s=>l+s/sMax*(r-l),YL=v=>b-Math.min(v,lMax)/lMax*(b-t),YA=v=>b-v*(b-t);
+ let s=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="#6b5878"/>`;
+ for(const q of [0,.5,1])s+=`<line x1="${l}" x2="${r}" y1="${YA(q)}" y2="${YA(q)}" stroke="#3e2c49" stroke-dasharray="2 4"/><text x="${l-6}" y="${YA(q)+4}" fill="#ff8fa3" font-size="13" text-anchor="end">${(lMax*q).toFixed(2)}</text><text x="${r+6}" y="${YA(q)+4}" fill="#b9a6d6" font-size="13">${q*100}%</text>`;
+ s+=`<text x="${l}" y="${H-8}" fill="#cbbfd5" font-size="13">0</text><text x="${r}" y="${H-8}" fill="#cbbfd5" font-size="13" text-anchor="end">${big(sMax)} pasos</text>`;
+ s+=`<path d="${h.map((p,i)=>(i?'L':'M')+X(p.s).toFixed(1)+' '+YL(p.l).toFixed(1)).join('')}" fill="none" stroke="#ff8fa3" stroke-width="2.5"/>`;
+ if(a.length>1)s+=`<path d="${a.map((p,i)=>(i?'L':'M')+X(p.s).toFixed(1)+' '+YA(p.a).toFixed(1)).join('')}" fill="none" stroke="#b9a6d6" stroke-width="2.5"/>`;
+ const la=a[a.length-1];s+=`<text x="${l+8}" y="${t+16}" fill="#ff8fa3" font-size="14">pérdida (media móvil)</text>`;
+ if(la)s+=`<text x="${r-4}" y="${YA(la.a)+(la.a>.85?20:-8)}" fill="#b9a6d6" font-size="14" text-anchor="end">exactitud en prueba</text>`;
+ sv.innerHTML=s}
+function refreshTrain(){const W=net.P.W1,m=mabs(W);
+ $('#tKv').innerHTML=`<div><b class="num">${big(net.step)}</b>pasos</div><div><b class="num">${net.ema==null?'—':net.ema.toFixed(3)}</b>pérdida</div><div><b class="num acc">${(net.acc*100).toFixed(1)} %</b>exactitud en prueba</div>`;
+ $('#tKer').innerHTML=Array.from({length:6},(_,o)=>`<figure>${grid(W.subarray(o*9,o*9+9),3,3,v=>dvg(v/m),1)}<figcaption>Filtro ${o+1}</figcaption></figure>`).join('');
+ $('#tConf').innerHTML=`<tr><th></th>${CL.map(c=>`<th>${c.slice(0,4)}.</th>`).join('')}</tr>`+net.conf.map((r,i)=>`<tr><th style="text-align:right">${CL[i]}</th>${r.map(v=>{const c=heat(v/60);return `<td style="background:${css(c)};color:${ink(c)}">${v}</td>`}).join('')}</tr>`).join('')+`<tr><th></th><td colspan="4" class="small" style="height:auto;border:0;padding-top:6px">filas: clase real · columnas: predicha</td></tr>`;
+ galIdx.forEach((t,q)=>{const p=net.pred[t],ok=p===TEST[t].y;$('#tGal').children[q].querySelector('figcaption').innerHTML=`<span class="${ok?'':'bad'}">${CL[p]}</span>${ok?'':'<br>era '+CL[TEST[t].y]}`});
+ $('#hstat').textContent=`Paso ${big(net.step)} · ${big(net.seen)} ejemplos vistos · exactitud en prueba ${(net.acc*100).toFixed(1)} %${running?' · entrenando':''}`;
+ drawChart()}
+function oneStep(){const L=trainStep(cfg.B,cfg.lr,cfg.mu,cfg.noise);
+ if(!isFinite(L)||L>50){running=false;net.dead=true;$('#tRun').textContent='Entrenar';$('#tMsg').innerHTML='<b class="acc">La pérdida divergió.</b> Baja la tasa de aprendizaje y pulsa «Reiniciar pesos».';return false}
+ net.ema=net.ema==null?L:net.ema*.96+L*.04;if(net.step%5===0)net.hist.push({s:net.step,l:net.ema});
+ if(net.hist.length>500)net.hist=net.hist.filter((_,i)=>i%2===0);if(net.step%50===0)evalTest();return true}
+function loop(){if(!running)return;const t0=performance.now();
+ while(performance.now()-t0<16){if(!oneStep())break;if(autoStop&&net.step>=autoStop){running=false;autoStop=0;evalTest();$('#tRun').textContent='Entrenar';break}}
+ refreshTrain();refreshHero();if(running)requestAnimationFrame(loop)}
+$('#tRun').onclick=()=>{if(net.dead)return;running=!running;autoStop=0;$('#tRun').textContent=running?'Pausar':'Entrenar';$('#tMsg').textContent='';if(running)requestAnimationFrame(loop);else refreshTrain()};
+$('#tStep').onclick=()=>{if(running||net.dead)return;if(oneStep()){evalTest();refreshTrain();refreshHero()}};
+$('#tReset').onclick=()=>{net=newNet();evalTest();$('#tMsg').textContent='';refreshTrain();refreshHero()};
+$('#tLr').onchange=e=>cfg.lr=+e.target.value;$('#tB').onchange=e=>cfg.B=+e.target.value;
+$('#tMu').oninput=e=>{cfg.mu=+e.target.value;$('#tMuV').textContent=cfg.mu.toFixed(2)};$('#tN').oninput=e=>{cfg.noise=+e.target.value;$('#tNV').textContent=cfg.noise.toFixed(2)};
+$('#tMuV').textContent='0.90';$('#tNV').textContent='0.10';
+const roCh=new ResizeObserver(drawChart);
+
+/* ---------- arranque ---------- */
+net=newNet();evalTest();
+refreshHero();refreshTensor();setK();renderConv();renderScene();calcP();renderAct();renderPool();rfLoad('sim');renderSm();newBP();renderBP();refreshTrain();
+roCh.observe($('#tChart'));
+running=true;requestAnimationFrame(loop);
+if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+}
+</script>
+</body>
+</html>

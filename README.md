@@ -1,0 +1,90 @@
+# Curso de Deep Learning con simuladores interactivos
+
+**Andrés Cardona** · Curso de maestría en español · [Ver el sitio publicado](https://thepibe.github.io/curso-deep-learning_Andres-Cardona/)
+
+Un curso completo de deep learning en 17 temas: un módulo de historia y 16 temas técnicos. Cada tema trae un **simulador interactivo** que se abre en el navegador, una **implementación desde cero** en NumPy con pruebas, un **notebook en PyTorch** con un caso real y un **banco de preguntas de entrevista**.
+
+El material sirve para dos cosas:
+
+- **Docencia:** 17 sesiones (semana 0 a 16), adaptables a 8 semanas intensivas, con un proyecto integrador en tres fases.
+- **Entrevistas y pruebas técnicas:** código desde cero que demuestra dominio de los fundamentos, preguntas con respuesta modelo y simuladores listos para dar una clase muestra.
+
+## Temas
+
+| Sem. | Módulo | Tema | Estado |
+| --- | --- | --- | --- |
+| 0 | Historia | [Historia de la IA y del deep learning](temas/00-historia/) | ⏳ Pendiente |
+| 1 | Fundamentos | [Perceptrón multicapa (MLP)](temas/01-mlp/) | ⏳ Pendiente |
+| 2 | Fundamentos | [Pérdidas y descenso de gradiente](temas/02-optimizacion/) | ⏳ Pendiente |
+| 3 | Fundamentos | [Retropropagación y diferenciación automática](temas/03-retropropagacion/) | ⏳ Pendiente |
+| 4 | Fundamentos | [Entrenar bien](temas/04-entrenamiento/) | ⏳ Pendiente |
+| 5 | Visión | [Redes convolucionales](temas/05-cnn/) | ✅ Listo |
+| 6 | Visión | [Arquitecturas modernas y transfer learning](temas/06-arquitecturas/) | ⏳ Pendiente |
+| 7 | Visión | [Detección y segmentación](temas/07-deteccion-segmentacion/) | ⏳ Pendiente |
+| 8 | Visión | [Interpretabilidad, robustez y calibración](temas/08-interpretabilidad/) | ⏳ Pendiente |
+| 9 | Secuencias y atención | [RNN, LSTM y GRU](temas/09-rnn/) | ⏳ Pendiente |
+| 10 | Secuencias y atención | [Tokenización y embeddings](temas/10-tokenizacion/) | ⏳ Pendiente |
+| 11 | Secuencias y atención | [Atención y Transformer](temas/11-transformer/) | ⏳ Pendiente |
+| 12 | Secuencias y atención | [Modelos de lenguaje y ViT](temas/12-llm-vit/) | ⏳ Pendiente |
+| 13 | Generativos y autosupervisado | [Autoencoders y VAE](temas/13-autoencoders-vae/) | ⏳ Pendiente |
+| 14 | Generativos y autosupervisado | [GAN y difusión](temas/14-gan-difusion/) | ⏳ Pendiente |
+| 15 | Generativos y autosupervisado | [Aprendizaje autosupervisado y modelos fundacionales](temas/15-autosupervisado/) | ⏳ Pendiente |
+| 16 | Producción | [Del notebook a producción](temas/16-produccion/) | ⏳ Pendiente |
+
+Cada tema técnico (1 a 16) incluye un caso aplicado de **salud** y otro de **industria** (finanzas, retail, manufactura, agro, energía, telecomunicaciones o atención al cliente).
+
+## Qué trae cada tema
+
+Todas las carpetas de `temas/` siguen la misma plantilla:
+
+| Pieza | Archivo | Contenido |
+| --- | --- | --- |
+| Simulador | `index.html` | Página interactiva sin compilación: teoría con fórmulas (KaTeX) y laboratorio en vivo |
+| Notebook | `notebook.ipynb` | Uno de los dos casos aplicados resuelto en PyTorch con datos públicos |
+| Desde cero | `desde_cero.py` | La pieza central en NumPy, sin autograd, verificada contra PyTorch y con diferencias finitas |
+| Pista de arquitectura | `pista/paso_NN.py` | La arquitectura construida paso a paso (fácil, media, difícil), cada paso con tres pruebas |
+| Ejercicios | `ejercicios.md` | Cálculo a mano, código y análisis de resultados |
+| Reto de depuración | `reto_depuracion.ipynb` | Un notebook con un error sembrado para diagnosticar |
+| Preguntas | `preguntas.md` | 10 a 15 preguntas de entrevista con respuesta modelo |
+
+Un tema pasa a **Listo** cuando sus pruebas pasan en la integración continua, el simulador se verificó contra el notebook, funciona a 400 px de ancho sin errores en consola y tiene sus dos casos aplicados.
+
+## Estructura del repositorio
+
+```
+├── index.html            portal del curso (GitHub Pages)
+├── assets/               estilo compartido
+├── temas/                00-historia … 16-produccion
+├── proyecto/             proyecto integrador en 3 fases
+├── entrevistas/          guía de estudio, diseño de sistemas, clase muestra
+├── tests/                pytest sobre las implementaciones desde cero
+└── .github/workflows/    pruebas y despliegue a Pages
+```
+
+## Uso local
+
+Los simuladores no necesitan instalación: abre cualquier `index.html` en el navegador, o sirve la carpeta:
+
+```sh
+python -m http.server 8000
+# luego abre http://localhost:8000
+```
+
+Para correr las pruebas de las implementaciones desde cero:
+
+```sh
+pip install -r requirements.txt
+pytest
+```
+
+## Publicación
+
+Cada push a `main` corre las pruebas y, si pasan, publica el sitio en GitHub Pages: un gradiente mal calculado bloquea la publicación.
+
+## Referentes
+
+Deep Learning USTA (Maestría en Ciencia de Datos), Stanford CS231n, *Dive into Deep Learning*, UvA Deep Learning notebooks, *Neural Networks: Zero to Hero* de Andrej Karpathy, *Understanding Deep Learning* de Simon Prince y la práctica por pasos de [TensorTonic](https://www.tensortonic.com/research).
+
+## Licencia
+
+Código bajo [MIT](LICENSE). Textos, figuras y simuladores como material didáctico bajo [CC BY 4.0](LICENSE-contenido).
