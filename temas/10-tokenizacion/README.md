@@ -1,6 +1,6 @@
 # Tema 10: Tokenización y embeddings
 
-**Módulo:** Secuencias y atención · **Semana:** 10 · **Estado:** ⏳ Pendiente
+**Módulo:** Secuencias y atención · **Semana:** 10 · **Estado:** 🚧 En construcción
 
 BPE y word2vec.
 

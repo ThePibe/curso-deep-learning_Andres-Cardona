@@ -1,6 +1,6 @@
 # Tema 4: Entrenar bien
 
-**Módulo:** Fundamentos · **Semana:** 4 · **Estado:** ⏳ Pendiente
+**Módulo:** Fundamentos · **Semana:** 4 · **Estado:** 🚧 En construcción
 
 Inicialización, BatchNorm y LayerNorm, regularización L2, dropout y el balance sesgo-varianza.
 
