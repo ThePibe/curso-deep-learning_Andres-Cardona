@@ -13,7 +13,7 @@ El material sirve para dos cosas:
 
 | Sem. | Módulo | Tema | Estado |
 | --- | --- | --- | --- |
-| 0 | Historia | [Historia de la IA y del deep learning](temas/00-historia/) | ⏳ Pendiente |
+| 0 | Historia | [Historia de la IA y del deep learning](temas/00-historia/) | 🚧 Simulador listo |
 | 1 | Fundamentos | [Perceptrón multicapa (MLP)](temas/01-mlp/) | ⏳ Pendiente |
 | 2 | Fundamentos | [Pérdidas y descenso de gradiente](temas/02-optimizacion/) | ⏳ Pendiente |
 | 3 | Fundamentos | [Retropropagación y diferenciación automática](temas/03-retropropagacion/) | ⏳ Pendiente |
