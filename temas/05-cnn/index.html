@@ -27,8 +27,21 @@ canvas.px{image-rendering:pixelated;display:block;width:100%;aspect-ratio:1}figu
 .g{display:grid;gap:2px;--c:30px;width:max-content}.g span{height:var(--c);display:grid;place-items:center;font-size:13px;border-radius:3px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* Barra de progreso de lectura: la misma pieza que assets/tema.css (capa «movimiento»).
+   Este tema no carga tema.css, así que la copia aquí. */
+.progreso{display:none}
+@keyframes sc-progreso{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:no-preference){@supports ((animation-timeline:scroll()) and (animation-range:0% 100%)){
+.progreso{display:block;position:fixed;inset:0 0 auto;z-index:6;block-size:3px;pointer-events:none;background:color-mix(in oklch,var(--dusk) 30%,transparent)}
+.progreso::before{content:"";position:absolute;inset:0;background:var(--rose);transform-origin:0 50%;animation:sc-progreso linear both;animation-timeline:scroll(root block)}
+.progreso i{position:absolute;inset-block:0;inline-size:2px;margin-inline-start:-1px;background:var(--bg)}
+}}
+</style>
+<script src="../../assets/progreso.js" defer></script>
 </head>
 <body>
+<div class="progreso" aria-hidden="true" data-tramos="#tensor,#conv,#params,#act,#pool,#rf,#cls,#bp,#train,#mas,#referencias"></div>
 
 <style>
 nav{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.95);border-bottom:1px solid var(--line)}

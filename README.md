@@ -44,6 +44,7 @@ Todas las carpetas de `temas/` siguen la misma plantilla:
 | Reto de depuración | `reto_depuracion.ipynb` | Un notebook con un error sembrado para diagnosticar |
 | Preguntas | `preguntas.md` | 10 a 15 preguntas tipo entrevista con respuesta modelo |
 | Vista 3D (opcional) | Dentro de `index.html`, con `assets/vista3d.js` | Solo donde la tercera dimensión enseña algo que el plano no muestra. Siempre con su alternativa 2D; reglas en [DESIGN.md](DESIGN.md#vistas-3d) y decisiones en «Vistas 3D por tema» |
+| Barra de progreso | Dentro de `index.html`, con `assets/progreso.js` | Riel arriba de la página, partido en un tramo por sección. Las reglas del movimiento con el scroll están en [DESIGN.md](DESIGN.md#movimiento-con-el-scroll) |
 | Referencias | `README.md` e `index.html` | Los papers originales del tema, con autores, año, título, revista o congreso y enlace verificado (DOI, arXiv o página oficial). Cada uno se cita también junto a la fórmula o sección que sale de él |
 
 Un tema pasa a **Listo** cuando sus pruebas pasan en la integración continua, el simulador se verificó contra el notebook, funciona a 400 px de ancho sin errores en consola, tiene sus dos casos aplicados y su sección «Referencias» (`tests/test_referencias.py` lo comprueba).

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../../assets/tema.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js"}}</script>
 <link rel="modulepreload" href="../../assets/vista3d.js">
+<script src="../../assets/progreso.js" defer></script>
 <style>
 html{scroll-padding-top:72px}
 main#contenido{max-width:none;padding-inline:0}footer.band{max-width:none}
@@ -76,8 +77,52 @@ details.proof[open] summary{margin-bottom:8px}
 .diag{scrollbar-width:thin}
 @media(max-width:620px){#anSvg{min-width:560px}#lrSvg{min-width:440px}#cause{min-width:660px}}
 </style>
+<style>
+/* ---------- Scroll cinematográfico (DESIGN.md, «Motion») ----------
+   Solo en las partes narrativas: la línea de tiempo, el año y el título de cada época,
+   «Promesa y realidad» y «Después del XOR». Nada dentro de un laboratorio se mueve con el scroll.
+   Sin soporte, con movimiento reducido o en modo presentación, todo queda completo y quieto. */
+@keyframes sc-sale{to{transform:translateY(-40%);opacity:0}}
+@keyframes sc-sube{from{transform:translateY(24px);opacity:0}}
+@keyframes sc-izq{from{transform:translateX(-32px);opacity:0}}
+@keyframes sc-der{from{transform:translateX(24px);opacity:0}}
+@keyframes sc-traza{from{transform:scaleX(0)}}
+@keyframes sc-punto{from{scale:.2;opacity:0}}
+@keyframes sc-aparece{from{opacity:0}}
+@keyframes sc-cruza{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:no-preference){@supports ((animation-timeline:view()) and (animation-range:entry)){
+:root{--sc-arriba:0px}
+@media(min-width:901px){:root{--sc-arriba:64px}}
+body:not(.present){
+ /* Portada: el título se adelanta y se apaga al pasar bajo la barra (la entrada se queda: se lee hasta el final) */
+ & .top-h h1{animation:sc-sale linear both;animation-timeline:view(block var(--sc-arriba) 0px);animation-range:exit 0% exit 100%}
+ /* Eje: los dos carriles se trazan de 1940 a hoy y los hitos aparecen en orden cronológico */
+ & .axis{view-timeline:--eje block}
+ & .axis .rail{transform-origin:0 50%;animation:sc-traza cubic-bezier(.2,.7,.2,1) both;animation-timeline:--eje;animation-range:entry 0% entry 100%}
+ & .axis :is(.dot,.era){animation:sc-punto cubic-bezier(.2,.7,.2,1) both;animation-timeline:--eje;animation-range:entry calc(var(--k)*70%) entry calc(var(--k)*70% + 30%)}
+ & .axis .era{animation-name:sc-aparece}
+ /* Hitos: cada tarjeta llega desde la derecha al desplazar el carrusel */
+ & .hitos li{view-timeline:--hito inline}
+ & .hitos li > *{animation:sc-der cubic-bezier(.2,.7,.2,1) both;animation-timeline:--hito;animation-range:entry 0% entry 100%}
+ /* Cada época: el año entra desde la izquierda y el título sube. El laboratorio no se mueve. */
+ & :is(#bio,#mp,#hebb,#neurona,#compuertas,#perc,#adaline,#invierno,#xor,#despues) h2{view-timeline:--epoca block;animation:sc-sube cubic-bezier(.2,.7,.2,1) both;animation-timeline:--epoca;animation-range:entry 0% entry 100%}
+ & :is(#bio,#mp,#hebb,#neurona,#compuertas,#perc,#adaline,#invierno,#xor) h2 .yr{animation:sc-izq cubic-bezier(.2,.7,.2,1) both;animation-timeline:--epoca;animation-range:entry 25% cover 30%}
+ /* Promesa y realidad: primero lo que se anunció, después lo que podía hacer */
+ & .pvr > div{animation:sc-izq cubic-bezier(.2,.7,.2,1) both;animation-timeline:view();animation-range:entry 0% entry 70%}
+ & .pvr > .real{animation-range:entry 30% entry 100%}
+ /* Después del XOR: en cada hito una línea rosa cruza y se apaga, y el texto sube */
+ & .dl > div{position:relative;view-timeline:--dl block}
+ & .dl > div::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:var(--rose);transform-origin:0 50%;opacity:0;animation:sc-cruza linear both;animation-timeline:--dl;animation-range:entry 0% cover 45%}
+ & .dl > div > *{animation:sc-sube cubic-bezier(.2,.7,.2,1) both;animation-timeline:--dl;animation-range:entry 0% entry 100%}
+}
+@media(min-width:801px){body:not(.present) .dl > div:nth-child(even) > *{animation-range:entry 20% entry 100%}}
+/* A dos columnas, la realidad llega desde la derecha (a una columna, desde la izquierda, para no desbordar a 360 px) */
+@media(min-width:621px){body:not(.present) .pvr > .real{animation-name:sc-der}}
+}}
+</style>
 </head>
 <body>
+<div class="progreso" aria-hidden="true" data-tramos="#bio,#mp,#hebb,#neurona,#compuertas,#perc,#adaline,#invierno,#xor,#despues,#capas,#autoeval"></div>
 <a class="skip" href="#linea">Saltar al contenido</a>
 
 <style>
@@ -1173,8 +1218,9 @@ const IAG=[
 const TL=[...HITOS.map(h=>({...h,lane:'red'})),...IAG.map(h=>({...h,lane:'iag'}))].sort((a,b)=>a.y-b.y);
 {const Y0=1940,Y1=2029,pc=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%',RY={red:44,iag:104};
  let s=`<span class="lname" style="top:8px">Redes neuronales</span><span class="lname" style="top:68px">IA en general</span><div class="rail" style="top:${RY.red}px"></div><div class="rail" style="top:${RY.iag}px"></div>`;
- for(const [a,b,t,l] of [[1969,1982,'invierno de las redes','red'],[1974,1980,'primer invierno de la IA','iag'],[1987,1993,'segundo invierno','iag']])s+=`<div class="era${t==='segundo invierno'?' up':''}" style="top:${RY[l]-12}px;left:${pc(a)};width:calc(${pc(b)} - ${pc(a)})"><span>${t}</span></div>`;
- TL.forEach((h,i)=>s+=`<div class="dot${h.lab?' conlab':''}${h.lane==='iag'?' iag':''}" data-i="${i}" style="top:${RY[h.lane]}px;left:${pc(h.y)}"></div>`);
+ const k=y=>((y-Y0)/(Y1-Y0)).toFixed(3); /* --k: fracción del eje, ordena la aparición al hacer scroll */
+ for(const [a,b,t,l] of [[1969,1982,'invierno de las redes','red'],[1974,1980,'primer invierno de la IA','iag'],[1987,1993,'segundo invierno','iag']])s+=`<div class="era${t==='segundo invierno'?' up':''}" style="top:${RY[l]-12}px;left:${pc(a)};width:calc(${pc(b)} - ${pc(a)});--k:${k(a)}"><span>${t}</span></div>`;
+ TL.forEach((h,i)=>s+=`<div class="dot${h.lab?' conlab':''}${h.lane==='iag'?' iag':''}" data-i="${i}" style="top:${RY[h.lane]}px;left:${pc(h.y)};--k:${k(h.y)}"></div>`);
  for(const y of [1950,1975,2000])s+=`<span class="tick num" style="left:${pc(y)}">${y}</span>`;
  s+=`<span class="tick num" style="left:${pc(2026)}">hoy</span>`;
  $('#axis').innerHTML=s;

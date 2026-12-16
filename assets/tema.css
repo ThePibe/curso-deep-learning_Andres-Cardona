@@ -4,9 +4,10 @@
      base        elementos HTML sin clase
      componentes piezas de los simuladores (laboratorio, ecuación, lectura, tabla…)
      portal      piezas de la portada (barra del sitio, avance, índice)
+     movimiento  barra de progreso y scroll cinematográfico (DESIGN.md, «Motion»)
    Los estilos escritos dentro de cada tema van sin capa y por eso siempre ganan:
    un tema puede ajustar una pieza sin tocar este archivo. */
-@layer tokens, base, componentes, portal;
+@layer tokens, base, componentes, portal, movimiento;
 
 @layer tokens {
   :root {
@@ -299,4 +300,55 @@
   /* Página 404 y portada antigua */
   .hero { max-width: calc(var(--contenedor) + 2 * var(--margen)); margin-inline: auto; padding: clamp(40px, 8vw, 96px) var(--margen) clamp(24px, 4vw, 48px) }
   .eyebrow { color: var(--lav); font-size: 14px; letter-spacing: .06em; text-transform: uppercase }
+}
+
+@layer movimiento {
+  /* Barra de progreso de lectura. Sin soporte de animaciones ligadas al scroll,
+     con movimiento reducido o en modo presentación no se muestra.
+     Cada <i> (lo pone assets/progreso.js) marca dónde empieza una parte:
+     el riel queda partido en tramos, como los capítulos de un video. */
+  .progreso { display: none }
+  @keyframes sc-progreso { from { transform: scaleX(0) } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+      .progreso {
+        display: block; position: fixed; inset: 0 0 auto; z-index: 6; block-size: 3px; pointer-events: none;
+        background: color-mix(in oklch, var(--dusk) 30%, transparent);
+      }
+      .progreso::before {
+        content: ""; position: absolute; inset: 0; background: var(--rose); transform-origin: 0 50%;
+        animation: sc-progreso linear both;
+        animation-timeline: scroll(root block);
+      }
+      .progreso i { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--bg) }
+      body.present .progreso { display: none }
+    }
+  }
+
+  /* Portada del portal: el título se adelanta y se apaga al salir por arriba
+     (parallax suave; la entrada se queda, para leerla hasta el final);
+     cada módulo entra como una escena y sus filas suben en orden.
+     El panel de avance y la barra de módulos se quedan quietos. */
+  @keyframes sc-sale { to { transform: translateY(-40%); opacity: 0 } }
+  @keyframes sc-sube { from { transform: translateY(24px); opacity: 0 } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .portada > div:first-child > h1 {
+        animation: sc-sale linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+      .modulo { view-timeline: --modulo block }
+      .modulo > header > * {
+        animation: sc-sube cubic-bezier(.2, .7, .2, 1) both;
+        animation-timeline: --modulo;
+        animation-range: entry 0% entry 30%;
+      }
+      .temas > .tema {
+        animation: sc-sube cubic-bezier(.2, .7, .2, 1) both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
 }
