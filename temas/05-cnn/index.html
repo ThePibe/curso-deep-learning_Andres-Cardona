@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de redes convolucionales</title>
-<meta name="claude:search" content="Simulador académico interactivo que explica paso a paso cómo funciona una red neuronal convolucional (CNN): tensores, convolución con padding y stride, parámetros, activaciones, pooling, campo receptivo, capa densa con softmax, retropropagación y entrenamiento en vivo. Se dibujan trazos, se editan kernels y capas y se ven mapas de activación y cálculos numéricos. Fondo ciruela oscuro con acentos rosa, al estilo de un laboratorio de aprendizaje profundo o un explicador visual de deep learning.">
+<meta name="claude:search" content="Simulador académico interactivo que explica paso a paso cómo funciona una red neuronal convolucional (CNN): tensores, convolución con padding y stride, parámetros, activaciones, pooling, campo receptivo, capa densa con softmax, retropropagación, entrenamiento en vivo y una CNN de extremo a extremo para dígitos con SGD o Adam, historia de los kernels y prueba numérica de gradientes. Se dibujan trazos, se editan kernels y capas y se ven mapas de activación y cálculos numéricos. Fondo ciruela oscuro con acentos rosa, al estilo de un laboratorio de aprendizaje profundo o un explicador visual de deep learning.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ canvas.px{image-rendering:pixelated;display:block;width:100%;aspect-ratio:1}figu
 <script src="../../assets/progreso.js" defer></script>
 </head>
 <body>
-<div class="progreso" aria-hidden="true" data-tramos="#tensor,#conv,#params,#act,#pool,#rf,#cls,#bp,#train,#mas,#referencias"></div>
+<div class="progreso" aria-hidden="true" data-tramos="#tensor,#conv,#params,#act,#pool,#rf,#cls,#bp,#train,#e2e,#mas,#referencias"></div>
 
 <style>
 nav{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.95);border-bottom:1px solid var(--line)}
@@ -52,7 +52,7 @@ nav a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;border-
 @media(max-width:900px){nav{position:static}}
 </style>
 <nav aria-label="Secciones"><div class="scroll">
-<a href="../../">← Curso</a><a href="#top">Red viva</a><a href="#tensor">Tensor</a><a href="#conv">Convolución</a><a href="#params">Canales y parámetros</a><a href="#act">Activación</a><a href="#pool">Pooling</a><a href="#rf">Campo receptivo</a><a href="#cls">Clasificación</a><a href="#bp">Retropropagación</a><a href="#train">Entrenamiento</a><a href="#mas">Más allá</a><a href="#referencias">Referencias</a>
+<a href="../../">← Curso</a><a href="#top">Red viva</a><a href="#tensor">Tensor</a><a href="#conv">Convolución</a><a href="#params">Canales y parámetros</a><a href="#act">Activación</a><a href="#pool">Pooling</a><a href="#rf">Campo receptivo</a><a href="#cls">Clasificación</a><a href="#bp">Retropropagación</a><a href="#train">Entrenamiento</a><a href="#e2e">De extremo a extremo</a><a href="#mas">Más allá</a><a href="#referencias">Referencias</a>
 </div></nav>
 
 <style>
@@ -408,6 +408,327 @@ button[aria-pressed=true]{background:#4a2f57;border-color:var(--rose)}
  </div>
 </div>
 </div></section>
+
+<style>
+/* ---------- Laboratorio «CNN de extremo a extremo» ---------- */
+#e2e h4{font:600 16px/1.3 "Inter Tight",Inter,sans-serif;margin:1.2em 0 .5em}
+#e2e .e-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#eDraw{display:block;width:100%;aspect-ratio:1;background:#1f1226;border-radius:10px;outline:1px solid var(--line);touch-action:none;cursor:crosshair}
+#e2e canvas.px{background:#1f1226}
+#e2e .e-pred{display:grid;gap:3px;font-size:14px}
+#e2e .e-kers{display:flex;flex-wrap:wrap;gap:12px}
+#e2e #eCvOut{outline:1px solid var(--line)}
+#e2e .leyenda{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin-top:4px}#e2e .leyenda i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#e2e .e-pred div{display:grid;grid-template-columns:1.2em minmax(0,1fr) 4.2em;white-space:nowrap;gap:8px;align-items:center}
+#e2e .e-pred i{height:10px;background:#33213d;border-radius:5px;overflow:hidden}#e2e .e-pred em{display:block;height:100%;background:var(--dusk)}
+#e2e .e-pred .top em{background:var(--rose)}#e2e .e-pred .top{color:#fff;font-weight:600}
+#e2e .e-guia{background:var(--panel);border-radius:14px;padding:clamp(14px,2vw,22px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+#e2e .e-guia .n{font:300 clamp(28px,3.4vw,40px)/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+#e2e .e-guia .n span{font-size:15px;color:var(--mute)}
+#e2e .e-guia p{margin:0;max-width:78ch}
+#e2e .e-guia .ctl{margin:0;flex-wrap:nowrap}
+@media(max-width:760px){#e2e .e-guia{grid-template-columns:minmax(0,1fr)}#e2e .e-guia .ctl{flex-wrap:wrap}}
+#e2e .e-red{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(104px,1fr);gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+#e2e .e-red button{scroll-snap-align:start;position:relative;display:grid;justify-items:start;align-content:start;gap:2px;padding:10px;height:auto;min-height:44px;text-align:left;background:var(--panel);border-color:var(--line);font-size:13px;color:var(--mute);line-height:1.3}
+#e2e .e-red button b{color:#fff;font-size:14px;font-weight:600}
+#e2e .e-red button canvas{width:56px;height:56px;margin-bottom:6px;image-rendering:pixelated;border-radius:4px}
+#e2e .e-red button[aria-selected=true]{background:#3a2545;border-color:var(--rose);box-shadow:inset 0 -3px 0 var(--rose)}
+#e2e .e-red button:not(:last-child)::after{content:"";position:absolute;right:-9px;top:34px;width:8px;height:2px;background:var(--dusk)}
+#e2e .e-red button.fwd{border-color:#fff}#e2e .e-red button.bwd{border-color:var(--lav);background:#2f2140}
+#e2e .e-red button .fase{position:absolute;right:8px;top:8px;font-size:12px;color:var(--lav)}
+#eDet{margin-top:6px;min-height:360px}
+#eDet:focus-visible{outline-offset:4px}
+#e2e .e-cab{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;margin-bottom:10px}
+#e2e .e-cab h3{margin:0}
+#e2e .e-flex{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+#e2e .e-mapa{position:relative;width:var(--m,168px)}
+#e2e .e-mapa canvas{width:100%}
+#e2e .e-mapa canvas[tabindex]{cursor:pointer}
+#e2e .ventana{position:absolute;outline:2px solid var(--rose);outline-offset:-1px;pointer-events:none}
+#e2e .e-maps{display:flex;flex-wrap:wrap;gap:10px}
+#e2e .e-maps figure{width:var(--m,84px)}
+#e2e .e-op{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#e2e .e-op>span{font-size:22px;color:var(--mute)}
+#e2e .g.n2{--c:44px}#e2e .g.n2 span{font-size:12.5px}
+#e2e .g span.cero{opacity:.45}
+#e2e .g span.drop{opacity:.35;outline:1px dashed var(--dusk);outline-offset:-1px}
+#e2e .e-win{display:grid;grid-template-columns:repeat(3,auto);gap:8px;width:max-content}
+#e2e .calc p{margin:.2em 0;max-width:none}
+#e2e .calc .t{color:var(--mute)}
+#e2e svg.e-dense{width:100%;max-width:720px;height:auto;display:block}
+#e2e svg.e-dense circle[data-j]{cursor:pointer}
+#e2e table.e-sm{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#e2e table.e-sm th,#e2e table.e-sm td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
+#e2e table.e-sm th{color:var(--mute);font-weight:500;font-size:14px}
+#e2e table.e-sm td.bar{text-align:left;white-space:nowrap}#e2e table.e-sm td.bar span{display:inline-block;vertical-align:middle;width:clamp(56px,18vw,200px);margin-right:10px}
+@media(max-width:520px){#e2e table.e-sm .ex{display:none}#e2e table.e-sm{font-size:14px}#e2e table.e-sm th,#e2e table.e-sm td{padding:6px 4px}#e2e table.e-sm td.bar span{width:40px;margin-right:6px}}
+#e2e table.e-sm td.bar i{display:block;max-width:100%;height:12px;background:var(--dusk);border-radius:6px;min-width:1px}
+#e2e table.e-sm tr.y td{color:#fff;font-weight:600}#e2e table.e-sm tr.top td.bar i{background:var(--rose)}
+#e2e .e-train{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:10px}
+@media(max-width:980px){#e2e .e-train{grid-template-columns:minmax(0,1fr)}#e2e .e-in{grid-template-columns:minmax(0,1fr)}}
+#eCurva{width:100%;height:240px;display:block}
+#e2e .e-hist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:760px){#e2e .e-hist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#e2e .e-hist .g{--c:clamp(26px,3vw,36px)}
+#e2e .tira{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+#e2e .tira canvas{width:18px;height:18px;image-rendering:pixelated;border-radius:2px;outline:1px solid transparent}
+#e2e .tira canvas.sel{outline:2px solid #fff}
+#e2e .e-tipo{font-size:13px;color:var(--lav)}
+#eConf{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#eConf td,#eConf th{padding:0;text-align:center;font-weight:500}
+#eConf td{width:34px;height:32px;border:2px solid var(--bg)}#eConf th{color:var(--mute);padding:3px 5px}
+#e2e .e-gc{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
+#e2e .e-gc td,#e2e .e-gc th{padding:4px 10px;border-bottom:1px solid var(--line);text-align:right}#e2e .e-gc th{color:var(--mute);font-weight:500}
+#e2e .e-gc td:first-child,#e2e .e-gc th:first-child{text-align:left}
+#e2e details.check{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2);max-width:88ch}
+#e2e details.check summary{cursor:pointer;font-weight:500;line-height:1.45;min-height:24px}
+#e2e details.check summary span{font-size:13px;color:var(--lav);font-weight:500}
+#e2e details.check[open] summary{margin-bottom:8px}
+#e2e details.check p{font-size:15.5px}
+#e2e .vacio{color:var(--mute);font-size:15px;padding:20px 0}
+</style>
+<section class="band sec" id="e2e" aria-labelledby="e2eT"><div class="wrap">
+<h2 id="e2eT">CNN de extremo a extremo</h2>
+<div class="cols">
+<div>
+<p>Una red completa para dígitos escritos a mano, escrita en JavaScript sin librerías: dos bloques convolucionales y dos capas densas, 7 098 parámetros en total. Aquí ves todos los números que calcula para una imagen concreta, y cómo cambian cuando la entrenas.</p>
+<div class="eq">\[\begin{aligned}28{\times}28{\times}1&\xrightarrow{\text{conv}}26{\times}26{\times}4\xrightarrow{\text{pool}}13{\times}13{\times}4\\&\xrightarrow{\text{conv}}11{\times}11{\times}8\xrightarrow{\text{pool}}5{\times}5{\times}8\xrightarrow{\text{flatten}}200\to32\to10\end{aligned}\]</div>
+<p>Los datos son 500 dígitos sintéticos (400 de entrenamiento y 100 de prueba), generados en tu navegador a partir de trazos de referencia con rotación, inclinación, escala, grosor y una deformación suave al azar. Se normalizan como MNIST (<a href="https://doi.org/10.1109/5.726791" rel="noopener">LeCun et al., 1998</a>): el trazo cabe en una caja de 20 × 20 y su centro de masa queda en el centro de la imagen de 28 × 28. No se usa MNIST porque pesa más de 10 MB y su licencia (CC BY-SA 3.0) obliga a redistribuirlo con atribución y bajo la misma licencia; el generador cabe en unas líneas y produce siempre el mismo conjunto.</p>
+<p class="small">La red empieza con pesos al azar. Dibuja un dígito o elige un ejemplo, recorre las capas y después entrénala abajo para ver cómo cambia cada número.</p>
+</div>
+<div class="lab">
+<div class="e-in">
+ <div>
+  <canvas id="eDraw" width="280" height="280" aria-label="Lienzo para dibujar un dígito con el ratón, el dedo o un lápiz"></canvas>
+  <div class="ctl" style="margin:10px 0 0"><button id="eBorrar" type="button">Borrar</button><button id="eOtro" type="button">Ejemplo al azar</button></div>
+ </div>
+ <div>
+  <figure><canvas id="eIn" class="px" width="28" height="28" role="img" aria-label="Entrada normalizada de 28 por 28 píxeles"></canvas><figcaption id="eInCap">Entrada 28 × 28</figcaption></figure>
+  <label class="f" style="margin-top:8px">Dígito correcto<select id="eY"></select></label>
+ </div>
+</div>
+<h4>Predicción</h4>
+<div class="e-pred" id="ePred" aria-live="polite"><p class="vacio">Preparando la red y los datos…</p></div>
+</div>
+</div>
+
+<h3>Recorrido guiado</h3>
+<div class="e-guia" role="group" aria-label="Recorrido guiado">
+ <div class="n num" aria-hidden="true"><span id="eGn">1</span><span> / 10</span></div>
+ <p id="eGtxt" aria-live="polite"></p>
+ <div class="ctl"><button id="eGant" type="button">Anterior</button><button id="eGsig" type="button" class="pri">Siguiente</button></div>
+</div>
+
+<h3 id="eRedT">Vista general de la red</h3>
+<p class="small">Cada capa muestra la forma del tensor que produce y sus parámetros. Elige una para ver su detalle (con el teclado: flechas, Inicio y Fin).</p>
+<div class="e-red" role="tablist" aria-labelledby="eRedT" id="eRed">
+ <button type="button" role="tab" id="eT-in" data-k="in" aria-controls="eDet"><canvas width="28" height="28"></canvas><b>Entrada</b><span class="num">28×28×1</span><span class="num">0 parám.</span></button>
+ <button type="button" role="tab" id="eT-c1" data-k="c1" aria-controls="eDet"><canvas></canvas><b>Conv 3×3, 4</b><span class="num">26×26×4</span><span class="num">40 parám.</span></button>
+ <button type="button" role="tab" id="eT-r1" data-k="r1" aria-controls="eDet"><canvas></canvas><b>ReLU</b><span class="num">26×26×4</span><span class="num">0 parám.</span></button>
+ <button type="button" role="tab" id="eT-p1" data-k="p1" aria-controls="eDet"><canvas></canvas><b>Max-pool 2×2</b><span class="num">13×13×4</span><span class="num">0 parám.</span></button>
+ <button type="button" role="tab" id="eT-c2" data-k="c2" aria-controls="eDet"><canvas></canvas><b>Conv 3×3, 8</b><span class="num">11×11×8</span><span class="num">296 parám.</span></button>
+ <button type="button" role="tab" id="eT-r2" data-k="r2" aria-controls="eDet"><canvas></canvas><b>ReLU</b><span class="num">11×11×8</span><span class="num">0 parám.</span></button>
+ <button type="button" role="tab" id="eT-p2" data-k="p2" aria-controls="eDet"><canvas></canvas><b>Max-pool 2×2</b><span class="num">5×5×8</span><span class="num">0 parám.</span></button>
+ <button type="button" role="tab" id="eT-fl" data-k="fl" aria-controls="eDet"><canvas></canvas><b>Flatten</b><span class="num">200</span><span class="num">0 parám.</span></button>
+ <button type="button" role="tab" id="eT-d1" data-k="d1" aria-controls="eDet"><canvas></canvas><b>Densa 32 + ReLU</b><span class="num">32</span><span class="num">6 432 parám.</span></button>
+ <button type="button" role="tab" id="eT-d2" data-k="d2" aria-controls="eDet"><canvas></canvas><b>Densa 10</b><span class="num">10</span><span class="num">330 parám.</span></button>
+ <button type="button" role="tab" id="eT-sm" data-k="sm" aria-controls="eDet"><canvas></canvas><b>Softmax</b><span class="num">10 prob.</span><span class="num">0 parám.</span></button>
+</div>
+<div class="lab" role="tabpanel" id="eDet" tabindex="0" aria-labelledby="eT-in"><p class="vacio">Preparando la red y los datos…</p></div>
+
+<h3>Entrenamiento</h3>
+<div class="e-train">
+<div class="lab">
+ <div class="ctl">
+  <div><span class="small">Optimizador</span><div class="seg" role="group" aria-label="Optimizador"><button type="button" data-opt="sgd" aria-pressed="false">SGD</button><button type="button" data-opt="adam" aria-pressed="true">Adam</button></div></div>
+  <label class="f">Tasa de aprendizaje η<select id="eEta"><option>0.0003</option><option>0.001</option><option>0.003</option><option selected>0.01</option><option>0.03</option><option>0.1</option><option>0.3</option></select></label>
+  <label class="f">Tamaño de lote B<select id="eB"><option>1</option><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+ </div>
+ <div class="ctl"><button type="button" id="ePaso">Paso</button><button type="button" id="eEpoca">Época</button><button type="button" id="eEntrenar" class="pri">Entrenar</button><button type="button" id="eReset">Reiniciar</button></div>
+ <div class="kv" id="eKv"></div>
+ <p class="small" id="eMsg" aria-live="polite"></p>
+ <div class="eq" id="eOptEq"></div>
+ <h4>Prueba numérica de los gradientes</h4>
+ <p class="small">Compara cada derivada de la retropropagación con una diferencia central \(\frac{\mathcal L(\theta+\varepsilon)-\mathcal L(\theta-\varepsilon)}{2\varepsilon}\), con \(\varepsilon=10^{-4}\), en el ejemplo de prueba con mayor pérdida. Si \(\theta\pm\varepsilon\) cambia qué celdas pasan una ReLU o qué celda gana un pooling, la comprobación cruza un pliegue donde la derivada no existe y se descarta.</p>
+ <button type="button" id="eVerif">Verificar gradientes</button>
+ <div id="eGc" aria-live="polite"></div>
+</div>
+<div>
+ <h4 style="margin-top:0">Pérdida y exactitud</h4>
+ <svg id="eCurva" role="img" aria-label="Pérdida de entrenamiento y exactitud en prueba según los pasos de entrenamiento"></svg>
+ <p class="leyenda"><span><i style="background:var(--rose)"></i>pérdida de entrenamiento (media móvil, eje izquierdo)</span><span><i style="background:var(--lav)"></i>exactitud en prueba (eje derecho)</span></p>
+ <h4 id="eGradT">Gradientes de cada kernel</h4>
+ <p class="small" id="eGradSub">Aparecen al dar un paso de entrenamiento. Rosa: el gradiente es positivo y el descenso bajará ese peso; lila: negativo.</p>
+ <div id="eGrad"></div>
+</div>
+</div>
+
+<h3>Historia de los kernels de la primera capa</h3>
+<p>Los cuatro filtros de la primera conv empiezan como ruido de poca amplitud. Con el entrenamiento se ordenan: positivo de un lado y negativo del otro es un <b>detector de bordes</b> orientado; todo del mismo signo, un detector de trazo. Debajo de cada kernel va su mapa de activación sobre la imagen de entrada, con los pesos de ese instante. Con una η baja (Adam 0,003) casi todos acaban como detectores de trazo; con la η por defecto suelen salir varios bordes.</p>
+<div class="ctl">
+ <label class="f" style="flex:1 1 260px">Instante: <span class="num" id="eHv"></span><input type="range" id="eHr" min="0" max="0" value="0"></label>
+ <button type="button" id="eHplay">Reproducir</button>
+</div>
+<div class="e-hist" id="eHist"></div>
+
+<h3>Matriz de confusión en prueba</h3>
+<div class="scroll"><table id="eConf" aria-label="Matriz de confusión: filas, clase real; columnas, clase predicha"></table></div>
+<p class="small">Filas: clase real. Columnas: clase predicha. La diagonal son los aciertos de los 100 ejemplos de prueba.</p>
+
+<h3>Preguntas tipo entrevista</h3>
+<details class="check"><summary>¿Por qué el max-pooling da cierta invarianza a traslaciones? <span>Pooling</span></summary>
+<p>El máximo de una ventana de 2 × 2 no cambia si el rasgo que la activó se mueve un píxel dentro de la misma ventana. Tras dos poolings, un desplazamiento de hasta 1 a 3 píxeles en la entrada suele dejar igual el mapa de 5 × 5. Es invarianza local y aproximada: si el desplazamiento cruza el borde de una ventana, el máximo cambia de celda. La convolución por sí sola es <b>equivariante</b> (si la entrada se mueve, el mapa se mueve igual); el pooling la convierte en invarianza parcial.</p></details>
+<details class="check"><summary>¿Cuántos parámetros tiene una capa convolucional? Calcúlalo para esta red. <span>Parámetros</span></summary>
+<p>Cada uno de los \(C_{out}\) filtros tiene \(K\times K\times C_{in}\) pesos y un sesgo: \((K^2C_{in}+1)\,C_{out}\). La primera conv: \((9\cdot1+1)\cdot4=40\). La segunda: \((9\cdot4+1)\cdot8=296\). No depende del tamaño de la imagen. Las densas sí: \((200+1)\cdot32=6\,432\) y \((32+1)\cdot10=330\). El 91 % de los 7 098 parámetros está en la primera densa.</p></details>
+<details class="check"><summary>¿Qué pasa si quitas las ReLU? <span>No linealidad</span></summary>
+<p>Convolución, pooling promedio y densas son lineales, así que sin activaciones la red colapsa en una sola transformación afín \(Wx+b\): un clasificador lineal sobre píxeles, por profunda que sea. El max-pooling ya es no lineal, pero solo selecciona; la ReLU es la que permite combinar rasgos. Además anula los gradientes donde \(z\le0\), lo que da activaciones dispersas y, si un filtro queda siempre negativo, una neurona muerta.</p></details>
+<details class="check"><summary>¿Por qué el gradiente de softmax con entropía cruzada es \(p-y\)? <span>Salida</span></summary>
+<p>Con \(\mathcal L=-\log p_y\) y \(p_i=e^{z_i}/\sum_j e^{z_j}\), se tiene \(\partial\log p_y/\partial z_i=\mathbb 1[i=y]-p_i\). Por tanto \(\partial\mathcal L/\partial z_i=p_i-y_i\), con \(y\) en codificación one-hot. El gradiente está acotado en \([-1,1]\), nunca se satura aunque los logits sean grandes y vale cero solo cuando la red asigna probabilidad 1 a la clase correcta. Por eso se calculan juntas en vez de derivar softmax por separado.</p></details>
+<details class="check"><summary>¿Cuándo elegirías Adam en vez de SGD? <span>Optimización</span></summary>
+<p>Adam (<a href="https://arxiv.org/abs/1412.6980" rel="noopener">Kingma y Ba, 2014</a>) mantiene medias móviles del gradiente (\(m\)) y de su cuadrado (\(v\)), y divide cada paso por \(\sqrt{v}\): cada parámetro tiene su propia escala. Converge rápido con poca búsqueda de η, útil para prototipos y para capas con gradientes de magnitudes muy distintas (aquí, los kernels frente a la densa de 6 400 pesos). SGD con momento suele generalizar algo mejor en visión con un buen calendario de η. En esta red, Adam con η = 0,01 pasa del 90 % en 2 épocas; SGD con η = 0,1 tarda 4.</p></details>
+</div></section>
+<script id="cnn-nucleo">
+/* Núcleo de la CNN de extremo a extremo: datos, capas, retropropagación y optimizadores.
+   No toca el DOM: la misma copia se ejecuta en el navegador y en la prueba de tests/. */
+(function(G){
+'use strict';
+function rng(seed){let a=seed>>>0;return function(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+
+/* ---------- Dígitos sintéticos: plantillas de trazo + deformaciones al azar ---------- */
+const arc=(cx,cy,rx,ry,a0,a1,n=14)=>{const p=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return p};
+const PLANTILLAS=[
+ [[arc(.5,.5,.3,.46,-90,270,28)],[arc(.5,.5,.24,.46,-100,262,28)]],
+ [[[[.5,.02],[.5,.98]]],[[[.3,.22],[.52,.02],[.52,.98]]],[[[.3,.22],[.52,.02],[.52,.98]],[[.3,.98],[.74,.98]]]],
+ [[[...arc(.5,.3,.3,.27,-170,30,12),[.18,.96],[.84,.96]]],[[...arc(.5,.28,.3,.26,-160,20,12),[.4,.7],[.15,.95],[.86,.92]]]],
+ [[[...arc(.48,.27,.3,.24,-160,90,12),...arc(.48,.73,.32,.25,-90,160,12)]],[[[.2,.05],[.8,.05],[.45,.42],...arc(.48,.7,.33,.27,-100,160,12)]]],
+ [[[[.62,.98],[.62,.02],[.12,.66],[.88,.66]]],[[[.22,.02],[.14,.6],[.86,.6]],[[.66,.25],[.66,.98]]]],
+ [[[[.78,.04],[.28,.04],[.24,.44],...arc(.48,.68,.32,.27,-125,150,12)]],[[[.24,.04],[.22,.46],...arc(.48,.68,.31,.27,-125,150,12)],[[.24,.04],[.8,.04]]]],
+ [[[[.74,.03],[.46,.18],[.27,.48],...arc(.5,.7,.24,.26,190,530,22)]],[[[.66,.02],[.3,.4],...arc(.5,.72,.23,.24,200,540,22)]]],
+ [[[[.14,.06],[.86,.06],[.42,.98]]],[[[.14,.06],[.86,.06],[.42,.98]],[[.32,.52],[.74,.52]]],[[[.1,.2],[.14,.06],[.86,.06],[.5,.98]]]],
+ [[arc(.5,.27,.24,.22,0,360,20),arc(.5,.72,.29,.26,0,360,22)],[[...arc(.5,.27,.22,.22,90,450,20),...arc(.5,.72,.28,.26,-90,270,22)]]],
+ [[arc(.5,.3,.27,.26,0,360,22),[[.77,.3],[.72,.98]]],[arc(.5,.3,.26,.26,0,360,22),[[.76,.3],[.7,.7],[.55,.98]]]]
+];
+
+/* Rasterizado analítico: intensidad según la distancia de cada píxel al trazo. */
+function rasterizar(trazos,ancho,dx=0,dy=0){const img=new Float32Array(784),r=ancho/2;
+ for(const t of trazos)for(let s=0;s<Math.max(1,t.length-1);s++){
+  const ax=t[s][0]+dx,ay=t[s][1]+dy,b=t[Math.min(s+1,t.length-1)],bx=b[0]+dx,by=b[1]+dy;
+  const vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy;
+  const i0=Math.max(0,Math.floor(Math.min(ay,by)-r-1)),i1=Math.min(27,Math.ceil(Math.max(ay,by)+r+1));
+  const j0=Math.max(0,Math.floor(Math.min(ax,bx)-r-1)),j1=Math.min(27,Math.ceil(Math.max(ax,bx)+r+1));
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const px=j+.5,py=i+.5;
+   let u=L2>0?((px-ax)*vx+(py-ay)*vy)/L2:0;u=u<0?0:u>1?1:u;
+   const d=Math.hypot(px-ax-u*vx,py-ay-u*vy),v=Math.min(1,Math.max(0,r+.5-d));
+   if(v>img[i*28+j])img[i*28+j]=v}}
+ return img}
+
+/* Igual que MNIST: el trazo cabe en una caja de 20×20 y su centro de masa queda en el centro. */
+function normalizar(trazos,ancho=2.2){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const t of trazos)for(const p of t){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+ if(!(x1>=x0))return new Float32Array(784);
+ const lado=Math.max(x1-x0,y1-y0,1e-6),e=(20-ancho)/lado,cx=(x0+x1)/2,cy=(y0+y1)/2;
+ const T=trazos.map(t=>t.map(p=>[14+(p[0]-cx)*e,14+(p[1]-cy)*e]));
+ let img=rasterizar(T,ancho),m=0,mx=0,my=0;
+ for(let i=0;i<28;i++)for(let j=0;j<28;j++){const v=img[i*28+j];m+=v;mx+=v*(j+.5);my+=v*(i+.5)}
+ if(m>0)img=rasterizar(T,ancho,14-mx/m,14-my/m);
+ return img}
+
+function digito(clase,r){const vs=PLANTILLAS[clase],tr=vs[Math.floor(r()*vs.length)];
+ const th=(r()*32-16)*Math.PI/180,sh=r()*.6-.3,sx=.75+r()*.4,sy=.8+r()*.3,c=Math.cos(th),s=Math.sin(th);
+ const A1=.02+r()*.05,A2=.02+r()*.05,f1=.6+r()*.9,f2=.6+r()*.9,q1=r()*6.3,q2=r()*6.3;
+ const T=tr.map(t=>t.map(([x,y])=>{x+=A1*Math.sin(f1*6.28*y+q1);y+=A2*Math.sin(f2*6.28*x+q2);
+  x=(x-.5)*sx;y=(y-.5)*sy;x+=sh*y;return[c*x-s*y,s*x+c*y]}));
+ return normalizar(T,1.4+r()*1.6)}
+
+function datos(semilla=7,nEnt=400,nPru=100){const r=rng(semilla),hacer=n=>{const a=[];for(let i=0;i<n;i++){const y=i%10;a.push({x:digito(y,r),y})}return a};
+ const ent=hacer(nEnt),pru=hacer(nPru);
+ for(let i=ent.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ent[i],ent[j]]=[ent[j],ent[i]]}
+ let s=0,q=0;for(const e of ent)for(const v of e.x){s+=v;q+=v*v}const N=ent.length*784,mu=s/N;
+ return {ent,pru,mu,sd:Math.sqrt(q/N-mu*mu)}}
+
+/* ---------- Red: 28×28×1 → conv3×3(4) → ReLU → pool → conv3×3(8) → ReLU → pool → 200 → 32 → 10 ---------- */
+const FORMA={c1:[4,1,3,3],c2:[8,4,3,3],d1:[32,200],d2:[10,32]};
+const NOMBRES=['w1','b1','w2','b2','w3','b3','w4','b4'];
+/* He en todas las capas, salvo la primera conv: empieza al 15 % de esa escala para que se vea surgir la estructura.
+   Los sesgos conv empiezan en 0,01: un sesgo nulo sobre un fondo constante deja z justo en el pliegue de la ReLU. */
+function red(semilla=1,mu=0,sd=1){const r=rng(semilla),he=(n,fan,k=1)=>{const a=new Float64Array(n),s=k*Math.sqrt(2/fan);for(let i=0;i<n;i++)a[i]=gauss(r)*s;return a};
+ return {mu,sd,w1:he(36,9,.15),b1:new Float64Array(4).fill(.01),w2:he(288,36),b2:new Float64Array(8).fill(.01),w3:he(6400,200),b3:new Float64Array(32),w4:he(320,32).map(v=>v/Math.SQRT2),b4:new Float64Array(10)}}
+function contar(n){let s=0;for(const k of NOMBRES)s+=n[k].length;return s}
+
+function conv(x,C,H,W,w,b,O){const Ho=H-2,Wo=W-2,y=new Float64Array(O*Ho*Wo);
+ for(let o=0;o<O;o++){const bo=b[o];for(let i=0;i<Ho;i++)for(let j=0;j<Wo;j++){let s=bo;
+  for(let c=0;c<C;c++){const xb=c*H*W,wb=(o*C+c)*9;for(let u=0;u<3;u++){const xr=xb+(i+u)*W+j,wr=wb+u*3;s+=x[xr]*w[wr]+x[xr+1]*w[wr+1]+x[xr+2]*w[wr+2]}}
+  y[(o*Ho+i)*Wo+j]=s}}
+ return y}
+function convAtras(x,C,H,W,w,O,dy,dw,db,dx){const Ho=H-2,Wo=W-2;
+ for(let o=0;o<O;o++)for(let i=0;i<Ho;i++)for(let j=0;j<Wo;j++){const g=dy[(o*Ho+i)*Wo+j];if(g===0)continue;db[o]+=g;
+  for(let c=0;c<C;c++){const xb=c*H*W,wb=(o*C+c)*9;for(let u=0;u<3;u++){const xr=xb+(i+u)*W+j,wr=wb+u*3;
+   dw[wr]+=g*x[xr];dw[wr+1]+=g*x[xr+1];dw[wr+2]+=g*x[xr+2];
+   if(dx){dx[xr]+=g*w[wr];dx[xr+1]+=g*w[wr+1];dx[xr+2]+=g*w[wr+2]}}}}}
+const relu=z=>z.map(v=>v>0?v:0);
+function pool(x,C,H,W){const Ho=H>>1,Wo=W>>1,y=new Float64Array(C*Ho*Wo),idx=new Int32Array(C*Ho*Wo);
+ for(let c=0;c<C;c++)for(let i=0;i<Ho;i++)for(let j=0;j<Wo;j++){let bi=(c*H+2*i)*W+2*j,bv=x[bi];
+  for(const k of[bi+1,bi+W,bi+W+1])if(x[k]>bv){bv=x[k];bi=k}
+  const o=(c*Ho+i)*Wo+j;y[o]=bv;idx[o]=bi}
+ return {y,idx}}
+function densa(x,w,b,O){const N=x.length,y=new Float64Array(O);for(let o=0;o<O;o++){let s=b[o];const wb=o*N;for(let i=0;i<N;i++)s+=w[wb+i]*x[i];y[o]=s}return y}
+function softmax(z){let m=-Infinity;for(const v of z)if(v>m)m=v;let s=0;const p=new Float64Array(z.length);for(let i=0;i<z.length;i++){p[i]=Math.exp(z[i]-m);s+=p[i]}for(let i=0;i<p.length;i++)p[i]/=s;return p}
+
+function adelante(n,img){const x=new Float64Array(784);for(let i=0;i<784;i++)x[i]=(img[i]-n.mu)/n.sd;
+ const z1=conv(x,1,28,28,n.w1,n.b1,4),a1=relu(z1),P1=pool(a1,4,26,26);
+ const z2=conv(P1.y,4,13,13,n.w2,n.b2,8),a2=relu(z2),P2=pool(a2,8,11,11),h=P2.y;
+ const z3=densa(h,n.w3,n.b3,32),a3=relu(z3),z4=densa(a3,n.w4,n.b4,10),p=softmax(z4);
+ return {img,x,z1,a1,p1:P1.y,i1:P1.idx,z2,a2,p2:h,i2:P2.idx,h,z3,a3,z4,p}}
+const perdida=(f,y)=>-Math.log(Math.max(f.p[y],1e-12));
+function ceros(n){const g={};for(const k of NOMBRES)g[k]=new Float64Array(n[k].length);return g}
+/* Retropropagación de un ejemplo; suma en g y devuelve los gradientes intermedios. */
+function atras(n,f,y,g){const dz4=Float64Array.from(f.p);dz4[y]-=1;
+ const da3=new Float64Array(32);for(let o=0;o<10;o++){const d=dz4[o];g.b4[o]+=d;for(let i=0;i<32;i++){g.w4[o*32+i]+=d*f.a3[i];da3[i]+=d*n.w4[o*32+i]}}
+ const dz3=da3.map((v,i)=>f.z3[i]>0?v:0),dh=new Float64Array(200);
+ for(let o=0;o<32;o++){const d=dz3[o];if(d===0)continue;g.b3[o]+=d;const wb=o*200;for(let i=0;i<200;i++){g.w3[wb+i]+=d*f.h[i];dh[i]+=d*n.w3[wb+i]}}
+ const da2=new Float64Array(968);for(let k=0;k<200;k++)da2[f.i2[k]]+=dh[k];
+ const dz2=da2.map((v,i)=>f.z2[i]>0?v:0),dp1=new Float64Array(676);
+ convAtras(f.p1,4,13,13,n.w2,8,dz2,g.w2,g.b2,dp1);
+ const da1=new Float64Array(2704);for(let k=0;k<676;k++)da1[f.i1[k]]+=dp1[k];
+ const dz1=da1.map((v,i)=>f.z1[i]>0?v:0);
+ convAtras(f.x,1,28,28,n.w1,4,dz1,g.w1,g.b1,null);
+ return {dz4,da3,dz3,dh,dz2,dp1,dz1}}
+
+function optimizador(tipo,eta){const st={tipo,eta,t:0,m:null,v:null};return st}
+function aplicar(n,g,o){o.t++;
+ if(o.tipo==='adam'){if(!o.m){o.m=ceros(n);o.v=ceros(n)}const b1=.9,b2=.999,c1=1-b1**o.t,c2=1-b2**o.t;
+  for(const k of NOMBRES){const p=n[k],gk=g[k],m=o.m[k],v=o.v[k];for(let i=0;i<p.length;i++){m[i]=b1*m[i]+(1-b1)*gk[i];v[i]=b2*v[i]+(1-b2)*gk[i]*gk[i];p[i]-=o.eta*(m[i]/c1)/(Math.sqrt(v[i]/c2)+1e-8)}}}
+ else for(const k of NOMBRES){const p=n[k],gk=g[k];for(let i=0;i<p.length;i++)p[i]-=o.eta*gk[i]}}
+/* Un paso de descenso con un lote: devuelve pérdida media, gradientes promediados y el último ejemplo. */
+function paso(n,o,lote){const g=ceros(n);let L=0,ac=0,f,d;
+ for(const e of lote){f=adelante(n,e.x);L+=perdida(f,e.y);if(argmax(f.p)===e.y)ac++;d=atras(n,f,e.y,g)}
+ for(const k of NOMBRES){const a=g[k];for(let i=0;i<a.length;i++)a[i]/=lote.length}
+ aplicar(n,g,o);return {perdida:L/lote.length,exactitud:ac/lote.length,g,f,d}}
+function argmax(a){let b=0;for(let i=1;i<a.length;i++)if(a[i]>a[b])b=i;return b}
+function evaluar(n,datos){const M=Array.from({length:10},()=>new Array(10).fill(0));let L=0,ac=0;
+ for(const e of datos){const f=adelante(n,e.x),k=argmax(f.p);M[e.y][k]++;if(k===e.y)ac++;L+=perdida(f,e.y)}
+ return {exactitud:ac/datos.length,perdida:L/datos.length,confusion:M}}
+
+/* Prueba numérica: diferencias centrales contra el gradiente analítico, por tensor.
+   ReLU y max-pooling tienen pliegues donde la derivada no existe. Si θ±ε cambia qué celdas pasan la ReLU
+   o cuál gana un pooling, esa comprobación cruza un pliegue: se descarta y se cuenta aparte. */
+function mismaRegion(a,b){for(const k of['z1','z2','z3'])for(let i=0;i<a[k].length;i++)if((a[k][i]>0)!==(b[k][i]>0))return false;
+ for(const k of['i1','i2'])for(let i=0;i<a[k].length;i++)if(a[k][i]!==b[k][i])return false;return true}
+function verificar(n,x,y,porTensor=8,eps=1e-4){const g=ceros(n),f0=adelante(n,x);atras(n,f0,y,g);const r=rng(99),res={};
+ for(const k of NOMBRES){const p=n[k],gk=g[k],orden=[...gk.keys()].sort((a,b)=>Math.abs(gk[b])-Math.abs(gk[a]));
+  const cand=[...orden.slice(0,porTensor/2)];for(let t=0;t<4*porTensor;t++)cand.push(Math.floor(r()*p.length));
+  const vistos=new Set();let peor=0,ok=0,pliegues=0;
+  for(const i of cand){if(ok>=Math.min(porTensor,p.length))break;if(vistos.has(i))continue;vistos.add(i);
+   const v=p[i];p[i]=v+eps;const fp=adelante(n,x);p[i]=v-eps;const fm=adelante(n,x);p[i]=v;
+   if(!mismaRegion(f0,fp)||!mismaRegion(f0,fm)){pliegues++;continue}
+   const num=(perdida(fp,y)-perdida(fm,y))/(2*eps),e=Math.abs(num-gk[i])/Math.max(Math.abs(num)+Math.abs(gk[i]),1e-6);ok++;if(e>peor)peor=e}
+  res[k]={error:peor,muestras:ok,pliegues}}
+ return res}
+
+G.CNNE={mismaRegion,rng,PLANTILLAS,rasterizar,normalizar,digito,datos,FORMA,NOMBRES,red,contar,conv,pool,densa,softmax,adelante,atras,perdida,ceros,optimizador,aplicar,paso,argmax,evaluar,verificar};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
 
 <style>
 .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,4vw,56px);margin-top:10px}
@@ -832,6 +1153,371 @@ refreshHero();refreshTensor();setK();renderConv();renderScene();calcP();renderAc
 roCh.observe($('#tChart'));
 running=true;requestAnimationFrame(loop);
 if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+}
+</script>
+<script>
+/* Interfaz del laboratorio «CNN de extremo a extremo». Usa el núcleo de window.CNNE. */
+{
+const C=window.CNNE,$=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const BG=[31,18,38],ROSE=[255,143,163],LAV=[185,166,214],WH=[255,255,255];
+const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const heat=v=>{v=cl(v,0,1);return v<.6?mix(BG,ROSE,v/.6):mix(ROSE,WH,(v-.6)/.4)};
+const gris=v=>mix(BG,WH,cl(v,0,1));
+const dvg=v=>{v=cl(v,-1,1);return v>=0?mix(BG,ROSE,v):mix(BG,LAV,-v)};
+const ink=c=>(c[0]*.299+c[1]*.587+c[2]*.114)>140?'#1a0f1f':'#fff';
+const fmt=(v,d=2)=>{const s=v.toFixed(d);return /^-0\.?0*$/.test(s)?s.slice(1):s.replace('-','−')};
+const par=v=>v<0?`(${fmt(v)})`:fmt(v);
+const mabs=a=>{let m=1e-9;for(let i=0;i<a.length;i++){const t=Math.abs(a[i]);if(t>m)m=t}return m};
+const pct=v=>(v*100).toFixed(0)+' %';
+const tex=(s,d)=>window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):`<code>${s}</code>`;
+const eq=s=>`<div class="eq">${tex(s,1)}</div>`;
+function pintar(cv,a,h,w,f,o=0){if(!cv)return;if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;const x=cv.getContext('2d'),im=x.createImageData(w,h);
+ for(let i=0;i<h*w;i++){const c=f(a[o+i]);im.data[4*i]=c[0];im.data[4*i+1]=c[1];im.data[4*i+2]=c[2];im.data[4*i+3]=255}x.putImageData(im,0,0)}
+/* Varios mapas en un solo lienzo, en mosaico con 1 px de separación. */
+function mosaico(cv,a,Cn,h,w,cols,f){const rows=Math.ceil(Cn/cols),W=cols*(w+1)-1,H=rows*(h+1)-1;cv.width=W;cv.height=H;
+ const x=cv.getContext('2d'),im=x.createImageData(W,H);for(let i=0;i<W*H;i++){im.data[4*i]=42;im.data[4*i+1]=26;im.data[4*i+2]=51;im.data[4*i+3]=255}
+ for(let c=0;c<Cn;c++){const oy=Math.floor(c/cols)*(h+1),ox=(c%cols)*(w+1);for(let i=0;i<h;i++)for(let j=0;j<w;j++){const k=4*((oy+i)*W+ox+j),q=f(a[c*h*w+i*w+j]);im.data[k]=q[0];im.data[k+1]=q[1];im.data[k+2]=q[2]}}
+ x.putImageData(im,0,0)}
+function grid(a,h,w,col,d=2,cls,n2=true){let s=`<div class="g${n2?' n2':''}" style="grid-template-columns:repeat(${w},var(--c))">`;
+ for(let i=0;i<h;i++)for(let j=0;j<w;j++){const v=a[i*w+j],c=col(v);s+=`<span class="${cls?cls(i,j,v):''}" style="background:${css(c)};color:${ink(c)}">${d==null?'':fmt(v,d)}</span>`}
+ return s+'</div>'}
+const seg=(lab,n,sel,key,nom=i=>i+1)=>`<div><span class="small">${lab}</span><div class="seg" role="group" aria-label="${lab}">${Array.from({length:n},(_,i)=>`<button type="button" data-foco="${key}${i}" data-${key}="${i}" aria-pressed="${i===sel}">${nom(i)}</button>`).join('')}</div></div>`;
+
+/* ---------- estado ---------- */
+let D=null,n=null,o=null;
+const S={tab:'in',img:null,y:0,origen:'',f:null,filtro:{c1:0,c2:0},canal:{r1:0,p1:0,r2:0,p2:0},S:1,P:0,pos:0,crop:{},neu:{d1:null,d2:null},fl:null,
+ opt:'adam',eta:.01,B:16,pasos:0,vistos:0,orden:[],ptr:0,curva:[],accs:[],hist:[],hIdx:0,corriendo:false,meta:0,tEnt:0,grad:null,gradTit:'',ev:null,guia:0,anim:null};
+const CAPAS=['in','c1','r1','p1','c2','r2','p2','fl','d1','d2','sm'];
+const NOMBRE={in:'Entrada',c1:'Conv 1',r1:'ReLU 1',p1:'Max-pool 1',c2:'Conv 2',r2:'ReLU 2',p2:'Max-pool 2',fl:'Flatten',d1:'Densa 32',d2:'Densa 10',sm:'Softmax'};
+
+/* ---------- entrada ---------- */
+const dib=$('#eDraw'),dx=dib.getContext('2d');let trazos=[],actual=null,tPend=0;
+function lienzo(){dx.fillStyle='#1f1226';dx.fillRect(0,0,280,280);dx.strokeStyle='#fff';dx.lineWidth=18;dx.lineCap=dx.lineJoin='round';
+ for(const t of trazos){dx.beginPath();t.forEach((p,i)=>i?dx.lineTo(p[0],p[1]):dx.moveTo(p[0],p[1]));if(t.length===1)dx.lineTo(t[0][0]+.1,t[0][1]);dx.stroke()}}
+function ptr(e){const r=dib.getBoundingClientRect();return[(e.clientX-r.left)*280/r.width,(e.clientY-r.top)*280/r.height]}
+dib.addEventListener('pointerdown',e=>{if(!n)return;dib.setPointerCapture(e.pointerId);actual=[ptr(e)];trazos.push(actual);lienzo()});
+dib.addEventListener('pointermove',e=>{if(!actual)return;actual.push(ptr(e));lienzo();if(!tPend)tPend=requestAnimationFrame(()=>{tPend=0;desdeTrazos(false)})});
+const fin=()=>{if(!actual)return;actual=null;desdeTrazos(true)};dib.addEventListener('pointerup',fin);dib.addEventListener('pointercancel',fin);
+function desdeTrazos(fijar){if(!trazos.length)return;S.img=C.normalizar(trazos.map(t=>t.map(p=>[p[0]/10,p[1]/10])),2.2);S.origen='dibujo';
+ S.f=C.adelante(n,S.img);if(fijar){S.y=C.argmax(S.f.p);$('#eY').value=S.y}refrescar(true)}
+$('#eBorrar').onclick=()=>{trazos=[];lienzo();if(!n)return;S.img=new Float32Array(784);S.origen='vacía';S.f=C.adelante(n,S.img);refrescar(true)};
+$('#eOtro').onclick=()=>{if(!n)return;const e=D.pru[Math.floor(Math.random()*D.pru.length)];usar(e,'prueba')};
+$('#eY').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i}">${i}</option>`).join('');
+$('#eY').onchange=e=>{S.y=+e.target.value;refrescar(false)};
+function usar(e,origen){trazos=[];lienzo();S.img=e.x;S.y=e.y;S.origen=origen;$('#eY').value=e.y;S.f=C.adelante(n,S.img);refrescar(true)}
+
+/* ---------- vista general ---------- */
+const tabs=$$('#eRed [role=tab]');tabs.forEach((t,i)=>{t.tabIndex=i?-1:0;t.setAttribute('aria-selected',!i)});
+function miniaturas(fase){const f=S.f;if(!f)return;const T=k=>$(`#eT-${k} canvas`);
+ const g=fase==='bwd'&&S.bwd?S.bwd:null,ab=(a)=>{const m=mabs(a);return v=>dvg(v/m)},pos=a=>{const m=mabs(a);return v=>heat(v/m)};
+ pintar(T('in'),S.img,28,28,gris);
+ mosaico(T('c1'),g?g.dz1:f.z1,4,26,26,2,ab(g?g.dz1:f.z1));
+ mosaico(T('r1'),f.a1,4,26,26,2,pos(f.a1));mosaico(T('p1'),f.p1,4,13,13,2,pos(f.p1));
+ mosaico(T('c2'),g?g.dz2:f.z2,8,11,11,4,ab(g?g.dz2:f.z2));mosaico(T('r2'),f.a2,8,11,11,4,pos(f.a2));mosaico(T('p2'),f.p2,8,5,5,4,pos(f.p2));
+ pintar(T('fl'),f.h,8,25,pos(f.h));pintar(T('d1'),g?g.dz3:f.a3,4,8,g?ab(g.dz3):pos(f.a3));pintar(T('d2'),g?g.dz4:f.z4,1,10,ab(g?g.dz4:f.z4));pintar(T('sm'),f.p,1,10,v=>heat(v))}
+function elegir(k,foco){S.tab=k;tabs.forEach(t=>{const on=t.dataset.k===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&foco)t.focus()});
+ $('#eDet').setAttribute('aria-labelledby','eT-'+k);detalle()}
+tabs.forEach(t=>t.addEventListener('click',()=>elegir(t.dataset.k,false)));
+$('#eRed').addEventListener('keydown',e=>{const i=CAPAS.indexOf(S.tab);let j=null;
+ if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%CAPAS.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i+CAPAS.length-1)%CAPAS.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=CAPAS.length-1;
+ if(j!=null){e.preventDefault();elegir(CAPAS[j],true);tabs[j].scrollIntoView({block:'nearest',inline:'nearest'})}});
+
+/* ---------- detalle por capa ---------- */
+const det=$('#eDet');
+function detalle(){if(!S.f)return;const a=document.activeElement,foco=a&&det.contains(a)?a.dataset.foco:null;
+ det.innerHTML=({in:dIn,c1:dConv,c2:dConv,r1:dRelu,r2:dRelu,p1:dPool,p2:dPool,fl:dFlat,d1:dDensa,d2:dDensa,sm:dSoft})[S.tab](S.tab);
+ (POST[S.tab]||(()=>{}))(S.tab);if(foco){const b=det.querySelector(`[data-foco="${foco}"]`);if(b)b.focus()}}
+const POST={};
+const cab=(t,sub)=>`<div class="e-cab"><h3>${t}</h3><span class="small num">${sub}</span></div>`;
+function centroMasa(a,c,H,W){let m=0,y=0,x=0;for(let i=0;i<H;i++)for(let j=0;j<W;j++){const v=Math.max(0,a[c*H*W+i*W+j]);m+=v;y+=v*i;x+=v*j}return m>0?[Math.round(y/m),Math.round(x/m)]:[H>>1,W>>1]}
+
+/* Entrada */
+function dIn(){const f=S.f,[ci,cj]=centroMasa(f.img,0,28,28),i0=cl(ci-3,0,22),j0=cl(cj-3,0,22),cr=new Float64Array(36);
+ for(let i=0;i<6;i++)for(let j=0;j<6;j++)cr[i*6+j]=f.x[(i0+i)*28+j0+j];const m=mabs(f.x);
+ return cab('Entrada','28 × 28 × 1 · 784 valores · 0 parámetros')+`<div class="e-flex">
+ <figure class="e-mapa" style="--m:min(224px,70vw)"><canvas id="eDIn" class="px" width="28" height="28" role="img" aria-label="Imagen de entrada"></canvas><div class="ventana" style="left:${j0/28*100}%;top:${i0/28*100}%;width:${600/28}%;height:${600/28}%"></div><figcaption>Origen: ${S.origen}. El recuadro marca la ventana de la derecha.</figcaption></figure>
+ <div style="flex:1 1 300px"><p>La red no recibe la intensidad tal cual: la estandariza con la media y la desviación de los 400 ejemplos de entrenamiento, para que la primera capa vea valores centrados en cero.</p>
+ ${eq(`\\tilde x_{ij}=\\frac{x_{ij}-\\mu}{\\sigma},\\qquad \\mu=${fmt(D.mu,3)},\\ \\sigma=${fmt(D.sd,3)}`)}
+ <p class="small">Fondo: \\(\\tilde x=${fmt(-D.mu/D.sd)}\\). Trazo pleno: \\(\\tilde x=${fmt((1-D.mu)/D.sd)}\\). Ventana de 6 × 6 de \\(\\tilde x\\), filas ${i0+1}–${i0+6}, columnas ${j0+1}–${j0+6}:</p>
+ ${grid(cr,6,6,v=>dvg(v/m),2)}</div></div>`}
+POST.in=()=>{pintar($('#eDIn'),S.img,28,28,gris);mathIn(det)};
+function mathIn(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false})}
+
+/* Convolución: el kernel recorre la entrada con stride y padding elegibles */
+function capaConv(k){const f=S.f;return k==='c1'?{X:f.x,Cn:1,H:28,w:n.w1,b:n.b1,O:4,nom:'x̃',out:f.a1,outN:'a^{(1)}'}:{X:f.p1,Cn:4,H:13,w:n.w2,b:n.b2,O:8,nom:'p⁽¹⁾',out:f.a2,outN:'a^{(2)}'}}
+function convVista(L,fi){const P=S.P,St=S.S,Hp=L.H+2*P,O=Math.floor((Hp-3)/St)+1,Y=new Float64Array(O*O);
+ const val=(c,i,j)=>{i-=P;j-=P;return i<0||j<0||i>=L.H||j>=L.H?null:L.X[(c*L.H+i)*L.H+j]};
+ for(let i=0;i<O;i++)for(let j=0;j<O;j++){let s=L.b[fi];for(let c=0;c<L.Cn;c++)for(let u=0;u<3;u++)for(let v=0;v<3;v++){const x=val(c,i*St+u,j*St+v);if(x!=null)s+=x*L.w[(fi*L.Cn+c)*9+u*3+v]}Y[i*O+j]=s}
+ return {O,Y,Hp,val}}
+function dConv(k){const L=capaConv(k),fi=S.filtro[k],V=convVista(L,fi),K=3;S.pos=Math.min(S.pos,V.O*V.O-1);
+ const ent=Array.from({length:L.Cn},(_,c)=>`<figure class="e-mapa" style="--m:${L.Cn===1?'min(196px,62vw)':'min(112px,38vw)'}"><canvas class="px" data-in="${c}" width="${V.Hp}" height="${V.Hp}"></canvas><div class="ventana" data-v="${c}"></div><figcaption>${L.Cn===1?'Entrada x̃':'Canal '+(c+1)} · ${V.Hp}×${V.Hp}</figcaption></figure>`).join('');
+ const ker=Array.from({length:L.Cn},(_,c)=>{const w=L.w.subarray((fi*L.Cn+c)*9,(fi*L.Cn+c)*9+9),m=mabs(L.w.subarray(fi*L.Cn*9,(fi+1)*L.Cn*9));return `<figure>${grid(w,3,3,v=>dvg(v/m),2)}<figcaption>${L.Cn===1?'Kernel w':'w, canal '+(c+1)}</figcaption></figure>`}).join('');
+ return cab(k==='c1'?'Convolución 1':'Convolución 2',k==='c1'?'3×3×1 → 4 filtros · (9·1+1)·4 = 40 parámetros':'3×3×4 → 8 filtros · (9·4+1)·8 = 296 parámetros')
+ +eq(`z_k[i,j]=b_k+\\sum_{c=1}^{${L.Cn}}\\sum_{u=0}^{2}\\sum_{v=0}^{2}w_k[c,u,v]\\;x_c[iS+u-P,\\;jS+v-P],\\qquad a_k=\\max(0,z_k)`)
+ +`<div class="ctl">${seg('Filtro',L.O,fi,'fil')}
+ <label class="f">Stride S<select data-c="S" data-foco="S"><option${S.S===1?' selected':''}>1</option><option${S.S===2?' selected':''}>2</option></select></label>
+ <label class="f">Padding P<select data-c="P" data-foco="P"><option${S.P===0?' selected':''}>0</option><option${S.P===1?' selected':''}>1</option></select></label></div>
+ <p class="small">S y P solo cambian este recorrido, que usa el kernel actual de la red. La red se entrena con S = 1 y P = 0.</p>
+ ${eq(`O=\\left\\lfloor\\frac{H+2P-K}{S}\\right\\rfloor+1=\\left\\lfloor\\frac{${L.H}+${2*S.P}-${K}}{${S.S}}\\right\\rfloor+1=${V.O}`)}
+ <div class="e-flex"><div class="e-maps">${ent}</div><div class="e-kers">${ker}</div>
+ <figure class="e-mapa" style="--m:${L.Cn===1?'min(196px,62vw)':'min(150px,46vw)'}"><canvas class="px" id="eCvOut" tabindex="0" data-foco="eCvOut" width="${V.O}" height="${V.O}" aria-label="Mapa de salida z del filtro ${fi+1}, ${V.O} por ${V.O}. Flechas para mover el kernel; clic para saltar a una posición."></canvas><div class="ventana" id="eCvOutV"></div><figcaption>Salida z, filtro ${fi+1} · ${V.O}×${V.O}</figcaption></figure></div>
+ <div class="ctl" style="margin-top:12px"><button type="button" data-act="ant" data-foco="ant">◀ Anterior</button><button type="button" data-act="sig" data-foco="sig">Paso ▶</button>${RM.matches?'':`<button type="button" data-act="play" data-foco="play">${S.anim&&S.anim.conv?'Pausar':'Reproducir'}</button>`}<button type="button" data-act="todo" data-foco="todo">Completar</button><button type="button" data-act="cero" data-foco="cero">Volver al inicio</button></div>
+ <div class="calc" id="eCvCalc" aria-live="polite"></div>
+ <h4>Mapas de activación de los ${L.O} filtros (tras la ReLU, con S = 1 y P = 0)</h4>
+ <div class="e-maps" style="--m:${L.Cn===1?'84px':'64px'}">${Array.from({length:L.O},(_,c)=>`<figure><canvas class="px" data-act-map="${c}"></canvas><figcaption>${c===fi?'<b>':''}Filtro ${c+1}${c===fi?'</b>':''}</figcaption></figure>`).join('')}</div>`}
+POST.c1=POST.c2=k=>{const L=capaConv(k),fi=S.filtro[k],V=convVista(L,fi),m=mabs(L.X);
+ $$('canvas[data-in]',det).forEach(cv=>{const c=+cv.dataset.in,a=new Float64Array(V.Hp*V.Hp);for(let i=0;i<V.Hp;i++)for(let j=0;j<V.Hp;j++){const v=V.val(c,i,j);a[i*V.Hp+j]=v==null?NaN:v}
+  pintar(cv,a,V.Hp,V.Hp,v=>isNaN(v)?[58,40,70]:k==='c1'?gris((v+D.mu/D.sd)*D.sd):heat(v/m))});
+ const mo=mabs(L.out);$$('canvas[data-act-map]',det).forEach(cv=>{const c=+cv.dataset.actMap,h=k==='c1'?26:11;pintar(cv,L.out,h,h,v=>heat(v/mo),c*h*h)});
+ const out=$('#eCvOut');out.onclick=e=>{const r=out.getBoundingClientRect();const i=Math.floor((e.clientY-r.top)/r.height*V.O),j=Math.floor((e.clientX-r.left)/r.width*V.O);S.pos=cl(i,0,V.O-1)*V.O+cl(j,0,V.O-1);convPaso(k)};
+ out.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:V.O,ArrowUp:-V.O}[e.key];if(d==null)return;e.preventDefault();S.pos=cl(S.pos+d,0,V.O*V.O-1);convPaso(k)};
+ convPaso(k);mathIn(det)};
+function convPaso(k){const L=capaConv(k),fi=S.filtro[k],V=convVista(L,fi),O=V.O,p=S.pos,i=Math.floor(p/O),j=p%O,mY=mabs(V.Y);
+ pintar($('#eCvOut'),V.Y.map((v,q)=>q<=p?v:NaN),O,O,v=>isNaN(v)?[42,26,51]:dvg(v/mY));
+ const ov=$('#eCvOutV');ov.style.cssText=`left:${j/O*100}%;top:${i/O*100}%;width:${100/O}%;height:${100/O}%`;
+ $$('[data-v]',det).forEach(d=>d.style.cssText=`left:${j*S.S/V.Hp*100}%;top:${i*S.S/V.Hp*100}%;width:${300/V.Hp}%;height:${300/V.Hp}%`);
+ let html='',tot=L.b[fi];const sumas=[];
+ for(let c=0;c<L.Cn;c++){const x=new Float64Array(9),w=L.w.subarray((fi*L.Cn+c)*9,(fi*L.Cn+c)*9+9),pr=new Float64Array(9),pad=[];let s=0;
+  for(let u=0;u<3;u++)for(let v=0;v<3;v++){const val=V.val(c,i*S.S+u,j*S.S+v);x[u*3+v]=val==null?0:val;pad[u*3+v]=val==null;pr[u*3+v]=x[u*3+v]*w[u*3+v];s+=pr[u*3+v]}
+  sumas.push(s);tot+=s;
+  if(L.Cn===1){const mx=mabs(L.X),mw=mabs(w),mp=mabs(pr);
+   html+=`<div class="e-op"><figure>${grid(x,3,3,v=>dvg(v/mx),2,(a,b)=>pad[a*3+b]?'pad':'')}<figcaption>Ventana de x̃</figcaption></figure><span aria-hidden="true">⊙</span><figure>${grid(w,3,3,v=>dvg(v/mw),2)}<figcaption>Kernel w</figcaption></figure><span aria-hidden="true">=</span><figure>${grid(pr,3,3,v=>dvg(v/mp),2)}<figcaption>Productos</figcaption></figure></div>
+   <p><span class="t">Suma:</span> ${Array.from(pr,(v,q)=>q?(v<0?' − ':' + ')+fmt(Math.abs(v)):fmt(v)).join('')} = <b>${fmt(s,3)}</b></p>`}}
+ if(L.Cn>1)html+=`<p><span class="t">Cada canal aporta su suma de 9 productos:</span></p>`+sumas.map((s,c)=>`<p>Canal ${c+1}: Σ x ⊙ w = ${fmt(s,3)}</p>`).join('')+`<p>Σ de los ${L.Cn} canales = ${fmt(tot-L.b[fi],3)}</p>`;
+ html+=`<p><span class="t">Más el sesgo:</span> z = ${fmt(tot-L.b[fi],3)} + ${par(L.b[fi])} = <b>${fmt(tot,3)}</b> · ReLU: a = max(0, z) = <b>${fmt(Math.max(0,tot),3)}</b></p>
+ <p class="small">Posición ${p+1} de ${O*O}: fila ${i+1}, columna ${j+1}. La ventana empieza en la fila ${i*S.S+1} y la columna ${j*S.S+1} de la entrada${S.P?' con relleno':''}.</p>`;
+ $('#eCvCalc').innerHTML=html}
+det.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.f)return;const k=S.tab,d=b.dataset;
+ if(d.fil!=null){S.filtro[k]=+d.fil;S.pos=0;return detalle()}
+ if(d.can!=null){S.canal[k]=+d.can;delete S.crop[k];return detalle()}
+ if(d.act){const L=capaConv(k),V=convVista(L,S.filtro[k]),N=V.O*V.O;
+  if(d.act==='sig')S.pos=Math.min(S.pos+1,N-1);else if(d.act==='ant')S.pos=Math.max(S.pos-1,0);else if(d.act==='todo')S.pos=N-1;else if(d.act==='cero')S.pos=0;
+  else if(d.act==='play'){if(S.anim&&S.anim.conv){pararConv();b.textContent='Reproducir'}else{b.textContent='Pausar';jugarConv(k)}return}
+  pararConv();const pb=det.querySelector('[data-act=play]');if(pb)pb.textContent='Reproducir';convPaso(k)}});
+det.addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='S'||t.dataset.c==='P'){S[t.dataset.c]=+t.value;S.pos=0;detalle()}
+ else if(t.dataset.c==='neu'){S.neu[S.tab]=+t.value;detalle()}else if(t.dataset.c==='fl'){S.fl=+t.value;detalle()}});
+function pararConv(){if(S.anim&&S.anim.conv){clearInterval(S.anim.conv);S.anim=null}}
+function jugarConv(k){pararConv();const L=capaConv(k),V=convVista(L,S.filtro[k]),N=V.O*V.O;if(S.pos>=N-1)S.pos=0;
+ /* Con movimiento reducido no hay animación: cada «Paso ▶» avanza una posición. */
+ if(RM.matches){S.pos=Math.min(S.pos+1,N-1);convPaso(k);const pb=det.querySelector('[data-act=play]');if(pb)pb.textContent='Reproducir';return}
+ const dt=Math.max(16,Math.round(6000/N));S.anim={conv:setInterval(()=>{if(S.tab!==k||!document.body.contains($('#eCvOut'))){pararConv();return}S.pos++;convPaso(k);if(S.pos>=N-1){pararConv();const pb=det.querySelector('[data-act=play]');if(pb)pb.textContent='Reproducir'}},dt)}}
+
+/* Recorte movible con el teclado o el ratón sobre un mapa */
+function mapaMovil(cv,k,H,tam,paso){const ir=(i,j)=>{S.crop[k]=[cl(i,0,H-tam),cl(j,0,H-tam)];detalle();const c=det.querySelector(`[data-foco="${cv.dataset.foco}"]`);if(c)c.focus()};
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),i=Math.floor((e.clientY-r.top)/r.height*H),j=Math.floor((e.clientX-r.left)/r.width*H);ir(Math.round((i-tam/2)/paso)*paso,Math.round((j-tam/2)/paso)*paso)};
+ cv.onkeydown=e=>{const d={ArrowRight:[0,paso],ArrowLeft:[0,-paso],ArrowDown:[paso,0],ArrowUp:[-paso,0]}[e.key];if(!d)return;e.preventDefault();const[a,b]=S.crop[k];ir(a+d[0],b+d[1])}}
+
+/* ReLU: antes y después */
+function capaRelu(k){const f=S.f;return k==='r1'?{Z:f.z1,A:f.a1,Cn:4,H:26}:{Z:f.z2,A:f.a2,Cn:8,H:11}}
+function dRelu(k){const L=capaRelu(k),c=S.canal[k],H=L.H,T=6;if(!S.crop[k]){const[ci,cj]=centroMasa(L.A,c,H,H);S.crop[k]=[cl(ci-3,0,H-T),cl(cj-3,0,H-T)]}
+ const[i0,j0]=S.crop[k],z=new Float64Array(T*T),a=new Float64Array(T*T);for(let i=0;i<T;i++)for(let j=0;j<T;j++){const q=c*H*H+(i0+i)*H+j0+j;z[i*T+j]=L.Z[q];a[i*T+j]=L.A[q]}
+ let ceroC=0,ceroT=0;for(let q=0;q<L.Z.length;q++)if(L.Z[q]<=0){ceroT++;if(Math.floor(q/(H*H))===c)ceroC++}
+ const mz=mabs(L.Z.subarray(c*H*H,(c+1)*H*H)),ov=`left:${j0/H*100}%;top:${i0/H*100}%;width:${T/H*100}%;height:${T/H*100}%`;
+ return cab(k==='r1'?'ReLU 1':'ReLU 2',`${H}×${H}×${L.Cn} → ${H}×${H}×${L.Cn} · 0 parámetros`)
+ +eq(`a=\\max(0,z),\\qquad \\frac{\\partial a}{\\partial z}=\\mathbb 1[z>0]`)
+ +`<div class="ctl">${seg('Canal',L.Cn,c,'can')}</div>
+ <div class="e-flex"><figure class="e-mapa" style="--m:min(180px,42vw)"><canvas class="px" id="eRZ" tabindex="0" data-foco="eRZ" aria-label="Mapa z antes de la ReLU. Flechas o clic para mover la ventana."></canvas><div class="ventana" style="${ov}"></div><figcaption>Antes: z (rosa +, lila −)</figcaption></figure>
+ <figure class="e-mapa" style="--m:min(180px,42vw)"><canvas class="px" id="eRA"></canvas><div class="ventana" style="${ov}"></div><figcaption>Después: a = max(0, z)</figcaption></figure></div>
+ <div class="e-flex" style="margin-top:14px"><figure>${grid(z,T,T,v=>dvg(v/mz),2,(i,j,v)=>v>0?'win':'')}<figcaption>z en la ventana; el recuadro rosa marca donde gana z</figcaption></figure>
+ <figure>${grid(a,T,T,v=>heat(v/mz),2,(i,j)=>z[i*T+j]<=0?'cero':'')}<figcaption>a: donde z ≤ 0 gana el 0</figcaption></figure></div>
+ <p class="num" style="margin-top:12px">Anulados: ${pct(ceroC/(H*H))} de este canal y ${pct(ceroT/L.Z.length)} de la capa. En retropropagación, el gradiente solo pasa por las celdas donde z > 0.</p>`}
+POST.r1=POST.r2=k=>{const L=capaRelu(k),c=S.canal[k],H=L.H,mz=mabs(L.Z.subarray(c*H*H,(c+1)*H*H));pintar($('#eRZ'),L.Z,H,H,v=>dvg(v/mz),c*H*H);pintar($('#eRA'),L.A,H,H,v=>heat(v/mz),c*H*H);mapaMovil($('#eRZ'),k,H,6,1)};
+
+/* Max-pooling: qué valor gana en cada ventana */
+function capaPool(k){const f=S.f;return k==='p1'?{A:f.a1,P:f.p1,I:f.i1,Cn:4,H:26,Ho:13}:{A:f.a2,P:f.p2,I:f.i2,Cn:8,H:11,Ho:5}}
+function dPool(k){const L=capaPool(k),c=S.canal[k],H=L.H,Ho=L.Ho,T=3;if(!S.crop[k]){const[ci,cj]=centroMasa(L.P,c,Ho,Ho);S.crop[k]=[cl(ci-1,0,Ho-T),cl(cj-1,0,Ho-T)]}
+ const[i0,j0]=S.crop[k],m=mabs(L.A.subarray(c*H*H,(c+1)*H*H)),gan=new Set();for(let q=c*Ho*Ho;q<(c+1)*Ho*Ho;q++)gan.add(L.I[q]);
+ let ventanas='';for(let a=0;a<T;a++)for(let b=0;b<T;b++){const v=new Float64Array(4),cls=[];for(let u=0;u<2;u++)for(let w=0;w<2;w++){const q=c*H*H+(2*(i0+a)+u)*H+2*(j0+b)+w;v[u*2+w]=L.A[q];cls.push(gan.has(q)?'win':'')}
+  ventanas+=grid(v,2,2,x=>heat(x/m),2,(u,w)=>cls[u*2+w])}
+ const sal=new Float64Array(T*T);for(let a=0;a<T;a++)for(let b=0;b<T;b++)sal[a*T+b]=L.P[c*Ho*Ho+(i0+a)*Ho+j0+b];
+ const ovA=`left:${2*j0/H*100}%;top:${2*i0/H*100}%;width:${2*T/H*100}%;height:${2*T/H*100}%`,ovP=`left:${j0/Ho*100}%;top:${i0/Ho*100}%;width:${T/Ho*100}%;height:${T/Ho*100}%`;
+ return cab(k==='p1'?'Max-pooling 1':'Max-pooling 2',`${H}×${H}×${L.Cn} → ${Ho}×${Ho}×${L.Cn} · ventana 2×2, stride 2 · 0 parámetros`)
+ +eq(`p[i,j]=\\max_{u,v\\in\\{0,1\\}}a[2i+u,\\,2j+v],\\qquad \\frac{\\partial\\mathcal L}{\\partial a}=\\begin{cases}\\partial\\mathcal L/\\partial p & \\text{en el máximo}\\\\ 0 & \\text{en los otros tres}\\end{cases}`)
+ +`<div class="ctl">${seg('Canal',L.Cn,c,'can')}</div>
+ <div class="e-flex"><figure class="e-mapa" style="--m:min(180px,42vw)"><canvas class="px" id="ePA" tabindex="0" data-foco="ePA" aria-label="Mapa antes del pooling. Flechas o clic para mover la ventana."></canvas><div class="ventana" style="${ovA}"></div><figcaption>Antes: ${H}×${H}</figcaption></figure>
+ <figure class="e-mapa" style="--m:min(180px,42vw)"><canvas class="px" id="ePP"></canvas><div class="ventana" style="${ovP}"></div><figcaption>Después: ${Ho}×${Ho}</figcaption></figure></div>
+ <div class="e-flex" style="margin-top:14px"><figure><div class="e-win">${ventanas}</div><figcaption>9 ventanas de 2×2; el recuadro rosa es el valor que gana</figcaption></figure>
+ <figure>${grid(sal,T,T,x=>heat(x/m),2)}<figcaption>Salida: un número por ventana</figcaption></figure></div>
+ <p style="margin-top:12px">Si el rasgo se mueve un píxel dentro de su ventana, el máximo no cambia: de ahí la invarianza local a traslaciones.${H%2?` Como ${H} es impar, la última fila y la última columna no entran en ninguna ventana: \\(\\lfloor ${H}/2\\rfloor=${Ho}\\).`:''} En retropropagación el gradiente se enruta solo a la celda ganadora; las otras tres reciben cero.</p>`}
+POST.p1=POST.p2=k=>{const L=capaPool(k),c=S.canal[k],H=L.H,Ho=L.Ho,m=mabs(L.A.subarray(c*H*H,(c+1)*H*H));pintar($('#ePA'),L.A,H,H,v=>heat(v/m),c*H*H);pintar($('#ePP'),L.P,Ho,Ho,v=>heat(v/m),c*Ho*Ho);
+ const cv=$('#ePA'),ir=(a,b)=>{S.crop[k]=[cl(a,0,Ho-3),cl(b,0,Ho-3)];detalle();const x=det.querySelector('[data-foco="ePA"]');if(x)x.focus()};
+ cv.onclick=e=>{const r=cv.getBoundingClientRect();ir(Math.floor((e.clientY-r.top)/r.height*Ho)-1,Math.floor((e.clientX-r.left)/r.width*Ho)-1)};
+ cv.onkeydown=e=>{const d={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];if(!d)return;e.preventDefault();ir(S.crop[k][0]+d[0],S.crop[k][1]+d[1])};mathIn(det)};
+
+/* Flatten */
+function dFlat(){const f=S.f,h=f.h;if(S.fl==null)S.fl=C.argmax(h);const q=S.fl,c=Math.floor(q/25),i=Math.floor(q%25/5),j=q%5,m=mabs(h);
+ const ops=Array.from({length:200},(_,t)=>`<option value="${t}"${t===q?' selected':''}>h[${t}] ← P[${Math.floor(t/25)+1}, ${Math.floor(t%25/5)+1}, ${t%5+1}]</option>`).join('');
+ return cab('Flatten','5×5×8 → 200 · 0 parámetros')+eq(`h_{25c+5i+j}=P[c,i,j],\\qquad c\\in\\{0,\\dots,7\\},\\ i,j\\in\\{0,\\dots,4\\}`)
+ +`<p>Aplanar no calcula nada: reordena los 8 mapas de 5 × 5 en un vector de 200 números, canal tras canal y fila tras fila, para que la capa densa los trate como entradas independientes. Se pierde la estructura espacial explícita; la red ya la resumió en qué rasgo aparece y en qué zona aproximada.</p>
+ <div class="e-maps" style="--m:64px">${Array.from({length:8},(_,t)=>`<figure><canvas class="px" data-fl="${t}"></canvas><figcaption>${t===c?'<b>':''}Canal ${t+1}${t===c?'</b>':''}</figcaption></figure>`).join('')}</div>
+ <figure style="margin-top:12px"><canvas class="px" id="eFlH" style="aspect-ratio:auto;height:28px" aria-label="Vector aplanado de 200 valores"></canvas><figcaption>El vector h de 200 valores; la marca blanca es el elemento elegido</figcaption></figure>
+ <label class="f" style="margin-top:10px;max-width:360px">Elemento<select data-c="fl" data-foco="fl">${ops}</select></label>
+ <p class="num" style="margin-top:10px">k = 25·${c} + 5·${i} + ${j} = ${q}: h[${q}] = P[canal ${c+1}, fila ${i+1}, columna ${j+1}] = <b>${fmt(h[q],3)}</b>. Valen cero ${Array.from(h).filter(v=>v===0).length} de los 200.</p>`}
+POST.fl=()=>{const f=S.f,m=mabs(f.h);$$('canvas[data-fl]',det).forEach(cv=>{const t=+cv.dataset.fl;pintar(cv,f.p2,5,5,v=>heat(v/m),t*25)});
+ const q=S.fl;pintar($('#eFlH'),f.h,1,200,v=>heat(v/m));const x=$('#eFlH').getContext('2d');x.fillStyle='#fff';x.fillRect(q,0,1,1)};
+
+/* Densas: neuronas como círculos y pesos coloreados por signo y magnitud */
+function capaDensa(k){const f=S.f;return k==='d1'?{x:f.h,N:200,w:n.w3,b:n.b3,z:f.z3,a:f.a3,O:32,relu:true}:{x:f.a3,N:32,w:n.w4,b:n.b4,z:f.z4,a:f.z4,O:10,relu:false}}
+function dDensa(k){const L=capaDensa(k);if(S.neu[k]==null)S.neu[k]=C.argmax(L.z);const j=S.neu[k],w=L.w.subarray(j*L.N,(j+1)*L.N),mw=mabs(w),mx=mabs(L.x),ma=mabs(L.a);
+ const W=640,H=420,pos=[];for(let i=0;i<L.N;i++)pos.push(k==='d1'?[28+Math.floor(i/25)*24,16+(i%25)*16]:[90,16+i*(388/31)]);
+ const yo=t=>16+t*(388/(L.O-1)),xo=560;
+ let s=`<svg class="e-dense" viewBox="0 0 ${W} ${H}" role="img" aria-label="Capa densa: ${L.N} entradas conectadas a la neurona ${k==='d1'?j+1:'de la clase '+j}; cada línea es un peso, rosa si es positivo y lila si es negativo, más gruesa cuanto mayor es su magnitud.">`;
+ for(let i=0;i<L.N;i++){const t=Math.abs(w[i])/mw;if(t<.04)continue;s+=`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${xo}" y2="${yo(j)}" stroke="${w[i]>0?'#ff8fa3':'#b9a6d6'}" stroke-width="${(.3+3*t).toFixed(2)}" stroke-opacity="${(.15+.75*t).toFixed(2)}"/>`}
+ for(let i=0;i<L.N;i++)s+=`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${k==='d1'?5.5:6.5}" fill="${css(heat(L.x[i]/mx))}" stroke="#3e2c49"/>`;
+ for(let t=0;t<L.O;t++){const v=L.relu?L.a[t]/ma:(L.z[t]-Math.min(...L.z))/(Math.max(...L.z)-Math.min(...L.z)+1e-9);s+=`<circle data-j="${t}" cx="${xo}" cy="${yo(t)}" r="${k==='d1'?5.5:11}" fill="${css(heat(v))}" stroke="${t===j?'#fff':'#3e2c49'}" stroke-width="${t===j?2.5:1}"/>`;if(k==='d2')s+=`<text x="${xo+20}" y="${yo(t)+5}" fill="#cbbfd5" font-size="15">${t}</text>`}
+ if(k==='d1')for(let c=0;c<8;c++)s+=`<text x="${28+c*24}" y="${H-2}" fill="#cbbfd5" font-size="11" text-anchor="middle">c${c+1}</text>`;
+ for(let t=0;t<L.O;t++)s+=`<circle data-j="${t}" cx="${xo}" cy="${yo(t)}" r="${k==='d1'?7:14}" fill="transparent"/>`;
+ s+=`<text x="${xo}" y="${H-2}" fill="#cbbfd5" font-size="12" text-anchor="middle">${k==='d1'?'32 neuronas':'10 logits'}</text></svg>`;
+ const term=Array.from(w,(wi,i)=>({i,wi,xi:L.x[i],c:wi*L.x[i]})).sort((a,b)=>Math.abs(b.c)-Math.abs(a.c)),top=term.slice(0,6),resto=term.slice(6).reduce((p,t)=>p+t.c,0),nul=term.filter(t=>t.xi===0).length;
+ const ops=Array.from({length:L.O},(_,t)=>`<option value="${t}"${t===j?' selected':''}>${k==='d1'?'Neurona '+(t+1):'Clase '+t}</option>`).join('');
+ return cab(k==='d1'?'Densa 32 + ReLU':'Densa 10 (logits)',k==='d1'?'200 → 32 · (200+1)·32 = 6 432 parámetros':'32 → 10 · (32+1)·10 = 330 parámetros')
+ +eq(k==='d1'?`z_j=\\sum_{i=1}^{200}W_{ji}\\,h_i+b_j,\\qquad a_j=\\max(0,z_j)`:`z_j=\\sum_{i=1}^{32}W_{ji}\\,a_i+b_j`)
+ +`<label class="f" style="max-width:240px">${k==='d1'?'Neurona':'Salida'}<select data-c="neu" data-foco="neu">${ops}</select></label>
+ <div class="e-flex" style="margin-top:10px"><div style="flex:1 1 360px">${s}<p class="small">Círculos: activación (más clara, más alta). Se dibujan los pesos con al menos el 4 % de la magnitud máxima. Pulsa una neurona de la derecha para elegirla.</p></div>
+ ${k==='d1'?`<figure><canvas class="px" id="eDW" style="width:min(220px,60vw)"></canvas><figcaption>Sus 200 pesos como 8 mapas de 5×5:<br>qué patrón busca esta neurona</figcaption></figure>`:''}</div>
+ <div class="calc" style="margin-top:10px"><p><span class="t">${k==='d1'?'Neurona '+(j+1):'Logit de la clase '+j}, los 6 términos de mayor aporte:</span></p>
+ <p>z = ${top.map(t=>`${par(t.wi)}·${fmt(t.xi)}`).join(' + ')}</p>
+ <p>&nbsp;&nbsp;+ otros ${L.N-6} términos (${fmt(resto,3)}) + b (${fmt(L.b[j],3)})</p>
+ <p>&nbsp;&nbsp;= <b>${fmt(L.z[j],3)}</b>${L.relu?` · a = max(0, z) = <b>${fmt(Math.max(0,L.z[j]),3)}</b>`:''}</p>
+ <p class="small">${nul} de las ${L.N} entradas valen cero y no aportan nada: la ReLU de la capa anterior las apagó.</p></div>`}
+POST.d1=POST.d2=k=>{$$('circle[data-j]',det).forEach(c=>c.addEventListener('click',()=>{S.neu[k]=+c.dataset.j;detalle()}));
+ if(k==='d1'){const j=S.neu.d1,w=n.w3.subarray(j*200,(j+1)*200),m=mabs(w);mosaico($('#eDW'),w,8,5,5,4,v=>dvg(v/m))}mathIn(det)};
+
+/* Softmax y entropía cruzada */
+function dSoft(){const f=S.f,y=S.y,z=f.z4,mz=Math.max(...z),e=Array.from(z,v=>Math.exp(v-mz)),se=e.reduce((a,b)=>a+b,0),k=C.argmax(f.p);
+ const filas=Array.from({length:10},(_,i)=>`<tr class="${i===y?'y':''} ${i===k?'top':''}"><td>${i}${i===y?' ✓':''}</td><td>${fmt(z[i],3)}</td><td class="ex">${fmt(e[i],4)}</td><td class="bar"><span><i style="width:${(f.p[i]*100).toFixed(1)}%"></i></span>${fmt(f.p[i],3)}</td><td>${fmt(f.p[i]-(i===y?1:0),3)}</td></tr>`).join('');
+ return cab('Softmax y entropía cruzada','10 logits → 10 probabilidades · 0 parámetros')
+ +eq(`p_i=\\frac{e^{z_i}}{\\sum_{j=0}^{9}e^{z_j}},\\qquad \\mathcal L=-\\log p_y,\\qquad \\frac{\\partial\\mathcal L}{\\partial z_i}=p_i-\\mathbb 1[i=y]`)
+ +`<p>Se resta el logit mayor antes de exponenciar (\\(e^{z_i-\\max z}\\)): el resultado es el mismo y no hay desbordamiento. La clase correcta es la que fijas en «Dígito correcto» (${S.origen==='dibujo'?'para un dibujo se propone la predicción; corrígela si no es':'viene del conjunto de prueba'}).</p>
+ <div class="scroll"><table class="e-sm"><thead><tr><th>Clase</th><th>z</th><th class="ex">e<sup>z − max</sup></th><th style="text-align:left">p</th><th>p − y</th></tr></thead><tbody>${filas}</tbody></table></div>
+ <p class="num" style="margin-top:12px">Σ e = ${fmt(se,4)} · Predicción: <b>${k}</b> con p = ${fmt(f.p[k],3)} · Pérdida: \\(\\mathcal L=-\\log p_{${y}}=-\\log ${fmt(f.p[y],4)}=\\) <b>${fmt(C.perdida(f,y),3)}</b></p>
+ <p class="small">El vector p − y es lo primero que retrocede: es \\(\\partial\\mathcal L/\\partial z\\) y desde aquí la regla de la cadena lo lleva a cada peso.</p>`}
+POST.sm=()=>mathIn(det);
+
+/* ---------- predicción ---------- */
+function prediccion(){const p=S.f.p,k=C.argmax(p);$('#ePred').innerHTML=Array.from(p,(v,i)=>`<div class="${i===k?'top':''}"><span>${i}</span><i><em style="width:${(v*100).toFixed(1)}%"></em></i><span class="num">${(v*100).toFixed(1)} %</span></div>`).join('');
+ $('#eInCap').textContent=`Entrada 28 × 28 · ${S.origen==='prueba'?'ejemplo de prueba':S.origen==='dibujo'?'tu dibujo normalizado':S.origen}`;pintar($('#eIn'),S.img,28,28,gris)}
+function refrescar(nuevo){if(nuevo){S.crop={};S.fl=null;S.neu={d1:null,d2:null};S.pos=0;pararConv()}S.f=C.adelante(n,S.img);prediccion();miniaturas();detalle();historia()}
+
+/* ---------- entrenamiento ---------- */
+function barajar(){const a=[...D.ent.keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(S.rs()*(i+1));[a[i],a[j]]=[a[j],a[i]]}S.orden=a;S.ptr=0}
+function foto(){S.hist.push({paso:S.pasos,ep:S.vistos/D.ent.length,w1:Float64Array.from(n.w1),b1:Float64Array.from(n.b1)});if(S.hist.length>80)S.hist=S.hist.filter((_,i)=>i===0||i%2===1||i===S.hist.length-1);S.hIdx=S.hist.length-1}
+function unPaso(){if(S.ptr>=S.orden.length)barajar();const lote=S.orden.slice(S.ptr,S.ptr+S.B).map(i=>D.ent[i]);S.ptr+=S.B;
+ const r=C.paso(n,o,lote);S.pasos++;S.vistos+=lote.length;S.grad=r;
+ if(!isFinite(r.perdida)||r.perdida>40){S.corriendo=false;S.divergio=true;return false}
+ S.curva.push([S.pasos,r.perdida]);if(S.curva.length>1200)S.curva=S.curva.filter((_,i)=>i%2===0);
+ if(S.pasos<=50?S.pasos%5===0:S.pasos%25===0)foto();
+ if(S.ptr>=S.orden.length){evaluarPru();}return true}
+function epocas(){return S.vistos/D.ent.length}
+function evaluarPru(){S.ev=C.evaluar(n,D.pru);S.accs.push([S.pasos,S.ev.exactitud])}
+function tablero(){const ac=S.ev?S.ev.exactitud:null,L=S.curva.length?S.curva.slice(-10).reduce((a,b)=>a+b[1],0)/Math.min(10,S.curva.length):null;
+ $('#eKv').innerHTML=`<div><b class="num">${epocas().toFixed(1)}</b>épocas</div><div><b class="num">${S.pasos}</b>pasos</div><div><b class="num">${L==null?'—':L.toFixed(3)}</b>pérdida (lote)</div><div><b class="num">${ac==null?'—':(ac*100).toFixed(0)+' %'}</b>exactitud en prueba</div><div><b class="num">${(S.tEnt/1000).toFixed(1)} s</b>de cómputo</div>`;
+ $('#eEntrenar').textContent=S.corriendo?'Pausar':'Entrenar';[$('#ePaso'),$('#eEpoca'),$('#eReset')].forEach(b=>b.disabled=S.corriendo);
+ curva();confusion();gradientes()}
+function curva(){const sv=$('#eCurva'),W=sv.clientWidth||600,H=240,h=S.curva,a=S.accs;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(h.length<2){sv.innerHTML='<text x="12" y="28" fill="#cbbfd5" font-size="14">Las curvas aparecen al entrenar.</text>';return}
+ const sm=[];let e=null;for(const[s,l]of h){e=e==null?l:e*.9+l*.1;sm.push([s,e])}
+ const sMax=Math.max(h[h.length-1][0],1),lMax=Math.max(2.5,...sm.map(p=>p[1])),l=44,r=W-48,t=14,b=H-30,X=s=>l+s/sMax*(r-l),YL=v=>b-Math.min(v,lMax)/lMax*(b-t),YA=v=>b-v*(b-t);
+ let s=`<line x1="${l}" x2="${r}" y1="${b}" y2="${b}" stroke="#6b5878"/>`;
+ for(const q of[0,.5,1])s+=`<line x1="${l}" x2="${r}" y1="${YA(q)}" y2="${YA(q)}" stroke="#3e2c49" stroke-dasharray="2 4"/><text x="${l-6}" y="${YA(q)+4}" fill="#ff8fa3" font-size="13" text-anchor="end">${(lMax*q).toFixed(1)}</text><text x="${r+6}" y="${YA(q)+4}" fill="#b9a6d6" font-size="13">${q*100}%</text>`;
+ s+=`<line x1="${l}" x2="${r}" y1="${YA(.9)}" y2="${YA(.9)}" stroke="#b9a6d6" stroke-opacity=".5" stroke-dasharray="6 4"/><text x="${r-4}" y="${YA(.9)-6}" fill="#b9a6d6" font-size="12" text-anchor="end">90 %</text>`;
+ s+=`<text x="${l}" y="${H-8}" fill="#cbbfd5" font-size="13">0</text><text x="${r}" y="${H-8}" fill="#cbbfd5" font-size="13" text-anchor="end">${sMax} pasos</text>`;
+ s+=`<path d="${sm.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+YL(p[1]).toFixed(1)).join('')}" fill="none" stroke="#ff8fa3" stroke-width="2.5"/>`;
+ if(a.length)s+=`<path d="${a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+YA(p[1]).toFixed(1)).join('')}" fill="none" stroke="#b9a6d6" stroke-width="2.5"/>`+a.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${YA(p[1]).toFixed(1)}" r="3" fill="#b9a6d6"/>`).join('');
+  sv.innerHTML=s}
+function confusion(){const M=S.ev?S.ev.confusion:null;if(!M){$('#eConf').innerHTML='';return}
+ $('#eConf').innerHTML=`<tr><th></th>${M.map((_,i)=>`<th scope="col">${i}</th>`).join('')}</tr>`+M.map((r,i)=>`<tr><th scope="row">${i}</th>${r.map((v,j)=>{const c=i===j?heat(v/10):v?mix(BG,LAV,Math.min(1,.35+v/6)):BG;return `<td style="background:${css(c)};color:${ink(c)}">${v||''}</td>`}).join('')}</tr>`).join('')}
+function gradientes(){const r=S.grad;if(!r){$('#eGrad').innerHTML='';return}const g=r.g,m1=mabs(g.w1),m2=mabs(g.w2),ex=Math.floor(Math.log10(m1)),e1=g.w1.map(v=>v/10**ex);
+ const norma=a=>Math.sqrt(a.reduce((p,v)=>p+v*v,0)),capas=[['Conv 1',g.w1],['Conv 2',g.w2],['Densa 32',g.w3],['Densa 10',g.w4]],mn=Math.max(...capas.map(c=>norma(c[1])));
+ $('#eGradT').textContent=S.gradTit||'Gradientes de cada kernel en el último paso';
+ $('#eGradSub').textContent=`∂𝓛/∂w promediado sobre ${S.gradTit?'esta imagen':'el lote de '+S.B}. Rosa: positivo, el descenso bajará ese peso; lila: negativo. Escala común por capa.`;
+ $('#eGrad').innerHTML=`<p class="small" style="margin:0 0 6px">Conv 1: los 4 kernels de 3×3, valores × 10<sup>${ex}</sup></p><div class="e-kers">${[0,1,2,3].map(k=>`<figure>${grid(e1.subarray(k*9,k*9+9),3,3,v=>dvg(v/(m1/10**ex)),2)}<figcaption>∇ filtro ${k+1}</figcaption></figure>`).join('')}</div>
+ <p class="small" style="margin:12px 0 6px">Conv 2: los 8 filtros, cada uno con 4 kernels (uno por canal de entrada)</p><div class="e-maps" style="--m:72px">${Array.from({length:8},(_,k)=>`<figure><canvas class="px" data-g2="${k}"></canvas><figcaption>∇ filtro ${k+1}</figcaption></figure>`).join('')}</div>
+ <p class="small" style="margin:12px 0 6px">Norma del gradiente de los pesos por capa</p><div class="e-pred">${capas.map(([nm,a])=>`<div style="grid-template-columns:5.5em minmax(0,1fr) 4.6em"><span>${nm}</span><i><em style="width:${(norma(a)/mn*100).toFixed(1)}%"></em></i><span class="num">${norma(a).toExponential(1)}</span></div>`).join('')}</div>`;
+ $$('canvas[data-g2]').forEach(cv=>{const k=+cv.dataset.g2;mosaico(cv,g.w2.subarray(k*36,(k+1)*36),4,3,3,2,v=>dvg(v/m2))})}
+
+/* Bucle: trabaja ~10 ms por cuadro para no bloquear la página */
+function correr(){if(!S.corriendo)return;const t0=performance.now();
+ while(performance.now()-t0<10){if(!unPaso())break;if(S.meta&&S.pasos>=S.meta){S.corriendo=false;S.fin=S.auto;S.meta=0;break}}
+ S.tEnt+=performance.now()-t0;
+ if(S.divergio){$('#eMsg').innerHTML='<b class="acc">La pérdida divergió.</b> Baja η y pulsa «Reiniciar».'}
+ else if(S.ev)$('#eMsg').textContent=S.corriendo?'Entrenando…':S.fin?`Se detuvo a las 20 épocas (${S.pasos} pasos).`:`En pausa tras ${S.pasos} pasos.`;
+ if(!S.ev||S.accs.length===0||S.accs[S.accs.length-1][0]!==S.pasos)if(!S.corriendo)evaluarPru();
+ const ahora=performance.now();
+ if(!S.corriendo||ahora-(S.ultUI||0)>150){S.ultUI=ahora;S.f=C.adelante(n,S.img);prediccion();miniaturas();tablero();if(!S.corriendo||ahora-(S.ultDet||0)>600){S.ultDet=ahora;historia();detalle()}}
+ if(S.corriendo)requestAnimationFrame(correr)}
+$('#eEntrenar').onclick=()=>{if(!n||S.divergio)return;S.corriendo=!S.corriendo;S.auto=true;S.fin=false;S.meta=S.corriendo?S.pasos+Math.ceil(20*D.ent.length/S.B):0;pararConv();if(S.corriendo){$('#eMsg').textContent='Entrenando… (se detiene sola a las 20 épocas)';requestAnimationFrame(correr)}else tablero()};
+$('#eEpoca').onclick=()=>{if(!n||S.corriendo||S.divergio)return;const resto=S.ptr<S.orden.length?S.orden.length-S.ptr:D.ent.length;S.corriendo=true;S.auto=false;S.fin=false;S.meta=S.pasos+Math.ceil(resto/S.B);$('#eMsg').textContent='Una época: cada ejemplo de entrenamiento se usa una vez.';requestAnimationFrame(correr)};
+$('#ePaso').onclick=()=>{if(!n||S.corriendo||S.divergio)return;const t0=performance.now();unPaso();S.tEnt+=performance.now()-t0;S.gradTit='';evaluarPru();S.f=C.adelante(n,S.img);
+ animarPaso();prediccion();tablero();historia();detalle();
+ $('#eMsg').textContent=`Paso ${S.pasos}: lote de ${S.B} ejemplos, pérdida ${S.grad.perdida.toFixed(3)}.`};
+$('#eReset').onclick=()=>{if(!n||S.corriendo)return;nueva();$('#eMsg').textContent='Pesos reiniciados.'};
+$$('[data-opt]').forEach(b=>b.onclick=()=>{S.opt=b.dataset.opt;$$('[data-opt]').forEach(x=>x.setAttribute('aria-pressed',x===b));S.eta=S.opt==='adam'?.01:.1;$('#eEta').value=String(S.eta);if(n){o=C.optimizador(S.opt,S.eta)}ecuacionOpt();
+ $('#eMsg').textContent=`Optimizador ${S.opt==='adam'?'Adam':'SGD'} con η = ${S.eta}; su estado empieza de cero.`});
+$('#eEta').onchange=e=>{S.eta=+e.target.value;if(o)o.eta=S.eta;ecuacionOpt()};$('#eB').onchange=e=>{S.B=+e.target.value};
+function ecuacionOpt(){$('#eOptEq').innerHTML=tex(S.opt==='adam'?`\\begin{aligned}m&\\leftarrow\\beta_1m+(1-\\beta_1)g,\\qquad v\\leftarrow\\beta_2v+(1-\\beta_2)g^2\\\\ \\theta&\\leftarrow\\theta-\\eta\\,\\frac{\\hat m}{\\sqrt{\\hat v}+\\epsilon},\\qquad \\hat m=\\frac{m}{1-\\beta_1^t},\\ \\hat v=\\frac{v}{1-\\beta_2^t}\\end{aligned}`:`\\theta\\leftarrow\\theta-\\eta\\,g,\\qquad g=\\frac1B\\sum_{b=1}^{B}\\nabla_\\theta\\mathcal L_b`,1)}
+function nueva(){n=C.red(1,D.mu,D.sd);o=C.optimizador(S.opt,S.eta);S.rs=C.rng(3);S.pasos=0;S.vistos=0;S.curva=[];S.accs=[];S.hist=[];S.grad=null;S.gradTit='';S.tEnt=0;S.divergio=false;barajar();foto();S.ev=null;evaluarPru();S.accs=[[0,S.ev.exactitud]];S.f=C.adelante(n,S.img);prediccion();miniaturas();tablero();historia();detalle()}
+
+/* Forward y luego backward, capa por capa, sobre la vista general */
+function animarPaso(){const f=S.f;S.bwd=C.atras(n,f,S.y,C.ceros(n));const orden=[...CAPAS];
+ if(RM.matches){S.bwd=null;$('#eMsg').textContent+=' Forward: Entrada → … → Softmax. Backward: Softmax → … → Conv 1.';return}
+ let t=0;const marcar=(k,c)=>{const b=$('#eT-'+k);b.classList.remove('fwd','bwd');if(c)b.classList.add(c)};
+ const pasos=[...orden.map(k=>['fwd',k]),...orden.slice().reverse().map(k=>['bwd',k])];
+ const tick=()=>{if(t>0){const[c,k]=pasos[t-1];marcar(k,null)}if(t>=pasos.length){S.bwd=null;miniaturas();return}const[c,k]=pasos[t];marcar(k,c);if(c==='bwd'&&t===orden.length)miniaturas('bwd');t++;setTimeout(tick,90)};tick()}
+
+/* Historia de los kernels de la primera capa */
+let hPlay=0;
+function tipoKernel(w){let s=0,a=0,gx=0,gy=0;for(let u=0;u<3;u++)for(let v=0;v<3;v++){const x=w[u*3+v];s+=x;a+=Math.abs(x);gx+=x*(v-1);gy+=x*(u-1)}
+ const m=Math.abs(s)/a,g=Math.hypot(gx,gy)/a;if(a<1e-9)return'';if(m>.6)return'detector de trazo';
+ if(g<.25)return'sin patrón claro';const ang=Math.atan2(gy,gx)*180/Math.PI,q=((ang%180)+180)%180;
+ return q<22.5||q>=157.5?'borde vertical ( | )':q<67.5?'borde diagonal ( / )':q<112.5?'borde horizontal ( — )':'borde diagonal ( \\ )'}
+function historia(){if(!S.hist.length)return;const r=$('#eHr');r.max=S.hist.length-1;S.hIdx=Math.min(S.hIdx,S.hist.length-1);r.value=S.hIdx;
+ const h=S.hist[S.hIdx];$('#eHv').textContent=`paso ${h.paso} (${h.ep.toFixed(1)} épocas) · ${S.hIdx+1} de ${S.hist.length}`;
+ let mw=1e-9;for(const q of S.hist)mw=Math.max(mw,mabs(q.w1));
+ const z=C.conv(S.f.x,1,28,28,h.w1,h.b1,4).map(v=>v>0?v:0),mz=mabs(z);
+ $('#eHist').innerHTML=[0,1,2,3].map(k=>`<div><h4 style="margin-top:0">Filtro ${k+1}</h4>${grid(h.w1.subarray(k*9,k*9+9),3,3,v=>dvg(v/mw),2)}<p class="e-tipo">${tipoKernel(h.w1.subarray(k*9,k*9+9))}</p>
+  <canvas class="px" data-hz="${k}" style="width:min(140px,100%)" role="img" aria-label="Activación del filtro ${k+1} sobre la entrada"></canvas>
+  <div class="tira" aria-hidden="true">${S.hist.map((_,i)=>`<canvas data-ht="${k}-${i}" class="${i===S.hIdx?'sel':''}"></canvas>`).join('')}</div></div>`).join('');
+ $$('canvas[data-hz]').forEach(cv=>{const k=+cv.dataset.hz;pintar(cv,z,26,26,v=>heat(v/mz),k*676)});
+ $$('canvas[data-ht]').forEach(cv=>{const[k,i]=cv.dataset.ht.split('-').map(Number);pintar(cv,S.hist[i].w1,3,3,v=>dvg(v/mw),k*9);cv.onclick=()=>{S.hIdx=i;historia()}})}
+$('#eHr').oninput=e=>{S.hIdx=+e.target.value;historia()};
+$('#eHplay').onclick=()=>{const b=$('#eHplay');if(hPlay){clearInterval(hPlay);hPlay=0;b.textContent='Reproducir';return}
+ if(RM.matches){S.hIdx=(S.hIdx+1)%S.hist.length;historia();b.textContent='Siguiente';return}
+ if(S.hIdx>=S.hist.length-1)S.hIdx=0;b.textContent='Pausar';hPlay=setInterval(()=>{if(S.hIdx>=S.hist.length-1){clearInterval(hPlay);hPlay=0;b.textContent='Reproducir';return}S.hIdx++;historia()},350)};
+RM.addEventListener('change',()=>{$('#eHplay').textContent=RM.matches?'Siguiente':'Reproducir'});
+
+/* Prueba numérica de gradientes */
+$('#eVerif').onclick=()=>{if(!n)return;let peor=D.pru[0],wl=-1;for(const e of D.pru){const l=C.perdida(C.adelante(n,e.x),e.y);if(l>wl){wl=l;peor=e}}
+ const t0=performance.now(),r=C.verificar(n,peor.x,peor.y),dt=performance.now()-t0,max=Math.max(...Object.values(r).map(v=>v.error)),nom={w1:'Conv 1, pesos',b1:'Conv 1, sesgos',w2:'Conv 2, pesos',b2:'Conv 2, sesgos',w3:'Densa 32, pesos',b3:'Densa 32, sesgos',w4:'Densa 10, pesos',b4:'Densa 10, sesgos'};
+ $('#eGc').innerHTML=`<table class="e-gc"><thead><tr><th>Tensor</th><th>Comprobadas</th><th>En un pliegue</th><th>Error relativo máximo</th></tr></thead><tbody>${C.NOMBRES.map(k=>`<tr><td>${nom[k]}</td><td>${r[k].muestras}</td><td>${r[k].pliegues}</td><td>${r[k].error.toExponential(1)}</td></tr>`).join('')}</tbody></table>
+ <p class="small" style="margin-top:8px">${max<1e-5?'Coinciden':'<b class="acc">No coinciden</b>'}: el peor error relativo es ${max.toExponential(1)} (se acepta por debajo de 10⁻⁵), con ejemplo de clase ${peor.y} y pérdida ${wl.toFixed(3)}, en ${dt.toFixed(0)} ms. Error relativo: \\(|g_a-g_n|/\\max(|g_a|+|g_n|,\\,10^{-6})\\).</p>`;mathIn($('#eGc'))};
+
+/* ---------- recorrido guiado ---------- */
+const GUIA=[
+ ['in','La imagen entra como un tensor de 28 × 28 × 1. Cada píxel se estandariza con la media y la desviación del entrenamiento, así que el fondo vale un poco menos que cero y el trazo, cerca de 3.'],
+ ['c1','Un kernel de 3 × 3 recorre la imagen. En cada posición multiplica elemento a elemento su ventana, suma los 9 productos y añade el sesgo. Pulsa «Paso ▶» o «Reproducir» y mira cómo se llena el mapa de salida; prueba S = 2 o P = 1.'],
+ ['r1','La ReLU deja pasar lo positivo y pone a cero lo negativo. Casi la mitad de los valores desaparece: el mapa queda disperso y solo sobreviven las zonas donde el filtro encontró su patrón.'],
+ ['p1','El max-pooling se queda con el mayor de cada ventana de 2 × 2. Reduce el mapa a la mitad en cada lado y tolera que el rasgo se mueva un píxel dentro de la ventana.'],
+ ['c2','La segunda conv mira los 4 mapas a la vez: cada uno de sus 8 filtros tiene 4 kernels de 3 × 3, uno por canal, y suma las cuatro respuestas más un sesgo. Por eso tiene (9·4 + 1)·8 = 296 parámetros.'],
+ ['p2','Tras otra ReLU y otro pooling quedan 8 mapas de 5 × 5. La fila y la columna 11 del mapa de 11 × 11 no entran en ninguna ventana. Cada celda ya resume una zona de unos 10 × 10 píxeles de la entrada.'],
+ ['fl','Flatten pone los 200 números en fila. No hay cálculo, solo un cambio de forma para entrar en la capa densa.'],
+ ['d1','Cada neurona de la densa hace Wx + b con sus 200 pesos y aplica ReLU. Mira cómo los pesos rosa (positivos) y lila (negativos) se reparten entre los canales: cada neurona combina rasgos de toda la imagen.'],
+ ['sm','La última densa da 10 logits y softmax los convierte en probabilidades. La pérdida de entropía cruzada es −log de la probabilidad de la clase correcta; su gradiente respecto a los logits es p − y.'],
+ ['c1','Retropropagación: p − y retrocede capa por capa por la regla de la cadena hasta los kernels. Sobre la vista general verás el recorrido de vuelta, y en «Entrenamiento», el gradiente de cada kernel para esta imagen. Pulsa «Entrenar» para repetirlo miles de veces.']];
+function guia(i){S.guia=cl(i,0,GUIA.length-1);const[k,t]=GUIA[S.guia];$('#eGn').textContent=S.guia+1;$('#eGtxt').textContent=t;$('#eGant').disabled=S.guia===0;$('#eGsig').textContent=S.guia===GUIA.length-1?'Volver al inicio':'Siguiente';
+ if(!n)return;elegir(k,false);
+ if(S.guia===GUIA.length-1){const g=C.ceros(n);C.atras(n,S.f,S.y,g);S.grad={g};S.gradTit='Gradientes de cada kernel para la imagen de entrada';gradientes();animarPaso()}}
+$('#eGsig').onclick=()=>guia(S.guia===GUIA.length-1?0:S.guia+1);$('#eGant').onclick=()=>guia(S.guia-1);
+
+/* ---------- arranque perezoso, al acercarse a la sección ---------- */
+function iniciar(){D=C.datos();n=C.red(1,D.mu,D.sd);o=C.optimizador(S.opt,S.eta);S.rs=C.rng(3);barajar();foto();evaluarPru();S.accs=[[0,S.ev.exactitud]];
+ const e=D.pru.find(x=>x.y===3)||D.pru[0];S.img=e.x;S.y=e.y;S.origen='prueba';$('#eY').value=e.y;lienzo();ecuacionOpt();
+ S.f=C.adelante(n,S.img);elegir('in',false);guia(0);prediccion();miniaturas();tablero();historia();
+ new ResizeObserver(curva).observe($('#eCurva'))}
+lienzo();guia(0);
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();iniciar()}},{rootMargin:'600px'});io.observe($('#e2e'));
 }
 </script>
 <script type="module">
